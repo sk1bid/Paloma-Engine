@@ -19,7 +19,6 @@
 #include "Metal/Metal.hpp"
 #include "MetalFX/MetalFX.hpp"
 #include "MetalKit/MetalKit.hpp"
-#include "ModelIO/ModelIO.hpp"
 #include "QuartzCore/QuartzCore.hpp"
 
 #include "Renderer.hpp"

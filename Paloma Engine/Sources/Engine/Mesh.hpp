@@ -1,41 +1,47 @@
 #pragma once
+#include "BufferUtilites.hpp"
+#include "Material.hpp"
 #include <Foundation/Foundation.hpp>
 #include <Metal/Metal.hpp>
 #include <string>
 #include <vector>
 
-#include "ModelIO/MDLDefines.hpp"
-#include "ModelIO/ModelIO.hpp"
-#include "BufferUtilites.hpp"
-#include "Material.hpp"
+struct VertexFormat {
+  uint32_t positionOffset = 0;
+  uint32_t normalOffset = 16;
+  uint32_t tangentOffset = 32;
+  uint32_t texCoord0Offset = 48;
+  uint32_t texCoord1Offset = UINT32_MAX;
+  uint32_t colorsOffset = UINT32_MAX;
+  uint32_t jointsOffset = UINT32_MAX;
+  uint32_t weightsOffset = UINT32_MAX;
+  uint32_t stride = 56;
+
+  bool hasNormals() const { return normalOffset != UINT32_MAX; }
+  bool hasTangents() const { return tangentOffset != UINT32_MAX; }
+  bool hasTexCoords0() const { return texCoord0Offset != UINT32_MAX; }
+  bool hasTexCoords1() const { return texCoord1Offset != UINT32_MAX; }
+  bool hasColors() const { return colorsOffset != UINT32_MAX; }
+};
 
 class Submesh {
 public:
-    Submesh(MTL::PrimitiveType primitiveType,
-            BufferView indexBuffer,
-            MTL::IndexType indexType,
-            NS::UInteger indexCount,
-            int materialIndex);
-    
-    const MTL::PrimitiveType primitiveType;
-    const BufferView indexBuffer;
-    const MTL::IndexType indexType;
-    const NS::UInteger indexCount;
-    int materialIndex;
+  Submesh(MTL::PrimitiveType primitiveType, BufferView indexBuffer,
+          MTL::IndexType indexType, NS::UInteger indexCount, int materialIndex);
+
+  const MTL::PrimitiveType primitiveType;
+  const BufferView indexBuffer;
+  const MTL::IndexType indexType;
+  const NS::UInteger indexCount;
+  int materialIndex;
 };
+
 class Mesh {
 public:
-    Mesh(std::string name,
-         std::vector<BufferView> vertexBuffers,
-         NS::UInteger vertexCount,
-         NS::SharedPtr<MDL::VertexDescriptor> vertexDescriptor,
-         std::vector<Submesh> submeshes,
-         std::vector<Material> materials);
-    
-    std::string name;
-    const std::vector<BufferView> vertexBuffers;
-    const NS::UInteger vertexCount;
-    const NS::SharedPtr<MDL::VertexDescriptor> vertexDescriptor;
-    const std::vector<Submesh> submeshes;
-    std::vector<Material> materials;
+  std::string name;
+  std::vector<BufferView> vertexBuffers;
+  NS::UInteger vertexCount = 0;
+  VertexFormat vertexFormat;
+  std::vector<Submesh> submeshes;
+  std::vector<Material> materials;
 };

@@ -10,6 +10,7 @@
 #include "BufferUtilites.hpp"
 #include "Camera.hpp"
 #include "FlyCamera.hpp"
+#include "ImageBasedLight.hpp"
 #include "Material.hpp"
 #include "Mesh.hpp"
 #include "Metal/Metal.hpp"

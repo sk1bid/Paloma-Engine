@@ -5,8 +5,10 @@
 //  Created by Artem on 20.01.2026.
 //
 #include "Renderer.hpp"
-#include "Entity.hpp"
+#include "Components.hpp"
+#include "ImageBasedLight.hpp"
 #include "ShaderStructures.h"
+#include "Systems.hpp"
 #include <algorithm>
 #include <cstdio>
 
@@ -138,8 +140,8 @@ void Metal4Renderer::makeResources() {
   auto *pBundle = NS::Bundle::mainBundle();
 
   auto *pScenePathNS = pBundle->pathForResource(
-      NS::String::string("hummingbird_anim", NS::UTF8StringEncoding),
-      NS::String::string("usdz", NS::UTF8StringEncoding));
+      NS::String::string("DamagedHelmet", NS::UTF8StringEncoding),
+      NS::String::string("glb", NS::UTF8StringEncoding));
 
   auto *pEnvPathNS = pBundle->pathForResource(
       NS::String::string("kloppenheim_06_4k", NS::UTF8StringEncoding),
@@ -178,66 +180,51 @@ void Metal4Renderer::makeResources() {
 
         _pScene->lights.push_back(Light());
 
-        _pScene->rootEntity->visitHierarchy([this](Entity *pEntity) {
-          auto pModelEntity = dynamic_cast<ModelEntity *>(pEntity);
-          if (pModelEntity && pModelEntity->mesh) {
-            auto &mesh = pModelEntity->mesh;
+        auto view = _pScene->registry.view<MeshComponent>();
+        for (auto [entity, meshComp] : view.each()) {
+          auto &mesh = meshComp.mesh;
+          if (!mesh)
+            continue;
+          for (auto &material : mesh->materials) {
+            if (material.alphaMode == AlphaMode::Blend) {
+              material.alphaMode = AlphaMode::Mask;
+            }
+            material.pRenderPipelineState =
+                makePipelineState(mesh.get(), &material);
 
-            for (auto &material : mesh->materials) {
-              if (material.alphaMode == AlphaMode::Blend) {
-                material.alphaMode = AlphaMode::Mask;
-              }
-
-              material.pRenderPipelineState =
-                  makePipelineState(mesh.get(), &material);
-
-              MaterialConstants constants;
-              constants.opacityFactor = material.opacity.factor;
-              constants.baseColorFactor = {material.baseColor.factor.x,
-                                           material.baseColor.factor.y,
-                                           material.baseColor.factor.z, 1.0f};
-              constants.metallicFactor = material.metalness.factor;
-              constants.roughnessFactor = material.roughness.factor;
-              constants.emissiveFactor = material.emissive.factor;
-              constants.alphaCutoff = material.alphaThreshold;
-              constants.normalScale = material.normal.factor;
-              constants.occlusionStrength = material.occlusion.factor;
-
-              MaterialArguments args;
-              args.constants = constants;
-
-              auto getID = [](const NS::SharedPtr<MTL::Texture> &t) {
-                return t ? t->gpuResourceID() : MTL::ResourceID{0};
-              };
-
-              args.baseColorTexture = getID(material.baseColor.pTexture);
-              args.normalTexture = getID(material.normal.pTexture);
-              args.emissiveTexture = getID(material.emissive.pTexture);
-              args.roughnessTexture = getID(material.roughness.pTexture);
-              args.metalnessTexture = getID(material.metalness.pTexture);
-              args.occlusionTexture = getID(material.occlusion.pTexture);
-              args.opacityTexture = getID(material.opacity.pTexture);
-
-              if (_pMaterialsBuffer) {
-                material.bufferView = _pMaterialsBuffer->copy(args);
-              }
+            MaterialConstants constants;
+            constants.opacityFactor = material.opacity.factor;
+            constants.baseColorFactor = {material.baseColor.factor.x,
+                                         material.baseColor.factor.y,
+                                         material.baseColor.factor.z, 1.0f};
+            constants.metallicFactor = material.metalness.factor;
+            constants.roughnessFactor = material.roughness.factor;
+            constants.emissiveFactor = material.emissive.factor;
+            constants.alphaCutoff = material.alphaThreshold;
+            constants.normalScale = material.normal.factor;
+            constants.occlusionStrength = material.occlusion.factor;
+            MaterialArguments args;
+            args.constants = constants;
+            auto getID = [](const NS::SharedPtr<MTL::Texture> &t) {
+              return t ? t->gpuResourceID() : MTL::ResourceID{0};
+            };
+            args.baseColorTexture = getID(material.baseColor.pTexture);
+            args.normalTexture = getID(material.normal.pTexture);
+            args.emissiveTexture = getID(material.emissive.pTexture);
+            args.roughnessTexture = getID(material.roughness.pTexture);
+            args.metalnessTexture = getID(material.metalness.pTexture);
+            args.occlusionTexture = getID(material.occlusion.pTexture);
+            args.opacityTexture = getID(material.opacity.pTexture);
+            if (_pMaterialsBuffer) {
+              material.bufferView = _pMaterialsBuffer->copy(args);
             }
           }
-        });
-
-        if (auto pCameraNode = _pScene->rootEntity->childNamed("Camera")) {
-          matrix_float4x4 camWorld = pCameraNode->worldTransform();
-          _camera.position = camWorld.columns[3].xyz;
-
-          matrix_float3x3 rotMat;
-          rotMat.columns[0] = camWorld.columns[0].xyz;
-          rotMat.columns[1] = camWorld.columns[1].xyz;
-          rotMat.columns[2] = camWorld.columns[2].xyz;
-          _camera.orientation = simd_quaternion(rotMat);
-
-          _camera.nearZ = 0.01f;
-          _camera.farZ = 500.0f;
         }
+
+        // Камера управляется через FlyCamera
+        _camera.position = {0, 1, 5};
+        _camera.nearZ = 0.01f;
+        _camera.farZ = 500.0f;
 
         // Ensure we look at the target regardless
         _flyCamera.lookAt({0, 0, 0});
@@ -296,25 +283,12 @@ void Metal4Renderer::makeSceneResourcesResident(Scene *scene) {
 
 NS::SharedPtr<MTL::RenderPipelineState>
 Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial) {
-  bool hasNormals = pMesh->vertexDescriptor->attributeNamed(
-                        MDL::VertexAttributeNormal) != nil;
-  bool hasTangents = pMesh->vertexDescriptor->attributeNamed(
-                         MDL::VertexAttributeTangent) != nil;
-  bool hasTexCoords0 = pMesh->vertexDescriptor->attributeNamed(
-                           MDL::VertexAttributeTextureCoordinate) != nil;
-
-  int texCoordCount = 0;
-  NS::Array *attributes = pMesh->vertexDescriptor->attributes();
-  for (NS::UInteger i = 0; i < attributes->count(); ++i) {
-    MDL::VertexAttribute *attr = (MDL::VertexAttribute *)attributes->object(i);
-    if (attr->name()->isEqualToString(MDL::VertexAttributeTextureCoordinate)) {
-      texCoordCount++;
-    }
-  }
-  bool hasTexCoords1 = texCoordCount > 1;
-
-  bool hasVertexColors =
-      pMesh->vertexDescriptor->attributeNamed(MDL::VertexAttributeColor) != nil;
+  // Используем vertexFormat вместо MDL::VertexDescriptor
+  bool hasNormals = pMesh->vertexFormat.hasNormals();
+  bool hasTangents = pMesh->vertexFormat.hasTangents();
+  bool hasTexCoords0 = pMesh->vertexFormat.hasTexCoords0();
+  bool hasTexCoords1 = pMesh->vertexFormat.hasTexCoords1();
+  bool hasVertexColors = pMesh->vertexFormat.hasColors();
   bool hasBaseColorTexture = (pMaterial->baseColor.pTexture.get() != nullptr);
   bool hasEmissiveTexture = (pMaterial->emissive.pTexture.get() != nullptr);
   bool hasNormalTexture = (pMaterial->normal.pTexture.get() != nullptr);
@@ -399,8 +373,48 @@ Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial) {
       NS::String::string("pbr_fragment", NS::UTF8StringEncoding));
   fragmentFunction->setFunctionDescriptor(libFragmentFunc.get());
 
-  auto vertexDescriptor = NS::RetainPtr(
-      MTK::MetalVertexDescriptorFromModelIO(pMesh->vertexDescriptor.get()));
+  // Создаём vertex descriptor из vertexFormat
+  auto vertexDescriptor =
+      NS::TransferPtr(MTL::VertexDescriptor::alloc()->init());
+
+  // Position (float4 at offset 0)
+  vertexDescriptor->attributes()->object(0)->setFormat(MTL::VertexFormatFloat4);
+  vertexDescriptor->attributes()->object(0)->setOffset(
+      pMesh->vertexFormat.positionOffset);
+  vertexDescriptor->attributes()->object(0)->setBufferIndex(0);
+
+  // Normal (float3 at offset 16)
+  if (hasNormals) {
+    vertexDescriptor->attributes()->object(1)->setFormat(
+        MTL::VertexFormatFloat3);
+    vertexDescriptor->attributes()->object(1)->setOffset(
+        pMesh->vertexFormat.normalOffset);
+    vertexDescriptor->attributes()->object(1)->setBufferIndex(0);
+  }
+
+  // Tangent (float4 at offset 32)
+  if (hasTangents) {
+    vertexDescriptor->attributes()->object(2)->setFormat(
+        MTL::VertexFormatFloat4);
+    vertexDescriptor->attributes()->object(2)->setOffset(
+        pMesh->vertexFormat.tangentOffset);
+    vertexDescriptor->attributes()->object(2)->setBufferIndex(0);
+  }
+
+  // TexCoord0 (float2 at offset 48)
+  if (hasTexCoords0) {
+    vertexDescriptor->attributes()->object(3)->setFormat(
+        MTL::VertexFormatFloat2);
+    vertexDescriptor->attributes()->object(3)->setOffset(
+        pMesh->vertexFormat.texCoord0Offset);
+    vertexDescriptor->attributes()->object(3)->setBufferIndex(0);
+  }
+
+  // Layout
+  vertexDescriptor->layouts()->object(0)->setStride(pMesh->vertexFormat.stride);
+  vertexDescriptor->layouts()->object(0)->setStepRate(1);
+  vertexDescriptor->layouts()->object(0)->setStepFunction(
+      MTL::VertexStepFunctionPerVertex);
 
   auto renderPipelineDescriptor =
       NS::TransferPtr(MTL4::RenderPipelineDescriptor::alloc()->init());
@@ -473,14 +487,10 @@ void Metal4Renderer::updateScene(float deltaTime) {
   if (!_pScene)
     return;
 
-  _pScene->rootEntity->visitHierarchy([this](Entity *pEntity) {
-    if (dynamic_cast<ModelEntity *>(pEntity)) {
-      // Smooth rotation based on time (0.5 radians per second)
-      float angle = _time * 0.5f;
-      // Rotate around Y axis
-      pEntity->transform = matrix4x4_rotation(angle, 0, 1, 0);
-    }
-  });
+  // Обновляем мировые трансформации через ECS
+  if (_pScene->rootEntity != entt::null) {
+    updateWorldTransforms(_pScene->registry, _pScene->rootEntity);
+  }
 }
 
 void Metal4Renderer::drawInMTKView(MTK::View *pView) {
@@ -589,35 +599,36 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   std::vector<DrawCall> drawCalls;
   drawCalls.reserve(100);
 
-  _pScene->rootEntity->visitHierarchy([&](Entity *pEntity) {
-    auto pModelEntity = dynamic_cast<ModelEntity *>(pEntity);
-    if (pModelEntity && pModelEntity->mesh) {
-      auto mesh = pModelEntity->mesh;
+  // EnTT view для сбора draw calls
+  auto meshView =
+      _pScene->registry.view<MeshComponent, WorldTransformComponent>();
+  for (auto [entity, meshComp, worldTransform] : meshView.each()) {
+    auto &mesh = meshComp.mesh;
+    if (!mesh)
+      continue;
 
-      simd_float4 localPos = {
-          (float)pModelEntity->worldTransform().columns[3].x,
-          (float)pModelEntity->worldTransform().columns[3].y,
-          (float)pModelEntity->worldTransform().columns[3].z, 1.0f};
-      simd_float4 modelViewPos4 = matrix_multiply(viewMatrix, localPos);
-      simd_float3 modelViewPos = {modelViewPos4.x, modelViewPos4.y,
-                                  modelViewPos4.z};
+    simd_float4 localPos = {worldTransform.world.columns[3].x,
+                            worldTransform.world.columns[3].y,
+                            worldTransform.world.columns[3].z, 1.0f};
+    simd_float4 modelViewPos4 = matrix_multiply(viewMatrix, localPos);
+    simd_float3 modelViewPos = {modelViewPos4.x, modelViewPos4.y,
+                                modelViewPos4.z};
 
-      for (auto &submesh : mesh->submeshes) {
-        if (submesh.materialIndex < mesh->materials.size()) {
-          Material *pMaterial = &mesh->materials[submesh.materialIndex];
+    for (auto &submesh : mesh->submeshes) {
+      if (submesh.materialIndex < mesh->materials.size()) {
+        Material *pMaterial = &mesh->materials[submesh.materialIndex];
 
-          DrawCall dc;
-          dc.mesh = mesh;
-          dc.submesh = &submesh;
-          dc.material = pMaterial;
-          dc.modelTransform = pModelEntity->worldTransform();
-          dc.modelViewPosition = modelViewPos;
+        DrawCall dc;
+        dc.mesh = mesh;
+        dc.submesh = &submesh;
+        dc.material = pMaterial;
+        dc.modelTransform = worldTransform.world;
+        dc.modelViewPosition = modelViewPos;
 
-          drawCalls.push_back(dc);
-        }
+        drawCalls.push_back(dc);
       }
     }
-  });
+  }
 
   std::sort(drawCalls.begin(), drawCalls.end(),
             [](const DrawCall &a, const DrawCall &b) {

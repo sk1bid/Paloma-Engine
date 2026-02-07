@@ -8,7 +8,7 @@
 #include <CoreGraphics/CGImage.h>
 #include <Foundation/Foundation.hpp>
 #include <Metal/Metal.hpp>
-#include <ModelIO/ModelIO.hpp>
+//#include <ModelIO/ModelIO.hpp>
 
 namespace MTK
 {
@@ -42,7 +42,7 @@ public:
     // Synchronous methods
     MTL::Texture*               newTexture(const NS::URL* pURL, const NS::Dictionary* pOptions, NS::Error** ppError);
     MTL::Texture*               newTexture(const NS::Data* pData, const NS::Dictionary* pOptions, NS::Error** ppError);
-    MTL::Texture*               newTexture(const MDL::Texture* pTexture, const NS::Dictionary* pOptions, NS::Error** ppError);
+    //MTL::Texture*               newTexture(const MDL::Texture* pTexture, const NS::Dictionary* pOptions, NS::Error** ppError);
     MTL::Texture*               newTexture(CGImageRef cgImage, const NS::Dictionary* pOptions, NS::Error** ppError);
     MTL::Texture*               newTexture(const NS::String* pName, double scaleFactor, const NS::Bundle* pBundle, const NS::Dictionary* pOptions, NS::Error** ppError);
 
@@ -72,10 +72,10 @@ _NS_INLINE MTL::Texture* MTK::TextureLoader::newTexture(const NS::Data* pData, c
 {
     return Object::sendMessage<MTL::Texture*>(this, _MTK_PRIVATE_SEL(newTextureWithData_options_error_), pData, pOptions, ppError);
 }
-_NS_INLINE MTL::Texture* MTK::TextureLoader::newTexture(const MDL::Texture* pTexture, const NS::Dictionary* pOptions, NS::Error** ppError)
-{
-    return Object::sendMessage<MTL::Texture*>(this, _MTK_PRIVATE_SEL(newTextureWithMDLTexture_options_error_), pTexture, pOptions, ppError);
-}
+//_NS_INLINE MTL::Texture* MTK::TextureLoader::newTexture(const MDL::Texture* pTexture, const NS::Dictionary* pOptions, NS::Error** ppError)
+//{
+//    return Object::sendMessage<MTL::Texture*>(this, _MTK_PRIVATE_SEL(newTextureWithMDLTexture_options_error_), pTexture, pOptions, ppError);
+//}
 _NS_INLINE MTL::Texture* MTK::TextureLoader::newTexture(CGImageRef cgImage, const NS::Dictionary* pOptions, NS::Error** ppError)
 {
     return Object::sendMessage<MTL::Texture*>(this, _MTK_PRIVATE_SEL(newTextureWithCGImage_options_error_), cgImage, pOptions, ppError);

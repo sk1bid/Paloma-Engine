@@ -17,20 +17,4 @@ Submesh::Submesh(MTL::PrimitiveType primitiveType,
 , indexType(indexType)
 , indexCount(indexCount)
 , materialIndex(materialIndex)
-{
-}
-
-Mesh::Mesh(std::string name,
-           std::vector<BufferView> vertexBuffers,
-           NS::UInteger vertexCount,
-           NS::SharedPtr<MDL::VertexDescriptor> vertexDescriptor,
-           std::vector<Submesh> submeshes,
-           std::vector<Material> materials)
-: name(name)
-, vertexBuffers(vertexBuffers)
-, vertexCount(vertexCount)
-, vertexDescriptor(vertexDescriptor)
-, submeshes(submeshes)
-, materials(materials)
-{
-}
+{}
