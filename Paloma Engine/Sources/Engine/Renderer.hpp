@@ -15,7 +15,12 @@
 #include "Mesh.hpp"
 #include "Metal/Metal.hpp"
 #include "MetalKit/MetalKit.hpp"
+#include "OzzLoader.hpp"
+#include "OzzPlayer.hpp"
 #include "Scene.hpp"
+#include "ozz/animation/runtime/animation.h"
+#include "ozz/animation/runtime/skeleton.h"
+#include <map>
 
 class RendererInterface : public MTK::ViewDelegate {
 public:
@@ -42,6 +47,7 @@ private:
   makePipelineState(Mesh *pMesh, Material *pMaterial);
   void updateCamera(float deltaTime);
   void updateScene(float deltaTime);
+  void buildJointMapping(Mesh *pMesh);
 
 private:
   NS::SharedPtr<MTL::Device> _pDevice;
@@ -72,8 +78,15 @@ private:
   RingBuffer *_pMaterialsBuffer;
   uint64_t _frameIndex = 0;
 
+  // Animation
+  ozz::animation::Skeleton _skeleton;
+  ozz::animation::Animation _animation;
+  OzzPlayer _animPlayer;
+  std::vector<NS::SharedPtr<MTL::Buffer>> _pSkinningBuffers;
+
   bool _hasPreparedResources = false;
   bool _iblReady = false;
   double _lastRenderTime = 0.0;
   double _time = 0.0;
+  std::map<Mesh *, uint32_t> _meshToJointOffset;
 };

@@ -140,7 +140,7 @@ void Metal4Renderer::makeResources() {
   auto *pBundle = NS::Bundle::mainBundle();
 
   auto *pScenePathNS = pBundle->pathForResource(
-      NS::String::string("DamagedHelmet", NS::UTF8StringEncoding),
+      NS::String::string("CesiumMan", NS::UTF8StringEncoding),
       NS::String::string("glb", NS::UTF8StringEncoding));
 
   auto *pEnvPathNS = pBundle->pathForResource(
@@ -161,6 +161,33 @@ void Metal4Renderer::makeResources() {
     return;
   }
 
+  auto *pSkeletonPathNS = pBundle->pathForResource(
+      NS::String::string("cesium_skeleton", NS::UTF8StringEncoding),
+      NS::String::string("ozz", NS::UTF8StringEncoding));
+  auto *pAnimPathNS = pBundle->pathForResource(
+      NS::String::string("cesium_anim", NS::UTF8StringEncoding),
+      NS::String::string("ozz", NS::UTF8StringEncoding));
+
+  std::string skeletonPath =
+      pSkeletonPathNS ? pSkeletonPathNS->utf8String() : "";
+  std::string animPath = pAnimPathNS ? pAnimPathNS->utf8String() : "";
+
+  if (OzzLoader::loadSkeleton(skeletonPath, _skeleton)) {
+    _animPlayer.init(_skeleton);
+    if (OzzLoader::loadAnimation(animPath, _animation)) {
+      _animPlayer.play(_animation, true);
+      std::cout << "Animation loaded: " << _animation.duration() << " sec"
+                << std::endl;
+    }
+  }
+
+  // Create triple-buffered skinning constants (global array for all meshes)
+  const size_t skinningBufferSize =
+      1024 * sizeof(simd_float4x4); // 1024 joints max per frame
+  for (int i = 0; i < kMaxFramesInFlight; i++) {
+    _pSkinningBuffers.push_back(NS::TransferPtr(_pDevice->newBuffer(
+        skinningBufferSize, MTL::ResourceStorageModeShared)));
+  }
   ImageBasedLight::generateImageBasedLight(
       envPathStr, _pDevice.get(),
       [this](ImageBasedLight *pLight, NS::Error *pError) {
@@ -185,6 +212,9 @@ void Metal4Renderer::makeResources() {
           auto &mesh = meshComp.mesh;
           if (!mesh)
             continue;
+
+          buildJointMapping(mesh.get());
+
           for (auto &material : mesh->materials) {
             if (material.alphaMode == AlphaMode::Blend) {
               material.alphaMode = AlphaMode::Mask;
@@ -264,6 +294,12 @@ void Metal4Renderer::makeSceneResourcesResident(Scene *scene) {
         _pMaterialsBuffer->getBuffer()));
   }
 
+  for (auto &buffer : _pSkinningBuffers) {
+    if (buffer) {
+      _pResidencySet->addAllocation(
+          reinterpret_cast<const MTL::Allocation *>(buffer.get()));
+    }
+  }
   if (auto *light = scene->getLightingEnvironment()) {
     const MTL::Allocation *iblAllocations[3] = {
         reinterpret_cast<const MTL::Allocation *>(
@@ -296,6 +332,7 @@ Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial) {
   bool hasRoughnessTexture = (pMaterial->roughness.pTexture.get() != nullptr);
   bool hasOcclusionTexture = (pMaterial->occlusion.pTexture.get() != nullptr);
   bool hasOpacityTexture = (pMaterial->opacity.pTexture.get() != nullptr);
+  bool hasSkinning = pMesh->vertexFormat.hasSkinning();
 
   int baseColorUVSet = pMaterial->baseColor.mappingChannel;
   int emissiveUVSet = pMaterial->emissive.mappingChannel;
@@ -331,6 +368,7 @@ Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial) {
   setBool(hasTangents, "hasTangents");
   setBool(hasTexCoords0, "hasTexCoords0");
   setBool(hasTexCoords1, "hasTexCoords1");
+  setBool(hasSkinning, "hasSkinning");
   setBool(hasVertexColors, "hasColors");
   setBool(hasBaseColorTexture, "hasBaseColorMap");
   setInt(baseColorUVSet, "baseColorUVSet");
@@ -348,6 +386,11 @@ Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial) {
   setInt(opacityUVSet, "opacityUVSet");
   setBool(useIBL, "useIBL");
   setUInt(alphaMode, "alphaMode");
+
+  std::cout << "Creating PSO for mesh: "
+            << (pMesh->name.empty() ? "unnamed" : pMesh->name)
+            << " Skinning enabled: " << (hasSkinning ? "YES" : "NO")
+            << std::endl;
 
   auto vertexFunction =
       NS::TransferPtr(MTL4::SpecializedFunctionDescriptor::alloc()->init());
@@ -408,6 +451,22 @@ Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial) {
     vertexDescriptor->attributes()->object(3)->setOffset(
         pMesh->vertexFormat.texCoord0Offset);
     vertexDescriptor->attributes()->object(3)->setBufferIndex(0);
+  }
+
+  // Joints (ushort4 at offset 56) - attribute 6
+  if (hasSkinning) {
+    vertexDescriptor->attributes()->object(6)->setFormat(
+        MTL::VertexFormatUShort4);
+    vertexDescriptor->attributes()->object(6)->setOffset(
+        pMesh->vertexFormat.jointsOffset);
+    vertexDescriptor->attributes()->object(6)->setBufferIndex(0);
+
+    // Weights (float4 at offset 72) - attribute 7
+    vertexDescriptor->attributes()->object(7)->setFormat(
+        MTL::VertexFormatFloat4);
+    vertexDescriptor->attributes()->object(7)->setOffset(
+        pMesh->vertexFormat.weightsOffset);
+    vertexDescriptor->attributes()->object(7)->setBufferIndex(0);
   }
 
   // Layout
@@ -535,10 +594,54 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   _lastRenderTime = currentTime;
   _time += deltaTime;
 
+  _animPlayer.update(deltaTime);
+
+  // Upload joint matrices for ALL animated meshes
+  uint32_t currentGlobalJointOffset = 0;
+  _meshToJointOffset.clear();
+
+  if (_animPlayer.getJointCount() > 0 && _pScene) {
+    auto skinBuffer = _pSkinningBuffers[_frameIndex % kMaxFramesInFlight].get();
+    simd_float4x4 *gpuMatrices = (simd_float4x4 *)skinBuffer->contents();
+    const auto &animatedMatrices = _animPlayer.getJointMatrices();
+
+    auto skinView = _pScene->registry.view<MeshComponent>();
+    for (auto [ent, mc] : skinView.each()) {
+      if (mc.mesh && !mc.mesh->jointRemapping.empty()) {
+        Mesh *mesh = mc.mesh.get();
+
+        // If we haven't uploaded matrices for this mesh yet
+        if (_meshToJointOffset.find(mesh) == _meshToJointOffset.end()) {
+          uint32_t meshJointCount = (uint32_t)mesh->jointRemapping.size();
+
+          // Safety check for buffer overflow
+          if (currentGlobalJointOffset + meshJointCount > 1024) {
+            break;
+          }
+
+          _meshToJointOffset[mesh] = currentGlobalJointOffset;
+
+          for (uint32_t i = 0; i < meshJointCount; i++) {
+            int ozzIdx = mesh->jointRemapping[i];
+            if (ozzIdx != -1) {
+              gpuMatrices[currentGlobalJointOffset + i] = simd_mul(
+                  animatedMatrices[ozzIdx], mesh->inverseBindMatrices[i]);
+            } else {
+              gpuMatrices[currentGlobalJointOffset + i] =
+                  mesh->inverseBindMatrices[i];
+            }
+          }
+          currentGlobalJointOffset += meshJointCount;
+        }
+      }
+    }
+
+    _pVertexArgumentTable->setAddress(skinBuffer->gpuAddress(),
+                                      vertexBufferSkinning);
+  }
+
   updateScene(deltaTime);
   updateCamera(deltaTime);
-
-  _frameIndex++;
 
   const auto frameIdx = _frameIndex % kMaxFramesInFlight;
   auto allocator = _pCommandAllocators[frameIdx].get();
@@ -685,6 +788,13 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
 
     instanceConstants.normalMatrix = simd_transpose(simd_inverse(model3x3));
 
+    // Look up the skinning offset for this mesh
+    instanceConstants.skinningBufferOffset = 0;
+    if (dc.mesh && _meshToJointOffset.count(dc.mesh.get())) {
+      instanceConstants.skinningBufferOffset =
+          _meshToJointOffset[dc.mesh.get()];
+    }
+
     auto instanceView = constantsBuffer->copy(instanceConstants);
     _pVertexArgumentTable->setAddress(instanceView.gpuAddress(),
                                       vertexBufferInstanceConstants);
@@ -699,6 +809,13 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
     if (dc.material->bufferView.pBuffer) {
       _pFragmentArgumentTable->setAddress(dc.material->bufferView.gpuAddress(),
                                           fragmentBufferMaterial);
+    }
+
+    if (!_pSkinningBuffers.empty()) {
+      auto skinBuffer =
+          _pSkinningBuffers[_frameIndex % kMaxFramesInFlight].get();
+      _pVertexArgumentTable->setAddress(skinBuffer->gpuAddress(),
+                                        vertexBufferSkinning);
     }
 
     commandEncoder->drawIndexedPrimitives(
@@ -723,6 +840,8 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
 
   const auto valueToSignal = _frameIndex;
   _pCommandQueue->signalEvent(_pFrameCompletionEvent.get(), valueToSignal);
+
+  _frameIndex++;
 }
 
 void Metal4Renderer::drawableSizeWillChange(MTK::View *pView, CGSize size) {
@@ -739,4 +858,29 @@ void Metal4Renderer::configure(MTK::View *pView) {
 
   CA::MetalLayer *pLayer = (CA::MetalLayer *)pView->layer();
   _pCommandQueue->addResidencySet(pLayer->residencySet());
+  _pCommandQueue->addResidencySet(_pResidencySet.get());
+}
+
+void Metal4Renderer::buildJointMapping(Mesh *pMesh) {
+  if (!pMesh || pMesh->jointNames.empty())
+    return;
+
+  pMesh->jointRemapping.clear();
+  pMesh->jointRemapping.resize(pMesh->jointNames.size(), -1);
+
+  int matched = 0;
+  for (size_t i = 0; i < pMesh->jointNames.size(); ++i) {
+    const std::string &boneName = pMesh->jointNames[i];
+    for (int j = 0; j < _skeleton.num_joints(); ++j) {
+      if (boneName == _skeleton.joint_names()[j]) {
+        pMesh->jointRemapping[i] = j;
+        matched++;
+        break;
+      }
+    }
+  }
+
+  std::cout << "Built mapping for mesh [" << pMesh->name << "]: " << matched
+            << " of " << pMesh->jointNames.size() << " bones matched."
+            << std::endl;
 }

@@ -35,6 +35,9 @@ typedef struct {
 typedef struct {
   simd_float4x4 modelMatrix;
   simd_float3x3 normalMatrix;
+  unsigned int skinningBufferOffset; // Index of the first matrix in the global
+                                     // skinning buffer
+  unsigned int _padding[3];
 } InstanceConstants;
 
 typedef struct {
@@ -80,6 +83,14 @@ typedef struct {
 #endif
 } MaterialArguments;
 
+#define MAX_JOINTS 256
+
+typedef struct {
+  simd_float4x4 jointMatrices[MAX_JOINTS];
+  unsigned int jointCount;
+  unsigned int _padding[3];
+} SkinningConstants;
+
 enum {
   vertexBuffer0,
   vertexBuffer1,
@@ -87,6 +98,7 @@ enum {
   vertexBuffer3,
   vertexBufferFrameConstants,
   vertexBufferInstanceConstants,
+  vertexBufferSkinning,
 
   VertexBufferCount // Keep last
 };

@@ -55,6 +55,7 @@ constexpr constant bool hasOpacityMap     [[function_constant(17)]];
 constexpr constant int opacityUVSet       [[function_constant(18)]];
 constexpr constant bool useIBL            [[function_constant(19)]];
 constexpr constant unsigned int alphaMode [[function_constant(20)]];
+constexpr constant bool hasSkinning [[function_constant(21)]];
 
 #pragma mark - Constexpr samplers
 
@@ -81,6 +82,8 @@ typedef struct {
     float2 texCoords0 [[attribute(3) function_constant(hasTexCoords0)]];
     float2 texCoords1 [[attribute(4) function_constant(hasTexCoords1)]];
     float4 color      [[attribute(5) function_constant(hasColors)]];
+    ushort4 joints    [[attribute(6) function_constant(hasSkinning)]];
+    float4 weights    [[attribute(7) function_constant(hasSkinning)]];
 } VertexIn;
 
 #pragma mark - Fragment stage input structures
@@ -129,7 +132,7 @@ typedef struct TangentSpace {
     float3 Ng; // Geometry normal
     float3 N;  // Shading normal (TBN() * Nt)
     float3 Nt; // Normal from texture, scaled to [0, 1] (only for debugging)
-
+    
     float3x3 TBN() const {
         return { T, B, Ng };
     }
@@ -243,7 +246,7 @@ static TangentSpace getTangentSpace(FragmentIn v, constant MaterialConstants &ma
 {
     float2 uv = getNormalUV(v);
     float3 t, b, ng;
-
+    
     // Compute geometrical TBN:
     if (hasNormals) {
         if (hasTangents) {
@@ -263,14 +266,14 @@ static TangentSpace getTangentSpace(FragmentIn v, constant MaterialConstants &ma
         t = TB[0];
         b = TB[1];
     }
-
+    
     // For a back-facing surface, the tangent basis vectors are negated.
     if (!v.frontFacing) {
         t *= -1.0f;
         b *= -1.0f;
         ng *= -1.0f;
     }
-
+    
     // Apply normal map if available:
     TangentSpace basis;
     basis.Ng = ng;
@@ -282,7 +285,7 @@ static TangentSpace getTangentSpace(FragmentIn v, constant MaterialConstants &ma
     } else {
         basis.N = ng;
     }
-
+    
     basis.T = t;
     basis.B = b;
     return basis;
@@ -315,15 +318,15 @@ static void populateMaterialParameters(FragmentIn v,
         float sampledMetalness = material.metalnessTexture.sample(trilinearSampler, getMetalnessUV(v)).b;
         outMaterial.metalness *= sampledMetalness;
     }
-
+    
     outMaterial.perceptualRoughness = material.constants.roughnessFactor;
     if (hasRoughnessMap) {
         float sampledRoughness = material.roughnessTexture.sample(trilinearSampler, getRoughnessUV(v)).g;
         outMaterial.perceptualRoughness *= sampledRoughness;
     }
-
+    
     outMaterial.F0 = mix(float3(0.04f), outMaterial.baseColor.rgb, outMaterial.metalness);
-
+    
     outMaterial.c_diff = mix(outMaterial.baseColor.rgb, float3(0.0f), outMaterial.metalness);
 }
 
@@ -363,7 +366,7 @@ static float3 BRDF_specularGGX(float3 f0, float3 f90, float alphaRoughness, floa
     float3 F = F_Schlick(f0, f90, VdotH);
     float V = V_GGX(NdotL, NdotV, alphaRoughness);
     float D = D_GGX(NdotH, alphaRoughness);
-
+    
     return specularWeight * F * V * D;
 }
 
@@ -374,20 +377,20 @@ static float3 BRDF_specularGGX(float3 f0, float3 f90, float alphaRoughness, floa
 float3 toneMapKHR_pbrNeutral(float3 color) {
     const float startCompression = 0.8f - 0.04f;
     const float desaturation = 0.15f;
-
+    
     float x = min(color.r, min(color.g, color.b));
     float offset = x < 0.08f ? x - 6.25f * x * x : 0.04f;
     color -= offset;
-
+    
     float peak = max(color.r, max(color.g, color.b));
     if (peak < startCompression) {
         return color;
     }
-
+    
     const float d = 1.0f - startCompression;
     float newPeak = 1.0f - d * d / (peak + d - startCompression);
     color *= newPeak / peak;
-
+    
     float g = 1.0f - 1.0f / (desaturation * (peak - newPeak) + 1.0f);
     return mix(color, float3(newPeak), g);
 }
@@ -425,14 +428,14 @@ static float3 getLightIntensity(Light light, float3 pointToLight)
 {
     float rangeAttenuation = 1.0;
     float spotAttenuation = 1.0;
-
+    
     if (light.type != (int)LightType::Directional) {
         rangeAttenuation = getDistanceAttenuation(light.range, length(pointToLight));
     }
     if (light.type == (int)LightType::Spot) {
         spotAttenuation = getSpotAttenuation(pointToLight, light.direction, light.outerConeCos, light.innerConeCos);
     }
-
+    
     return rangeAttenuation * spotAttenuation * light.intensity * light.color;
 }
 
@@ -464,17 +467,17 @@ static float3 getIBLRadianceGGX(texturecube<float, access::sample> envMap, Envir
     float NdotV = clampedDot(N, V);
     float lod = roughness * float(mipCount - 1);
     float3 reflection = normalize(reflect(-V, N));
-
+    
     float2 brdfSamplePoint = float2(NdotV, roughness);
     float2 f_ab = GGXLUT.sample(bilinearClampSampler, brdfSamplePoint).rg;
     float3 specularLight = getSpecularSample(envMap, env, reflection, lod).rgb;
-
+    
     // see https://bruop.github.io/ibl/#single_scattering_results at Single Scattering Results
     // Roughness-dependent Fresnel, from Fdez-Aguera
     float3 Fr = max(float3(1.0f - roughness), F0) - F0;
     float3 k_S = F0 + Fr * powr(1.0f - NdotV, 5.0f);
     float3 FssEss = k_S * f_ab.x + f_ab.y;
-
+    
     float3 radiance = specularWeight * specularLight * FssEss;
     return radiance;
 }
@@ -486,60 +489,90 @@ static float3 getIBLRadianceLambertian(texturecube<float, access::sample> lamber
     float NdotV = clampedDot(N, V);
     float2 brdfSamplePoint = float2(NdotV, roughness);
     float2 f_ab = u_GGXLUT.sample(bilinearClampSampler, brdfSamplePoint).rg;
-
+    
     float3 irradiance = getDiffuseLight(lambertianEnvMap, env, N);
-
+    
     float3 Fr = max(float3(1.0 - roughness), F0) - F0;
     float3 k_S = F0 + Fr * pow(1.0 - NdotV, 5.0);
     float3 FssEss = specularWeight * k_S * f_ab.x + f_ab.y;
-
+    
     // Multiple scattering, from Fdez-Aguera
     float Ems = (1.0 - (f_ab.x + f_ab.y));
     float3 F_avg = specularWeight * (F0 + (1.0 - F0) / 21.0);
     float3 FmsEms = Ems * FssEss * F_avg / (1.0 - F_avg * Ems);
     float3 k_D = diffuseColor * (1.0 - FssEss + FmsEms); // Is this right?
-
+    
     return (FmsEms + k_D) * irradiance;
 }
 
 #pragma mark - Primitive vertex function
 
 vertex VertexOut pbr_vertex(VertexIn in [[stage_in]],
+                            uint vid [[vertex_id]],
                             constant FrameConstants &frame       [[buffer(vertexBufferFrameConstants)]],
-                            constant InstanceConstants &instance [[buffer(vertexBufferInstanceConstants)]])
+                            constant InstanceConstants &instance [[buffer(vertexBufferInstanceConstants)]],
+                            constant float4x4 *jointMatrices     [[buffer(vertexBufferSkinning),
+                                                                   function_constant(hasSkinning)]])
 {
     VertexOut out{};
-
     out.pointSize = 1.0f;
-    float4 worldPosition = instance.modelMatrix * getPosition(in);
-    out.position = worldPosition.xyz / worldPosition.w;
+    
+    float4 localPosition = getPosition(in);
+    float3 localNormal = getNormal(in);
+    
+    float3 localTangent = float3(1.0, 0.0, 0.0);
+    float localTangentW = 1.0;
+    if (hasTangents) {
+        float4 t = getTangent(in);
+        localTangent = t.xyz;
+        localTangentW = t.w;
+    }
+    
+    if (hasSkinning) {
+        uint jx = in.joints.x + instance.skinningBufferOffset;
+        uint jy = in.joints.y + instance.skinningBufferOffset;
+        uint jz = in.joints.z + instance.skinningBufferOffset;
+        uint jw = in.joints.w + instance.skinningBufferOffset;
 
-    if (hasNormals) {
+        float4x4 skinMatrix =
+            jointMatrices[jx] * in.weights.x +
+            jointMatrices[jy] * in.weights.y +
+            jointMatrices[jz] * in.weights.z +
+            jointMatrices[jw] * in.weights.w;
+        
+        localPosition = skinMatrix * localPosition;
+        localNormal = (skinMatrix * float4(localNormal, 0.0)).xyz;
         if (hasTangents) {
-            float4 modelTangent = getTangent(in);
-            float3 normal = normalize(instance.normalMatrix * getNormal(in));
-            float3 tangent = normalize(instance.normalMatrix * modelTangent.xyz);
-            out.tangent = float4(tangent, modelTangent.w);
-            out.normal = normal;
-        } else {
-            out.normal = normalize(instance.normalMatrix * getNormal(in));
+            localTangent = (skinMatrix * float4(localTangent, 0.0)).xyz;
         }
     }
-
+    
+    float4 worldPosition = instance.modelMatrix * localPosition;
+    out.position = worldPosition.xyz / worldPosition.w;
+    
+    if (hasNormals) {
+        if (hasTangents) {
+            out.normal = normalize(instance.normalMatrix * localNormal);
+            out.tangent = float4(normalize(instance.normalMatrix * localTangent), localTangentW);
+        } else {
+            out.normal = normalize(instance.normalMatrix * localNormal);
+        }
+    }
+    
     out.texCoords0 = float2(0.0f, 0.0f);
     if (hasTexCoords0) {
         out.texCoords0 = in.texCoords0;
     }
-
+    
     out.texCoords1 = float2(0.0f, 0.0f);
     if (hasTexCoords1) {
         out.texCoords1 = in.texCoords1;
     }
-
+    
     if (hasColors) {
         out.color = in.color;
     }
-
+    
     out.clipPosition = frame.viewProjectionMatrix * worldPosition;
     return out;
 }
@@ -558,36 +591,36 @@ fragment FragmentOut pbr_fragment(FragmentIn in                                 
                                   texture2d<float, access::sample> GGXLUT                   [[texture(fragmentTextureGGXLookup)]])
 {
     FragmentOut out;
-
+    
     float4 baseColor = getBaseColor(in, material.constants, material.baseColorTexture, material.opacityTexture);
     if (alphaMode == (uint)AlphaMode::Opaque) {
         baseColor.a = 1.0f;
     }
-
+    
     float3 V = normalize(frame.cameraPosition - in.position);
     TangentSpace tangentSpace = getTangentSpace(in, material.constants, material.normalTexture);
     float3 N = tangentSpace.N;
-
+    
     FragmentMaterial fragmentMaterial = {
         .baseColor = baseColor,
     };
     populateMaterialParameters(in, tangentSpace, fragmentMaterial, material);
-
+    
     fragmentMaterial.perceptualRoughness = clamp(fragmentMaterial.perceptualRoughness, 0.004f, 1.0f);
     fragmentMaterial.metalness = clamp(fragmentMaterial.metalness, 0.0f, 1.0f);
     fragmentMaterial.alphaRoughness = fragmentMaterial.perceptualRoughness * fragmentMaterial.perceptualRoughness;
-
+    
     fragmentMaterial.F90 = float3(1.0f);
-
+    
     float3 f_specular = float3(0.0);
     float3 f_diffuse = float3(0.0);
     float3 f_emissive = float3(0.0);
-
+    
     EnvironmentParameters environment = {
         frame.environmentRotation,
         frame.environmentIntensity,
     };
-
+    
     if (useIBL) {
         f_specular += getIBLRadianceGGX(specularEnvironmentMap, environment, GGXLUT,
                                         N, V, fragmentMaterial.perceptualRoughness, fragmentMaterial.F0,
@@ -602,17 +635,17 @@ fragment FragmentOut pbr_fragment(FragmentIn in                                 
         f_diffuse = mix(f_diffuse, f_diffuse * ao, material.constants.occlusionStrength);
         f_specular = mix(f_specular, f_specular * ao, material.constants.occlusionStrength);
     }
-
+    
     for (uint i = 0; i < frame.activeLightCount; ++i) {
         constant Light &light = lights[i];
-
+        
         float3 pointToLight;
         if (light.type != (int)LightType::Directional) {
             pointToLight = light.position - in.position;
         } else {
             pointToLight = -light.direction;
         }
-
+        
         float3 L = normalize(pointToLight);   // Direction from surface point to light
         float3 H = normalize(L + V);          // Direction of the vector between l and v, i.e., the halfway vector
         float NdotL = clampedDot(N, L);
@@ -622,35 +655,35 @@ fragment FragmentOut pbr_fragment(FragmentIn in                                 
         if (NdotL > 0.0f || NdotV > 0.0f)
         {
             float3 intensity = getLightIntensity(light, pointToLight);
-
+            
             f_diffuse += intensity * NdotL *  BRDF_lambertian(fragmentMaterial.F0, fragmentMaterial.F90, fragmentMaterial.c_diff,
                                                               fragmentMaterial.specularWeight, VdotH);
             f_specular += intensity * NdotL * BRDF_specularGGX(fragmentMaterial.F0, fragmentMaterial.F90, fragmentMaterial.alphaRoughness,
                                                                fragmentMaterial.specularWeight, VdotH, NdotL, NdotV, NdotH);
         }
     }
-
+    
     f_emissive = material.constants.emissiveFactor;
-
+    
     if (hasEmissiveMap) {
         f_emissive *= material.emissiveTexture.sample(trilinearSampler, getEmissiveUV(in)).rgb;
     }
-
+    
     float3 color = f_emissive;
     // In lieu of "unlit" materials, check whether this material
     // should accumulate diffuse or specular light, or just emissive
     if (any(baseColor.rgb > 0.f)) {
         color += f_diffuse + f_specular;
     }
-
+    
     if (alphaMode == (uint)AlphaMode::Mask) {
         if (baseColor.a < material.constants.alphaCutoff) {
             discard_fragment();
         }
         baseColor.a = 1.0f;
     }
-
+    
     out = float4(toneMap(color, 1.0f/*frame.exposure*/) * baseColor.a, baseColor.a);
-
+    
     return out;
 }

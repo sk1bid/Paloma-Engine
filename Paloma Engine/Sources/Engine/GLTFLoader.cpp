@@ -241,6 +241,13 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
           uv0Accessor = idx;
       }
 
+      int jointsAccessor = primitive.attributes.count("JOINTS_0")
+                               ? primitive.attributes.at("JOINTS_0")
+                               : -1;
+      int weightsAccessor = primitive.attributes.count("WEIGHTS_0")
+                                ? primitive.attributes.at("WEIGHTS_0")
+                                : -1;
+
       if (posAccessor < 0)
         continue;
 
@@ -253,7 +260,9 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
       format.normalOffset = normAccessor >= 0 ? 16 : UINT32_MAX;
       format.tangentOffset = tanAccessor >= 0 ? 32 : UINT32_MAX;
       format.texCoord0Offset = uv0Accessor >= 0 ? 48 : UINT32_MAX;
-      format.stride = 56;
+      format.jointsOffset = jointsAccessor >= 0 ? 56 : UINT32_MAX;
+      format.weightsOffset = weightsAccessor >= 0 ? 64 : UINT32_MAX;
+      format.stride = (jointsAccessor >= 0 || weightsAccessor >= 0) ? 80 : 56;
       mesh->vertexFormat = format;
 
       // Allocate vertex buffer
@@ -277,25 +286,56 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
         auto &view = model.bufferViews[acc.bufferView];
         if (view.byteStride > 0)
           return view.byteStride;
-        // Default strides
-        if (acc.type == TINYGLTF_TYPE_VEC3)
-          return 12;
-        if (acc.type == TINYGLTF_TYPE_VEC4)
-          return 16;
-        if (acc.type == TINYGLTF_TYPE_VEC2)
-          return 8;
-        return 4;
+
+        // Правильный расчет: размер компонента * количество компонентов
+        size_t componentSize = 1;
+        switch (acc.componentType) {
+        case TINYGLTF_COMPONENT_TYPE_UNSIGNED_BYTE:
+          componentSize = 1;
+          break;
+        case TINYGLTF_COMPONENT_TYPE_UNSIGNED_SHORT:
+          componentSize = 2;
+          break;
+        case TINYGLTF_COMPONENT_TYPE_FLOAT:
+          componentSize = 4;
+          break;
+        }
+
+        size_t numComponents = 1;
+        switch (acc.type) {
+        case TINYGLTF_TYPE_VEC2:
+          numComponents = 2;
+          break;
+        case TINYGLTF_TYPE_VEC3:
+          numComponents = 3;
+          break;
+        case TINYGLTF_TYPE_VEC4:
+          numComponents = 4;
+          break;
+        case TINYGLTF_TYPE_SCALAR:
+          numComponents = 1;
+          break;
+        }
+
+        return componentSize * numComponents;
       };
 
       const uint8_t *posData = getBufferData(posAccessor);
       const uint8_t *normData = getBufferData(normAccessor);
       const uint8_t *tanData = getBufferData(tanAccessor);
       const uint8_t *uv0Data = getBufferData(uv0Accessor);
+      const uint8_t *jointsData =
+          jointsAccessor >= 0 ? getBufferData(jointsAccessor) : nullptr;
+      const uint8_t *weightsData =
+          weightsAccessor >= 0 ? getBufferData(weightsAccessor) : nullptr;
 
       size_t posStride = getStride(posAccessor);
       size_t normStride = normAccessor >= 0 ? getStride(normAccessor) : 0;
       size_t tanStride = tanAccessor >= 0 ? getStride(tanAccessor) : 0;
       size_t uv0Stride = uv0Accessor >= 0 ? getStride(uv0Accessor) : 0;
+      size_t jointsStride = jointsAccessor >= 0 ? getStride(jointsAccessor) : 0;
+      size_t weightsStride =
+          weightsAccessor >= 0 ? getStride(weightsAccessor) : 0;
 
       for (size_t i = 0; i < mesh->vertexCount; i++) {
         uint8_t *vertex = vertexData + i * format.stride;
@@ -324,6 +364,62 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
           const float *uv = (const float *)(uv0Data + i * uv0Stride);
           float flippedUV[2] = {uv[0], 1.0f - uv[1]}; // Flip Y
           memcpy(vertex + 48, flippedUV, 8);
+        }
+
+        // Joints (ushort4)
+        if (jointsData) {
+          auto &acc = model.accessors[jointsAccessor];
+          uint16_t *dstJoints = (uint16_t *)(vertex + 56);
+
+          if (acc.componentType == TINYGLTF_COMPONENT_TYPE_UNSIGNED_BYTE) {
+            const uint8_t *j = jointsData + i * jointsStride;
+            dstJoints[0] = j[0];
+            dstJoints[1] = j[1];
+            dstJoints[2] = j[2];
+            dstJoints[3] = j[3];
+          } else if (acc.componentType ==
+                     TINYGLTF_COMPONENT_TYPE_UNSIGNED_SHORT) {
+            const uint16_t *j =
+                (const uint16_t *)(jointsData + i * jointsStride);
+            dstJoints[0] = j[0];
+            dstJoints[1] = j[1];
+            dstJoints[2] = j[2];
+            dstJoints[3] = j[3];
+          } else {
+            // Fallback (e.g. float? rare for joints)
+            memset(dstJoints, 0, 8);
+          }
+        }
+
+        // Weights (float4)
+        if (weightsData) {
+          auto &acc = model.accessors[weightsAccessor];
+          float *dstWeights = (float *)(vertex + 64);
+
+          if (acc.componentType == TINYGLTF_COMPONENT_TYPE_FLOAT) {
+            const float *w = (const float *)(weightsData + i * weightsStride);
+            memcpy(dstWeights, w, 16);
+          } else if (acc.componentType ==
+                     TINYGLTF_COMPONENT_TYPE_UNSIGNED_SHORT) {
+            const uint16_t *w =
+                (const uint16_t *)(weightsData + i * weightsStride);
+            // Normalize 0..65535 -> 0.0..1.0
+            dstWeights[0] = w[0] / 65535.0f;
+            dstWeights[1] = w[1] / 65535.0f;
+            dstWeights[2] = w[2] / 65535.0f;
+            dstWeights[3] = w[3] / 65535.0f;
+          } else if (acc.componentType ==
+                     TINYGLTF_COMPONENT_TYPE_UNSIGNED_BYTE) {
+            const uint8_t *w =
+                (const uint8_t *)(weightsData + i * weightsStride);
+            // Normalize 0..255 -> 0.0..1.0
+            dstWeights[0] = w[0] / 255.0f;
+            dstWeights[1] = w[1] / 255.0f;
+            dstWeights[2] = w[2] / 255.0f;
+            dstWeights[3] = w[3] / 255.0f;
+          } else {
+            memset(dstWeights, 0, 16);
+          }
         }
       }
 
@@ -368,6 +464,32 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
     meshes.push_back(mesh);
   }
 
+  struct SkinData {
+    std::vector<simd_float4x4> ibms;
+    std::vector<std::string> jointNames;
+  };
+  std::vector<SkinData> loadedSkins;
+  for (const auto &gltfSkin : model.skins) {
+    SkinData sd;
+    for (int jointNodeIdx : gltfSkin.joints) {
+      sd.jointNames.push_back(model.nodes[jointNodeIdx].name);
+    }
+
+    if (gltfSkin.inverseBindMatrices >= 0) {
+      auto &acc = model.accessors[gltfSkin.inverseBindMatrices];
+      auto &view = model.bufferViews[acc.bufferView];
+      auto &buf = model.buffers[view.buffer];
+      const float *data =
+          (const float *)(buf.data.data() + view.byteOffset + acc.byteOffset);
+      for (size_t i = 0; i < acc.count; i++) {
+        simd_float4x4 ibm;
+        memcpy(&ibm, &data[i * 16], 64);
+        sd.ibms.push_back(ibm);
+      }
+    }
+    loadedSkins.push_back(sd);
+  }
+
   // Create root entity
   scene->rootEntity = registry.create();
   registry.emplace<NameComponent>(scene->rootEntity,
@@ -400,10 +522,16 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
     registry.emplace<HierarchyComponent>(entity);
 
     if (node.mesh >= 0 && node.mesh < meshes.size()) {
-      registry.emplace<MeshComponent>(entity, MeshComponent{meshes[node.mesh]});
+      auto mesh = meshes[node.mesh];
+
+      if (node.skin >= 0 && node.skin < loadedSkins.size()) {
+        mesh->inverseBindMatrices = loadedSkins[node.skin].ibms;
+        mesh->jointNames = loadedSkins[node.skin].jointNames;
+      }
+
+      registry.emplace<MeshComponent>(entity, MeshComponent{mesh});
     }
   }
-
   // Second pass: set up hierarchy
   for (int i = 0; i < model.nodes.size(); i++) {
     auto &node = model.nodes[i];

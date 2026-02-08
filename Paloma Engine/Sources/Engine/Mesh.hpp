@@ -22,6 +22,7 @@ struct VertexFormat {
   bool hasTexCoords0() const { return texCoord0Offset != UINT32_MAX; }
   bool hasTexCoords1() const { return texCoord1Offset != UINT32_MAX; }
   bool hasColors() const { return colorsOffset != UINT32_MAX; }
+  bool hasSkinning() const { return jointsOffset != UINT32_MAX; }
 };
 
 class Submesh {
@@ -44,4 +45,8 @@ public:
   VertexFormat vertexFormat;
   std::vector<Submesh> submeshes;
   std::vector<Material> materials;
+  std::vector<simd_float4x4> inverseBindMatrices;
+  std::vector<std::string> jointNames;
+  std::vector<int>
+      jointRemapping; // Maps glTF joint index to Ozz skeleton index
 };
