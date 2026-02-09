@@ -11,6 +11,10 @@
 #include "Skeleton.hpp"
 #include <Metal/Metal.hpp>
 #include <entt.hpp>
+#include <ozz/animation/runtime/skeleton.h>
+#include <ozz/animation/runtime/animation.h>
+#include <ozz/base/memory/unique_ptr.h>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -25,8 +29,8 @@ public:
   std::vector<Light> lights;
   ImageBasedLight *pLightingEnvironment = nullptr;
 
-  std::vector<Skeleton> skeletons;
-  std::vector<AnimationClip> animations;
+  std::vector<ozz::unique_ptr<ozz::animation::Skeleton>> ozzSkeletons;
+  std::vector<ozz::unique_ptr<ozz::animation::Animation>> ozzAnimations;
 
   const std::vector<NS::SharedPtr<MTL::Resource>> &getResources() const {
     return resources;

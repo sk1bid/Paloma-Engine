@@ -20,6 +20,7 @@ struct DrawCall {
   Material *material;
   matrix_float4x4 modelTransform;
   simd_float3 modelViewPosition;
+  entt::entity entity;
 };
 
 RendererInterface *CreateRenderer(MTL::Device *pDevice) {
@@ -161,26 +162,6 @@ void Metal4Renderer::makeResources() {
     return;
   }
 
-  auto *pSkeletonPathNS = pBundle->pathForResource(
-      NS::String::string("cesium_skeleton", NS::UTF8StringEncoding),
-      NS::String::string("ozz", NS::UTF8StringEncoding));
-  auto *pAnimPathNS = pBundle->pathForResource(
-      NS::String::string("cesium_anim", NS::UTF8StringEncoding),
-      NS::String::string("ozz", NS::UTF8StringEncoding));
-
-  std::string skeletonPath =
-      pSkeletonPathNS ? pSkeletonPathNS->utf8String() : "";
-  std::string animPath = pAnimPathNS ? pAnimPathNS->utf8String() : "";
-
-  if (OzzLoader::loadSkeleton(skeletonPath, _skeleton)) {
-    _animPlayer.init(_skeleton);
-    if (OzzLoader::loadAnimation(animPath, _animation)) {
-      _animPlayer.play(_animation, true);
-      std::cout << "Animation loaded: " << _animation.duration() << " sec"
-                << std::endl;
-    }
-  }
-
   // Create triple-buffered skinning constants (global array for all meshes)
   const size_t skinningBufferSize =
       1024 * sizeof(simd_float4x4); // 1024 joints max per frame
@@ -213,7 +194,10 @@ void Metal4Renderer::makeResources() {
           if (!mesh)
             continue;
 
-          buildJointMapping(mesh.get());
+          if (_pScene->registry.all_of<SkeletonComponent>(entity)) {
+            auto &skel = _pScene->registry.get<SkeletonComponent>(entity);
+            buildJointMapping(mesh.get(), skel.pSkeleton);
+          }
 
           for (auto &material : mesh->materials) {
             if (material.alphaMode == AlphaMode::Blend) {
@@ -594,45 +578,43 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   _lastRenderTime = currentTime;
   _time += deltaTime;
 
-  _animPlayer.update(deltaTime);
-
   // Upload joint matrices for ALL animated meshes
   uint32_t currentGlobalJointOffset = 0;
-  _meshToJointOffset.clear();
+  _entityToJointOffset.clear();
 
-  if (_animPlayer.getJointCount() > 0 && _pScene) {
+  if (_pScene) {
     auto skinBuffer = _pSkinningBuffers[_frameIndex % kMaxFramesInFlight].get();
     simd_float4x4 *gpuMatrices = (simd_float4x4 *)skinBuffer->contents();
-    const auto &animatedMatrices = _animPlayer.getJointMatrices();
 
-    auto skinView = _pScene->registry.view<MeshComponent>();
-    for (auto [ent, mc] : skinView.each()) {
-      if (mc.mesh && !mc.mesh->jointRemapping.empty()) {
-        Mesh *mesh = mc.mesh.get();
+    auto animView =
+        _pScene->registry
+            .view<AnimatorComponent, SkeletonComponent, MeshComponent>();
+    for (auto [ent, animator, skeleton, mc] : animView.each()) {
+      animator.player.update((float)deltaTime);
 
-        // If we haven't uploaded matrices for this mesh yet
-        if (_meshToJointOffset.find(mesh) == _meshToJointOffset.end()) {
-          uint32_t meshJointCount = (uint32_t)mesh->jointRemapping.size();
+      const auto &animatedMatrices = animator.player.getJointMatrices();
+      Mesh *mesh = mc.mesh.get();
 
-          // Safety check for buffer overflow
-          if (currentGlobalJointOffset + meshJointCount > 1024) {
-            break;
+      if (!mesh->jointRemapping.empty()) {
+        uint32_t meshJointCount = (uint32_t)mesh->jointRemapping.size();
+
+        // Safety check for buffer overflow (1024 joints max)
+        if (currentGlobalJointOffset + meshJointCount > 1024)
+          break;
+
+        _entityToJointOffset[ent] = currentGlobalJointOffset;
+
+        for (uint32_t i = 0; i < meshJointCount; i++) {
+          int ozzIdx = mesh->jointRemapping[i];
+          if (ozzIdx != -1) {
+            gpuMatrices[currentGlobalJointOffset + i] = simd_mul(
+                animatedMatrices[ozzIdx], mesh->inverseBindMatrices[i]);
+          } else {
+            gpuMatrices[currentGlobalJointOffset + i] =
+                mesh->inverseBindMatrices[i];
           }
-
-          _meshToJointOffset[mesh] = currentGlobalJointOffset;
-
-          for (uint32_t i = 0; i < meshJointCount; i++) {
-            int ozzIdx = mesh->jointRemapping[i];
-            if (ozzIdx != -1) {
-              gpuMatrices[currentGlobalJointOffset + i] = simd_mul(
-                  animatedMatrices[ozzIdx], mesh->inverseBindMatrices[i]);
-            } else {
-              gpuMatrices[currentGlobalJointOffset + i] =
-                  mesh->inverseBindMatrices[i];
-            }
-          }
-          currentGlobalJointOffset += meshJointCount;
         }
+        currentGlobalJointOffset += meshJointCount;
       }
     }
 
@@ -727,6 +709,7 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
         dc.material = pMaterial;
         dc.modelTransform = worldTransform.world;
         dc.modelViewPosition = modelViewPos;
+        dc.entity = entity;
 
         drawCalls.push_back(dc);
       }
@@ -788,11 +771,10 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
 
     instanceConstants.normalMatrix = simd_transpose(simd_inverse(model3x3));
 
-    // Look up the skinning offset for this mesh
+    // Look up the skinning offset for this entity
     instanceConstants.skinningBufferOffset = 0;
-    if (dc.mesh && _meshToJointOffset.count(dc.mesh.get())) {
-      instanceConstants.skinningBufferOffset =
-          _meshToJointOffset[dc.mesh.get()];
+    if (_entityToJointOffset.count(dc.entity)) {
+      instanceConstants.skinningBufferOffset = _entityToJointOffset[dc.entity];
     }
 
     auto instanceView = constantsBuffer->copy(instanceConstants);
@@ -861,8 +843,9 @@ void Metal4Renderer::configure(MTK::View *pView) {
   _pCommandQueue->addResidencySet(_pResidencySet.get());
 }
 
-void Metal4Renderer::buildJointMapping(Mesh *pMesh) {
-  if (!pMesh || pMesh->jointNames.empty())
+void Metal4Renderer::buildJointMapping(Mesh *pMesh,
+                                       const ozz::animation::Skeleton *pSkeleton) {
+  if (!pMesh || !pSkeleton || pMesh->jointNames.empty())
     return;
 
   pMesh->jointRemapping.clear();
@@ -871,8 +854,8 @@ void Metal4Renderer::buildJointMapping(Mesh *pMesh) {
   int matched = 0;
   for (size_t i = 0; i < pMesh->jointNames.size(); ++i) {
     const std::string &boneName = pMesh->jointNames[i];
-    for (int j = 0; j < _skeleton.num_joints(); ++j) {
-      if (boneName == _skeleton.joint_names()[j]) {
+    for (int j = 0; j < pSkeleton->num_joints(); ++j) {
+      if (boneName == pSkeleton->joint_names()[j]) {
         pMesh->jointRemapping[i] = j;
         matched++;
         break;
@@ -880,7 +863,7 @@ void Metal4Renderer::buildJointMapping(Mesh *pMesh) {
     }
   }
 
-  std::cout << "Built mapping for mesh [" << pMesh->name << "]: " << matched
-            << " of " << pMesh->jointNames.size() << " bones matched."
-            << std::endl;
+  std::cout << "Built mapping for mesh [" << pMesh->name
+            << "] with skeleton: " << matched << " of "
+            << pMesh->jointNames.size() << " bones matched." << std::endl;
 }

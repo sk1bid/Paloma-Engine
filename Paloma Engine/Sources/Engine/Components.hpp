@@ -13,6 +13,8 @@
 #include <entt.hpp>
 #include <Metal/Metal.hpp>
 
+#include "OzzPlayer.hpp"
+
 class Mesh;
 
 struct NameComponent {
@@ -38,12 +40,11 @@ struct MeshComponent {
 };
 
 struct SkeletonComponent {
-    int skeletonIndex = -1;
+    const ozz::animation::Skeleton* pSkeleton = nullptr;
     NS::SharedPtr<MTL::Buffer> jointBuffer;
 };
 
 struct AnimatorComponent {
-    int clipIndex = -1;
-    float time = 0.0f;
-    bool playing = false;
+    OzzPlayer player;
+    const ozz::animation::Animation* pAnimation = nullptr;
 };

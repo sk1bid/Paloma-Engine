@@ -6,6 +6,7 @@
 //
 
 #include "GLTFLoader.hpp"
+#include "OzzRuntimeBuilder.hpp"
 #include "AAPLMathUtilities.h"
 #include "Components.hpp"
 #include "Material.hpp"
@@ -464,30 +465,21 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
     meshes.push_back(mesh);
   }
 
-  struct SkinData {
-    std::vector<simd_float4x4> ibms;
-    std::vector<std::string> jointNames;
-  };
-  std::vector<SkinData> loadedSkins;
-  for (const auto &gltfSkin : model.skins) {
-    SkinData sd;
-    for (int jointNodeIdx : gltfSkin.joints) {
-      sd.jointNames.push_back(model.nodes[jointNodeIdx].name);
-    }
+  // Load skins using OzzRuntimeBuilder
+  std::vector<OzzSkinData> ozzSkinDatas;
+  for (int i = 0; i < (int)model.skins.size(); i++) {
+    ozzSkinDatas.push_back(OzzRuntimeBuilder::buildSkeleton(model, i));
+  }
 
-    if (gltfSkin.inverseBindMatrices >= 0) {
-      auto &acc = model.accessors[gltfSkin.inverseBindMatrices];
-      auto &view = model.bufferViews[acc.bufferView];
-      auto &buf = model.buffers[view.buffer];
-      const float *data =
-          (const float *)(buf.data.data() + view.byteOffset + acc.byteOffset);
-      for (size_t i = 0; i < acc.count; i++) {
-        simd_float4x4 ibm;
-        memcpy(&ibm, &data[i * 16], 64);
-        sd.ibms.push_back(ibm);
+  // Load animations
+  for (int i = 0; i < (int)model.animations.size(); i++) {
+    if (!ozzSkinDatas.empty() && ozzSkinDatas[0].skeleton) {
+      auto anim = OzzRuntimeBuilder::buildAnimation(
+          model, i, *ozzSkinDatas[0].skeleton, ozzSkinDatas[0].nodeToJoint);
+      if (anim) {
+        scene->ozzAnimations.push_back(std::move(anim));
       }
     }
-    loadedSkins.push_back(sd);
   }
 
   // Create root entity
@@ -502,7 +494,7 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
   std::map<int, entt::entity> nodeMap;
 
   // First pass: create all entities
-  for (int i = 0; i < model.nodes.size(); i++) {
+  for (int i = 0; i < (int)model.nodes.size(); i++) {
     auto &node = model.nodes[i];
     entt::entity entity = registry.create();
     nodeMap[i] = entity;
@@ -521,15 +513,52 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
     registry.emplace<WorldTransformComponent>(entity);
     registry.emplace<HierarchyComponent>(entity);
 
-    if (node.mesh >= 0 && node.mesh < meshes.size()) {
+    if (node.mesh >= 0 && node.mesh < (int)meshes.size()) {
       auto mesh = meshes[node.mesh];
 
-      if (node.skin >= 0 && node.skin < loadedSkins.size()) {
-        mesh->inverseBindMatrices = loadedSkins[node.skin].ibms;
-        mesh->jointNames = loadedSkins[node.skin].jointNames;
+      if (node.skin >= 0 && node.skin < (int)model.skins.size()) {
+        const auto &gltfSkin = model.skins[node.skin];
+        mesh->jointNames.clear();
+        mesh->inverseBindMatrices.clear();
+        for (int jointNodeIdx : gltfSkin.joints) {
+          mesh->jointNames.push_back(model.nodes[jointNodeIdx].name);
+        }
+
+        if (gltfSkin.inverseBindMatrices >= 0) {
+          auto &acc = model.accessors[gltfSkin.inverseBindMatrices];
+          auto &view = model.bufferViews[acc.bufferView];
+          auto &buf = model.buffers[view.buffer];
+          const float *data = (const float *)(buf.data.data() +
+                                               view.byteOffset + acc.byteOffset);
+          for (size_t j = 0; j < acc.count; j++) {
+            simd_float4x4 ibm;
+            memcpy(&ibm, &data[j * 16], 64);
+            mesh->inverseBindMatrices.push_back(ibm);
+          }
+        }
+
+        if (node.skin < (int)ozzSkinDatas.size() && ozzSkinDatas[node.skin].skeleton) {
+          auto &sd = ozzSkinDatas[node.skin];
+          registry.emplace<SkeletonComponent>(
+              entity, SkeletonComponent{sd.skeleton.get(), nullptr});
+
+          if (!scene->ozzAnimations.empty()) {
+            auto &animator = registry.emplace<AnimatorComponent>(entity);
+            animator.player.init(*sd.skeleton);
+            animator.pAnimation = scene->ozzAnimations[0].get();
+            animator.player.play(*animator.pAnimation, true);
+          }
+        }
       }
 
       registry.emplace<MeshComponent>(entity, MeshComponent{mesh});
+    }
+  }
+
+  // Move skeletons to scene for ownership
+  for (auto &sd : ozzSkinDatas) {
+    if (sd.skeleton) {
+      scene->ozzSkeletons.push_back(std::move(sd.skeleton));
     }
   }
   // Second pass: set up hierarchy

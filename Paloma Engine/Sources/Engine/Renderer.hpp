@@ -47,7 +47,7 @@ private:
   makePipelineState(Mesh *pMesh, Material *pMaterial);
   void updateCamera(float deltaTime);
   void updateScene(float deltaTime);
-  void buildJointMapping(Mesh *pMesh);
+  void buildJointMapping(Mesh *pMesh, const ozz::animation::Skeleton *pSkeleton);
 
 private:
   NS::SharedPtr<MTL::Device> _pDevice;
@@ -79,14 +79,11 @@ private:
   uint64_t _frameIndex = 0;
 
   // Animation
-  ozz::animation::Skeleton _skeleton;
-  ozz::animation::Animation _animation;
-  OzzPlayer _animPlayer;
   std::vector<NS::SharedPtr<MTL::Buffer>> _pSkinningBuffers;
 
   bool _hasPreparedResources = false;
   bool _iblReady = false;
   double _lastRenderTime = 0.0;
   double _time = 0.0;
-  std::map<Mesh *, uint32_t> _meshToJointOffset;
+  std::map<entt::entity, uint32_t> _entityToJointOffset;
 };
