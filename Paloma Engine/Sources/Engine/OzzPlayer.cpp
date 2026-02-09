@@ -62,24 +62,11 @@ void OzzPlayer::update(float deltaTime) {
   ltm.output = ozz::make_span(_models);
   ltm.Run();
 
-  // Convert ozz matrices to simd_float4x4
-  for (int i = 0; i < (int)_skeleton->num_joints(); i++) {
-    const ozz::math::Float4x4 &m = _models[i];
-
-    alignas(16) float col0[4], col1[4], col2[4], col3[4];
-    ozz::math::Store3PtrU(m.cols[0], col0);
-    col0[3] = ozz::math::GetW(m.cols[0]);
-    ozz::math::Store3PtrU(m.cols[1], col1);
-    col1[3] = ozz::math::GetW(m.cols[1]);
-    ozz::math::Store3PtrU(m.cols[2], col2);
-    col2[3] = ozz::math::GetW(m.cols[2]);
-    ozz::math::Store3PtrU(m.cols[3], col3);
-    col3[3] = ozz::math::GetW(m.cols[3]);
-
-    _jointMatrices[i] =
-        simd_matrix(simd_make_float4(col0[0], col0[1], col0[2], col0[3]),
-                    simd_make_float4(col1[0], col1[1], col1[2], col1[3]),
-                    simd_make_float4(col2[0], col2[1], col2[2], col2[3]),
-                    simd_make_float4(col3[0], col3[1], col3[2], col3[3]));
-  }
+  // Convert ozz matrices to simd_float4x4 using fast memcpy
+  // ozz::math::Float4x4 and simd_float4x4 are both column-major and aligned
+  static_assert(sizeof(ozz::math::Float4x4) == sizeof(simd_float4x4),
+                "Matrix sizes must match for fast copy");
+  
+  std::memcpy(_jointMatrices.data(), _models.data(), 
+              _skeleton->num_joints() * sizeof(simd_float4x4));
 }

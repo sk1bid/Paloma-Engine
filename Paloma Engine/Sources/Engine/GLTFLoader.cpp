@@ -165,15 +165,24 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
 
   // Load materials
   std::vector<Material> materials;
-  for (auto &gltfMat : model.materials) {
+  for (int i = 0; i < (int)model.materials.size(); i++) {
+    auto &gltfMat = model.materials[i];
     Material mat;
     mat.name = NS::RetainPtr(
         NS::String::string(gltfMat.name.c_str(), NS::UTF8StringEncoding));
+
+    std::cout << "Material [" << gltfMat.name << "]: ";
 
     auto &pbr = gltfMat.pbrMetallicRoughness;
     mat.baseColor.factor = {(float)pbr.baseColorFactor[0],
                             (float)pbr.baseColorFactor[1],
                             (float)pbr.baseColorFactor[2]};
+    
+    if (pbr.baseColorTexture.index >= 0) {
+        std::cout << "BaseColorTex[" << pbr.baseColorTexture.index << "] ";
+    }
+    std::cout << "AlphaMode: " << gltfMat.alphaMode << std::endl;
+
     mat.metalness.factor = (float)pbr.metallicFactor;
     mat.roughness.factor = (float)pbr.roughnessFactor;
 
@@ -226,6 +235,10 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
   for (auto &gltfMesh : model.meshes) {
     auto mesh = std::make_shared<Mesh>();
     mesh->name = gltfMesh.name;
+    
+    // Карта для дедупликации материалов внутри одного меша
+    // Ключ: индекс материала в GLTF, Значение: локальный индекс в mesh->materials
+    std::map<int, int> gltfToLocalMaterialIndex;
 
     for (auto &primitive : gltfMesh.primitives) {
       // Get accessors
@@ -254,6 +267,14 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
 
       auto &posAcc = model.accessors[posAccessor];
       mesh->vertexCount = posAcc.count;
+
+      if (posAcc.minValues.size() >= 3 && posAcc.maxValues.size() >= 3) {
+        std::cout << "  Primitive Bounds: Min[" << posAcc.minValues[0] << ", "
+                  << posAcc.minValues[1] << ", " << posAcc.minValues[2]
+                  << "] Max[" << posAcc.maxValues[0] << ", "
+                  << posAcc.maxValues[1] << ", " << posAcc.maxValues[2] << "]"
+                  << std::endl;
+      }
 
       // Build interleaved vertex buffer
       VertexFormat format;
@@ -449,17 +470,41 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
                 ? MTL::IndexTypeUInt16
                 : MTL::IndexTypeUInt32;
 
-        int matIndex = primitive.material >= 0 ? primitive.material : -1;
+        int gltfMatIndex = primitive.material;
+        int localMatIndex = -1;
+
+        if (gltfMatIndex >= 0) {
+            // Если мы уже добавляли этот материал в текущий меш, используем его индекс
+            auto it = gltfToLocalMaterialIndex.find(gltfMatIndex);
+            if (it != gltfToLocalMaterialIndex.end()) {
+                localMatIndex = it->second;
+            } else {
+                // Иначе добавляем новый материал в список меша
+                localMatIndex = (int)mesh->materials.size();
+                gltfToLocalMaterialIndex[gltfMatIndex] = localMatIndex;
+                if (gltfMatIndex < materials.size()) {
+                    mesh->materials.push_back(materials[gltfMatIndex]);
+                } else {
+                    mesh->materials.push_back(defaultMat);
+                }
+            }
+        } else {
+            // Используем дефолтный материал (индекс -1 в GLTF)
+            // Проверяем, не добавляли ли мы уже дефолтный материал (условно индекс -2 для карты)
+            auto it = gltfToLocalMaterialIndex.find(-2);
+            if (it != gltfToLocalMaterialIndex.end()) {
+                localMatIndex = it->second;
+            } else {
+                localMatIndex = (int)mesh->materials.size();
+                gltfToLocalMaterialIndex[-2] = localMatIndex;
+                mesh->materials.push_back(defaultMat);
+            }
+        }
+
         mesh->submeshes.push_back(
             Submesh(MTL::PrimitiveTypeTriangle, {indexBuffer, 0, idxSize},
                     indexType, idxAcc.count,
-                    matIndex >= 0 ? matIndex : (int)mesh->materials.size()));
-
-        if (matIndex >= 0 && matIndex < materials.size()) {
-          mesh->materials.push_back(materials[matIndex]);
-        } else {
-          mesh->materials.push_back(defaultMat);
-        }
+                    localMatIndex));
       }
     }
     meshes.push_back(mesh);
@@ -515,8 +560,10 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
 
     if (node.mesh >= 0 && node.mesh < (int)meshes.size()) {
       auto mesh = meshes[node.mesh];
+      std::cout << "Node [" << node.name << "] has mesh [" << mesh->name << "]";
 
       if (node.skin >= 0 && node.skin < (int)model.skins.size()) {
+        std::cout << " and skin [" << model.skins[node.skin].name << "]";
         const auto &gltfSkin = model.skins[node.skin];
         mesh->jointNames.clear();
         mesh->inverseBindMatrices.clear();
@@ -549,7 +596,12 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
             animator.player.play(*animator.pAnimation, true);
           }
         }
+      } else {
+        std::cout << " (STATIC)";
       }
+      std::cout << std::endl;
+
+    
 
       registry.emplace<MeshComponent>(entity, MeshComponent{mesh});
     }

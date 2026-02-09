@@ -99,6 +99,7 @@ enum {
   vertexBufferFrameConstants,
   vertexBufferInstanceConstants,
   vertexBufferSkinning,
+  vertexBuffer4,
 
   VertexBufferCount // Keep last
 };

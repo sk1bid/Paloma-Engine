@@ -141,7 +141,7 @@ void Metal4Renderer::makeResources() {
   auto *pBundle = NS::Bundle::mainBundle();
 
   auto *pScenePathNS = pBundle->pathForResource(
-      NS::String::string("CesiumMan", NS::UTF8StringEncoding),
+      NS::String::string("ham", NS::UTF8StringEncoding),
       NS::String::string("glb", NS::UTF8StringEncoding));
 
   auto *pEnvPathNS = pBundle->pathForResource(
@@ -236,9 +236,12 @@ void Metal4Renderer::makeResources() {
         }
 
         // Камера управляется через FlyCamera
-        _camera.position = {0, 1, 5};
+        _camera.position = {0, 2, 20};
         _camera.nearZ = 0.01f;
         _camera.farZ = 500.0f;
+
+        // Ensure we look at the target regardless
+        _flyCamera.lookAt({0, 0, 0});
 
         // Ensure we look at the target regardless
         _flyCamera.lookAt({0, 0, 0});
@@ -530,6 +533,8 @@ void Metal4Renderer::updateScene(float deltaTime) {
   if (!_pScene)
     return;
 
+  updateAnimationSystem(_pScene->registry, deltaTime);
+
   // Обновляем мировые трансформации через ECS
   if (_pScene->rootEntity != entt::null) {
     updateWorldTransforms(_pScene->registry, _pScene->rootEntity);
@@ -590,8 +595,6 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
         _pScene->registry
             .view<AnimatorComponent, SkeletonComponent, MeshComponent>();
     for (auto [ent, animator, skeleton, mc] : animView.each()) {
-      animator.player.update((float)deltaTime);
-
       const auto &animatedMatrices = animator.player.getJointMatrices();
       Mesh *mesh = mc.mesh.get();
 
@@ -686,13 +689,25 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
 
   // EnTT view для сбора draw calls
   auto meshView =
-      _pScene->registry.view<MeshComponent, WorldTransformComponent>();
-  for (auto [entity, meshComp, worldTransform] : meshView.each()) {
-    auto &mesh = meshComp.mesh;
-    if (!mesh)
-      continue;
-
-    simd_float4 localPos = {worldTransform.world.columns[3].x,
+      _pScene->registry.view<MeshComponent, WorldTransformComponent, NameComponent>();
+  
+  static int debugCounter = 0;
+  bool shouldLog = (debugCounter++ % 300 == 0);
+      if (shouldLog) std::cout << "--- Frame Draw Calls ---" << std::endl;
+  
+    for (auto [entity, meshComp, worldTransform, nameComp] : meshView.each()) {
+      auto &mesh = meshComp.mesh;
+      if (!mesh)
+        continue;
+  
+      if (shouldLog) {
+          std::cout << "DrawCall: " << nameComp.name << " mesh: " << mesh->name 
+                    << " skinning: " << (_entityToJointOffset.count(entity) ? "YES" : "NO")
+                    << " pos: [" << worldTransform.world.columns[3].x << ", " 
+                    << worldTransform.world.columns[3].y << ", " 
+                    << worldTransform.world.columns[3].z << "]" << std::endl;
+      }
+      simd_float4 localPos = {worldTransform.world.columns[3].x,
                             worldTransform.world.columns[3].y,
                             worldTransform.world.columns[3].z, 1.0f};
     simd_float4 modelViewPos4 = matrix_multiply(viewMatrix, localPos);
@@ -757,8 +772,10 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
     }
 
     for (size_t i = 0; i < dc.mesh->vertexBuffers.size(); ++i) {
-      _pVertexArgumentTable->setAddress(
-          dc.mesh->vertexBuffers[i].pBuffer->gpuAddress(), vertexBuffer0 + i);
+      if (vertexBuffer0 + i < VertexBufferCount) {
+        _pVertexArgumentTable->setAddress(
+            dc.mesh->vertexBuffers[i].pBuffer->gpuAddress(), (uint32_t)(vertexBuffer0 + i));
+      }
     }
 
     // Instance Constants

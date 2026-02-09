@@ -57,3 +57,5 @@ inline void destroyRecursive(entt::registry &registry, entt::entity entity) {
 
   registry.destroy(entity);
 }
+
+void updateAnimationSystem(entt::registry &registry, float deltaTime);
