@@ -510,22 +510,8 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
     meshes.push_back(mesh);
   }
 
-  // Load skins using OzzRuntimeBuilder
+  // Load skins using OzzRuntimeBuilder (Legacy for characters)
   std::vector<OzzSkinData> ozzSkinDatas;
-  for (int i = 0; i < (int)model.skins.size(); i++) {
-    ozzSkinDatas.push_back(OzzRuntimeBuilder::buildSkeleton(model, i));
-  }
-
-  // Load animations
-  for (int i = 0; i < (int)model.animations.size(); i++) {
-    if (!ozzSkinDatas.empty() && ozzSkinDatas[0].skeleton) {
-      auto anim = OzzRuntimeBuilder::buildAnimation(
-          model, i, *ozzSkinDatas[0].skeleton, ozzSkinDatas[0].nodeToJoint);
-      if (anim) {
-        scene->ozzAnimations.push_back(std::move(anim));
-      }
-    }
-  }
 
   // Create root entity
   scene->rootEntity = registry.create();
@@ -547,14 +533,25 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
     registry.emplace<NameComponent>(
         entity, NameComponent{node.name.empty() ? "Node" : node.name});
 
-    simd_float4x4 localMatrix;
+    TransformComponent tc;
     if (!node.matrix.empty()) {
-      localMatrix = toSimdMatrix(node.matrix);
+        tc.local = toSimdMatrix(node.matrix);
+        // Для простоты, если есть матрица, мы не раскладываем её на TRS, 
+        // но ставим isDirty = false, чтобы система не перетерла её дефолтными значениями.
+        tc.isDirty = false;
     } else {
-      localMatrix = composeMatrix(node.translation, node.rotation, node.scale);
+        if (node.translation.size() == 3) {
+            tc.translation = simd_make_float3((float)node.translation[0], (float)node.translation[1], (float)node.translation[2]);
+        }
+        if (node.rotation.size() == 4) {
+            tc.rotation = simd_quaternion((float)node.rotation[0], (float)node.rotation[1], (float)node.rotation[2], (float)node.rotation[3]);
+        }
+        if (node.scale.size() == 3) {
+            tc.scale = simd_make_float3((float)node.scale[0], (float)node.scale[1], (float)node.scale[2]);
+        }
+        tc.isDirty = true;
     }
-    registry.emplace<TransformComponent>(entity,
-                                         TransformComponent{localMatrix, true});
+    registry.emplace<TransformComponent>(entity, tc);
     registry.emplace<WorldTransformComponent>(entity);
     registry.emplace<HierarchyComponent>(entity);
 
@@ -601,9 +598,24 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
       }
       std::cout << std::endl;
 
-    
-
       registry.emplace<MeshComponent>(entity, MeshComponent{mesh});
+    }
+
+    if (node.camera >= 0 && node.camera < (int)model.cameras.size()) {
+        auto &gltfCam = model.cameras[node.camera];
+        CameraComponent cc;
+        if (gltfCam.type == "perspective") {
+            cc.isPerspective = true;
+            cc.fov = gltfCam.perspective.yfov * (180.0f / 3.1415926535f);
+            cc.nearZ = gltfCam.perspective.znear;
+            cc.farZ = gltfCam.perspective.zfar > 0 ? gltfCam.perspective.zfar : 1000.0f;
+        } else {
+            cc.isPerspective = false;
+            cc.nearZ = gltfCam.orthographic.znear;
+            cc.farZ = gltfCam.orthographic.zfar;
+        }
+        registry.emplace<CameraComponent>(entity, cc);
+        std::cout << "Node [" << node.name << "] has CAMERA (fov: " << cc.fov << ")" << std::endl;
     }
   }
 
@@ -645,6 +657,70 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
             << " nodes. "
             << "Found " << model.skins.size() << " skins, "
             << model.animations.size() << " animations." << std::endl;
+
+  // Load universal animations (Nodes)
+  for (int i = 0; i < (int)model.animations.size(); i++) {
+    const auto &gltfAnim = model.animations[i];
+    AnimationResource ar;
+    ar.name = gltfAnim.name;
+    
+    for (const auto &gltfSampler : gltfAnim.samplers) {
+        AnimationSampler sampler;
+        const auto &inputAcc = model.accessors[gltfSampler.input];
+        const auto &inputView = model.bufferViews[inputAcc.bufferView];
+        const auto &inputBuf = model.buffers[inputView.buffer];
+        const float *times = (const float *)(inputBuf.data.data() + inputView.byteOffset + inputAcc.byteOffset);
+        sampler.inputTimes.assign(times, times + inputAcc.count);
+        
+        if (!sampler.inputTimes.empty()) {
+            ar.duration = std::max(ar.duration, sampler.inputTimes.back());
+        }
+
+        const auto &outputAcc = model.accessors[gltfSampler.output];
+        const auto &outputView = model.bufferViews[outputAcc.bufferView];
+        const auto &outputBuf = model.buffers[outputView.buffer];
+        const float *vals = (const float *)(outputBuf.data.data() + outputView.byteOffset + outputAcc.byteOffset);
+        
+        if (outputAcc.type == TINYGLTF_TYPE_VEC3) {
+            for (size_t v = 0; v < outputAcc.count; v++) {
+                sampler.outputValues.push_back(simd_make_float4(vals[v*3], vals[v*3+1], vals[v*3+2], 0.0f));
+            }
+        } else if (outputAcc.type == TINYGLTF_TYPE_VEC4) {
+            for (size_t v = 0; v < outputAcc.count; v++) {
+                sampler.outputValues.push_back(simd_make_float4(vals[v*4], vals[v*4+1], vals[v*4+2], vals[v*4+3]));
+            }
+        }
+        
+        if (gltfSampler.interpolation == "STEP") sampler.interpolation = AnimationInterpolation::Step;
+        else if (gltfSampler.interpolation == "CUBICSPLINE") sampler.interpolation = AnimationInterpolation::CubicSpline;
+        else sampler.interpolation = AnimationInterpolation::Linear;
+
+        ar.samplers.push_back(sampler);
+    }
+
+    for (const auto &gltfChannel : gltfAnim.channels) {
+        if (nodeMap.count(gltfChannel.target_node)) {
+            AnimationChannel channel;
+            channel.targetEntity = nodeMap[gltfChannel.target_node];
+            channel.samplerIndex = gltfChannel.sampler;
+            
+            if (gltfChannel.target_path == "translation") channel.targetPath = AnimationPath::Translation;
+            else if (gltfChannel.target_path == "rotation") channel.targetPath = AnimationPath::Rotation;
+            else if (gltfChannel.target_path == "scale") channel.targetPath = AnimationPath::Scale;
+            else continue;
+            
+            ar.channels.push_back(channel);
+        }
+    }
+    scene->animations.push_back(std::move(ar));
+  }
+
+  // Запускаем все анимации одновременно
+  for (int i = 0; i < (int)scene->animations.size(); i++) {
+      entt::entity playerEntity = registry.create();
+      registry.emplace<NameComponent>(playerEntity, NameComponent{"AnimPlayer_" + std::to_string(i)});
+      registry.emplace<AnimationPlayerComponent>(playerEntity, AnimationPlayerComponent{i});
+  }
 
   return scene;
 }

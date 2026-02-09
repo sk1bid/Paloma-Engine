@@ -9,22 +9,32 @@
 
 #include <string>
 #include <vector>
+#include <simd/simd.h>
+
+enum class AnimationPath {
+    Translation,
+    Rotation,
+    Scale,
+    Weights
+};
 
 enum class AnimationInterpolation { Linear, Step, CubicSpline };
 
 struct AnimationSampler {
   std::vector<float> inputTimes;
-  std::vector<float> outputValues;
+  std::vector<simd_float4> outputValues; // Используем float4 для выравнивания и кватернионов
   AnimationInterpolation interpolation = AnimationInterpolation::Linear;
 };
 
+#include <entt.hpp>
+
 struct AnimationChannel {
   int samplerIndex = 0;
-  int targetNode = -1;
-  std::string targetPath; // "translation", "rotation", "scale", "weights"
+  entt::entity targetEntity = entt::null;
+  AnimationPath targetPath;
 };
 
-struct AnimationClip {
+struct AnimationResource {
   std::string name;
   std::vector<AnimationSampler> samplers;
   std::vector<AnimationChannel> channels;

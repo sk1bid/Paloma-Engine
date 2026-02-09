@@ -9,6 +9,7 @@
 #include "Animation.hpp"
 #include "ShaderStructures.h"
 #include "Skeleton.hpp"
+#include "Components.hpp"
 #include <Metal/Metal.hpp>
 #include <entt.hpp>
 #include <ozz/animation/runtime/skeleton.h>
@@ -24,6 +25,7 @@ class Scene {
 public:
   entt::registry registry;
   entt::entity rootEntity = entt::null;
+  entt::entity activeCamera = entt::null;
 
   std::vector<NS::SharedPtr<MTL::Resource>> resources;
   std::vector<Light> lights;
@@ -31,6 +33,7 @@ public:
 
   std::vector<ozz::unique_ptr<ozz::animation::Skeleton>> ozzSkeletons;
   std::vector<ozz::unique_ptr<ozz::animation::Animation>> ozzAnimations;
+  std::vector<AnimationResource> animations;
 
   const std::vector<NS::SharedPtr<MTL::Resource>> &getResources() const {
     return resources;

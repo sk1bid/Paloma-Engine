@@ -141,7 +141,7 @@ void Metal4Renderer::makeResources() {
   auto *pBundle = NS::Bundle::mainBundle();
 
   auto *pScenePathNS = pBundle->pathForResource(
-      NS::String::string("ham", NS::UTF8StringEncoding),
+      NS::String::string("VC", NS::UTF8StringEncoding),
       NS::String::string("glb", NS::UTF8StringEncoding));
 
   auto *pEnvPathNS = pBundle->pathForResource(
@@ -520,19 +520,36 @@ Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial) {
 // }
 
 void Metal4Renderer::updateCamera(float deltaTime) {
+  InputManager& input = InputManager::shared();
 
-  _flyCamera.update(deltaTime, InputManager::shared());
-  InputManager::shared().resetMouseDelta();
+  // Проверяем, есть ли камеры в сцене
+  bool hasSceneCamera = false;
+  if (_pScene) {
+      auto cameraView = _pScene->registry.view<CameraComponent>();
+      if (!cameraView.empty()) {
+          hasSceneCamera = true;
+      }
+  }
 
-  matrix_float4x4 viewMatrix = _flyCamera.viewMatrix();
-  matrix_float4x4 worldMatrix = simd_inverse(viewMatrix);
-  _camera.setTransform(worldMatrix);
+  // Если нет камер в файле, используем ручную FlyCamera
+  if (!hasSceneCamera) {
+      _flyCamera.update(deltaTime, input);
+      input.resetMouseDelta();
+
+      matrix_float4x4 viewMatrix = _flyCamera.viewMatrix();
+      matrix_float4x4 worldMatrix = simd_inverse(viewMatrix);
+      _camera.setTransform(worldMatrix);
+  }
 }
 
 void Metal4Renderer::updateScene(float deltaTime) {
   if (!_pScene)
     return;
 
+  // Обновляем новую систему анимации нод
+  updateUniversalAnimationSystem(_pScene.get(), deltaTime);
+
+  // Обновляем старую систему скелетной анимации
   updateAnimationSystem(_pScene->registry, deltaTime);
 
   // Обновляем мировые трансформации через ECS
@@ -628,6 +645,28 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   updateScene(deltaTime);
   updateCamera(deltaTime);
 
+  matrix_float4x4 viewMatrix = _camera.viewMatrix();
+  float fov = _camera.fieldOfViewDegrees;
+  float nearZ = _camera.nearZ;
+  float farZ = _camera.farZ;
+  simd_float3 cameraPos = _camera.position;
+
+  // Пытаемся найти камеру в ECS (берем первую доступную)
+  if (_pScene) {
+      auto cameraView = _pScene->registry.view<CameraComponent, WorldTransformComponent>();
+      for (auto entity : cameraView) {
+          auto &cc = cameraView.get<CameraComponent>(entity);
+          auto &wt = cameraView.get<WorldTransformComponent>(entity);
+          
+          viewMatrix = simd_inverse(wt.world);
+          fov = cc.fov;
+          nearZ = cc.nearZ;
+          farZ = cc.farZ;
+          cameraPos = { wt.world.columns[3].x, wt.world.columns[3].y, wt.world.columns[3].z };
+          break; // Берем первую камеру
+      }
+  }
+
   const auto frameIdx = _frameIndex % kMaxFramesInFlight;
   auto allocator = _pCommandAllocators[frameIdx].get();
   allocator->reset();
@@ -651,10 +690,16 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   _pFragmentArgumentTable->setAddress(lightView.gpuAddress(),
                                       fragmentBufferLights);
 
-  matrix_float4x4 viewMatrix = _camera.viewMatrix();
   CGSize drawableSize = pView->drawableSize();
   float aspectRatio = (float)(drawableSize.width / drawableSize.height);
-  matrix_float4x4 projectionMatrix = _camera.projectionMatrix(aspectRatio);
+  
+  // Создаем временную камеру для вычисления проекции (или вычисляем вручную)
+  PerspectiveCamera tempCam;
+  tempCam.fieldOfViewDegrees = fov;
+  tempCam.nearZ = nearZ;
+  tempCam.farZ = farZ;
+  matrix_float4x4 projectionMatrix = tempCam.projectionMatrix(aspectRatio);
+
   matrix_float4x4 viewProjectionMatrix =
       matrix_multiply(projectionMatrix, viewMatrix);
 
@@ -674,7 +719,7 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
     frameConstants.specularEnvironmentMipCount = 1;
   }
 
-  frameConstants.cameraPosition = _camera.position;
+  frameConstants.cameraPosition = cameraPos;
   frameConstants.activeLightCount = (uint32_t)_pScene->lights.size();
 
   auto frameView = constantsBuffer->copy(frameConstants);

@@ -22,6 +22,10 @@ struct NameComponent {
 };
 
 struct TransformComponent {
+    simd_float3 translation = {0, 0, 0};
+    simd_quatf  rotation = simd_quaternion(0.0f, 0.0f, 0.0f, 1.0f); // x, y, z, w
+    simd_float3 scale = {1, 1, 1};
+    
     simd_float4x4 local = matrix_identity_float4x4;
     bool isDirty = true;
 };
@@ -37,6 +41,21 @@ struct HierarchyComponent {
 
 struct MeshComponent {
     std::shared_ptr<Mesh> mesh;
+};
+
+struct CameraComponent {
+    float fov = 45.0f;
+    float nearZ = 0.1f;
+    float farZ = 1000.0f;
+    bool isPerspective = true;
+};
+
+struct AnimationPlayerComponent {
+    int animationIndex = 0;
+    float currentTime = 0.0f;
+    float speed = 1.0f;
+    bool isPlaying = true;
+    bool loop = true;
 };
 
 struct SkeletonComponent {
