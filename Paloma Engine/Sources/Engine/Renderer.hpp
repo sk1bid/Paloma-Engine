@@ -83,6 +83,7 @@ private:
 
   // Animation
   std::vector<NS::SharedPtr<MTL::Buffer>> _pSkinningBuffers;
+  size_t _skinningConfiguredCapacity = 0;
 
   bool _hasPreparedResources = false;
   bool _iblReady = false;

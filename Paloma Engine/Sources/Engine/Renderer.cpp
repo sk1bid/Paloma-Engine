@@ -174,9 +174,9 @@ void Metal4Renderer::makeResources() {
   }
   double baseLoadMs = renderInitTimer.elapsedMs();
 
-  // Create triple-buffered skinning constants (global array for all meshes)
-  const size_t skinningBufferSize =
-      1024 * sizeof(simd_float4x4); // 1024 joints max per frame
+  // Create triple-buffered skinning constants (initial capacity)
+  _skinningConfiguredCapacity = 1024;
+  const size_t skinningBufferSize = _skinningConfiguredCapacity * sizeof(simd_float4x4);
   for (int i = 0; i < kMaxFramesInFlight; i++) {
     _pSkinningBuffers.push_back(NS::TransferPtr(_pDevice->newBuffer(
         skinningBufferSize, MTL::ResourceStorageModeShared)));
@@ -625,28 +625,45 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   _lastRenderTime = currentTime;
   _time += deltaTime;
 
-  // Upload joint matrices for ALL animated meshes
+  // 1. Calculate total joints needed this frame
+  uint32_t totalNeededJoints = 0;
+  if (_pScene) {
+    auto animView = _pScene->registry.view<AnimatorComponent, SkeletonComponent, MeshComponent>();
+    for (auto [ent, animator, skeleton, mc] : animView.each()) {
+      totalNeededJoints += (uint32_t)mc.mesh->jointRemapping.size();
+    }
+  }
+
+  // 2. Grow buffers if necessary
+  if (totalNeededJoints > _skinningConfiguredCapacity) {
+    _skinningConfiguredCapacity = std::max(totalNeededJoints, (uint32_t)_skinningConfiguredCapacity * 2);
+    size_t newSize = _skinningConfiguredCapacity * sizeof(simd_float4x4);
+    
+    std::cout << "[Renderer] Growing skinning buffer to capacity: " << _skinningConfiguredCapacity << " (" << newSize / 1024 << " KB)" << std::endl;
+    
+    _pSkinningBuffers.clear();
+    for (int i = 0; i < kMaxFramesInFlight; i++) {
+      _pSkinningBuffers.push_back(NS::TransferPtr(_pDevice->newBuffer(newSize, MTL::ResourceStorageModeShared)));
+    }
+    // Update residency set since buffers changed
+    makeSceneResourcesResident(_pScene.get());
+  }
+
+  // 3. Upload joint matrices
   uint32_t currentGlobalJointOffset = 0;
   _entityToJointOffset.clear();
 
-  if (_pScene) {
+  if (_pScene && totalNeededJoints > 0) {
     auto skinBuffer = _pSkinningBuffers[_frameIndex % kMaxFramesInFlight].get();
     simd_float4x4 *gpuMatrices = (simd_float4x4 *)skinBuffer->contents();
 
-    auto animView =
-        _pScene->registry
-            .view<AnimatorComponent, SkeletonComponent, MeshComponent>();
+    auto animView = _pScene->registry.view<AnimatorComponent, SkeletonComponent, MeshComponent>();
     for (auto [ent, animator, skeleton, mc] : animView.each()) {
       const auto &animatedMatrices = animator.player.getJointMatrices();
       Mesh *mesh = mc.mesh.get();
 
       if (!mesh->jointRemapping.empty()) {
         uint32_t meshJointCount = (uint32_t)mesh->jointRemapping.size();
-
-        // Safety check for buffer overflow (1024 joints max)
-        if (currentGlobalJointOffset + meshJointCount > 1024)
-          break;
-
         _entityToJointOffset[ent] = currentGlobalJointOffset;
 
         for (uint32_t i = 0; i < meshJointCount; i++) {
@@ -655,16 +672,13 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
             gpuMatrices[currentGlobalJointOffset + i] = simd_mul(
                 animatedMatrices[ozzIdx], mesh->inverseBindMatrices[i]);
           } else {
-            gpuMatrices[currentGlobalJointOffset + i] =
-                mesh->inverseBindMatrices[i];
+            gpuMatrices[currentGlobalJointOffset + i] = mesh->inverseBindMatrices[i];
           }
         }
         currentGlobalJointOffset += meshJointCount;
       }
     }
-
-    _pVertexArgumentTable->setAddress(skinBuffer->gpuAddress(),
-                                      vertexBufferSkinning);
+    _pVertexArgumentTable->setAddress(skinBuffer->gpuAddress(), vertexBufferSkinning);
   }
 
   updateScene(deltaTime);
