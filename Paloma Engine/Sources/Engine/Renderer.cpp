@@ -141,7 +141,7 @@ void Metal4Renderer::makeResources() {
   auto *pBundle = NS::Bundle::mainBundle();
 
   auto *pScenePathNS = pBundle->pathForResource(
-      NS::String::string("VC", NS::UTF8StringEncoding),
+      NS::String::string("bird", NS::UTF8StringEncoding),
       NS::String::string("glb", NS::UTF8StringEncoding));
 
   auto *pEnvPathNS = pBundle->pathForResource(

@@ -512,12 +512,31 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
 
   // Load skins using OzzRuntimeBuilder (Legacy for characters)
   std::vector<OzzSkinData> ozzSkinDatas;
+  for (int i = 0; i < (int)model.skins.size(); i++) {
+    ozzSkinDatas.push_back(OzzRuntimeBuilder::buildSkeleton(model, i));
+  }
+
+  // Load animations (Ozz)
+  for (int i = 0; i < (int)model.animations.size(); i++) {
+    if (!ozzSkinDatas.empty() && ozzSkinDatas[0].skeleton) {
+      auto anim = OzzRuntimeBuilder::buildAnimation(
+          model, i, *ozzSkinDatas[0].skeleton, ozzSkinDatas[0].nodeToJoint);
+      if (anim) {
+        scene->ozzAnimations.push_back(std::move(anim));
+      }
+    }
+  }
 
   // Create root entity
   scene->rootEntity = registry.create();
   registry.emplace<NameComponent>(scene->rootEntity,
                                   NameComponent{"SceneRoot"});
-  registry.emplace<TransformComponent>(scene->rootEntity);
+  
+  TransformComponent rootTC;
+  rootTC.scale = {1.0f, 1.0f, 1.0f};
+  rootTC.isDirty = true;
+  registry.emplace<TransformComponent>(scene->rootEntity, rootTC);
+  
   registry.emplace<WorldTransformComponent>(scene->rootEntity);
   registry.emplace<HierarchyComponent>(scene->rootEntity);
 
