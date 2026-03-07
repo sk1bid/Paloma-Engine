@@ -172,12 +172,14 @@ matrix_float4x4 AAPL_SIMD_OVERLOAD matrix_ortho_right_hand(float left, float rig
 /// fovyRadians, the given aspect ratio, and the given absolute near and far
 /// z distances from the eye.
 matrix_float4x4 AAPL_SIMD_OVERLOAD matrix_perspective_left_hand(float fovyRadians, float aspect, float nearZ, float farZ);
+matrix_float4x4 AAPL_SIMD_OVERLOAD matrix_perspective_left_hand_reversed(float fovyRadians, float aspect, float nearZ, float farZ);
 
 /// Constructs a symmetric perspective projection matrix, from right-hand eye
 /// coordinates to right-hand clip coordinates, with a vertical viewing angle of
 /// fovyRadians, the given aspect ratio, and the given absolute near and far
 /// z distances from the eye.
 matrix_float4x4  AAPL_SIMD_OVERLOAD matrix_perspective_right_hand(float fovyRadians, float aspect, float nearZ, float farZ);
+matrix_float4x4  AAPL_SIMD_OVERLOAD matrix_perspective_right_hand_reversed(float fovyRadians, float aspect, float nearZ, float farZ);
 
 /// Construct a general frustum projection matrix, from right-hand eye
 /// coordinates to left-hand clip coordinates.

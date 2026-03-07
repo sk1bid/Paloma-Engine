@@ -116,7 +116,7 @@ Metal4Renderer::Metal4Renderer(MTL::Device *pDevice)
   auto depthStencilDescriptor =
       NS::TransferPtr(MTL::DepthStencilDescriptor::alloc()->init());
   depthStencilDescriptor->setDepthWriteEnabled(true);
-  depthStencilDescriptor->setDepthCompareFunction(MTL::CompareFunctionLess);
+  depthStencilDescriptor->setDepthCompareFunction(MTL::CompareFunctionGreater);
 
   // -- Opaque and Mask (Example: rock and foliage) --
   _pDepthStencilStates[(uint32_t)AlphaMode::Opaque] = NS::TransferPtr(
@@ -613,6 +613,9 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
 
     return;
   }
+  
+  // Reversed-Z: clear depth to 0.0
+  renderPassDescriptor->depthAttachment()->setClearDepth(0.0);
   if (_frameIndex >= kMaxFramesInFlight) {
     const auto valueToWait = _frameIndex - kMaxFramesInFlight + 1;
     _pFrameCompletionEvent->waitUntilSignaledValue(valueToWait, 8);

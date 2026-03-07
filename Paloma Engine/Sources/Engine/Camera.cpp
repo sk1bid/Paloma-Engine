@@ -46,6 +46,6 @@ matrix_float4x4 PerspectiveCamera::viewMatrix() const {
 
 matrix_float4x4 PerspectiveCamera::projectionMatrix(float aspectRatio) const {
   float fovRadians = this->fieldOfViewDegrees * (M_PI / 180.0f);
-  return matrix_perspective_right_hand(fovRadians, aspectRatio, this->nearZ,
+  return matrix_perspective_right_hand_reversed(fovRadians, aspectRatio, this->nearZ,
                                        this->farZ);
 }

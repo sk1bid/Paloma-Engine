@@ -364,6 +364,17 @@ matrix_float4x4 AAPL_SIMD_OVERLOAD matrix_perspective_left_hand(float fovyRadian
                              0,  0,  1,           0 );
 }
 
+matrix_float4x4 AAPL_SIMD_OVERLOAD matrix_perspective_left_hand_reversed(float fovyRadians, float aspect, float nearZ, float farZ) {
+    float ys = 1 / tanf(fovyRadians * 0.5);
+    float xs = ys / aspect;
+    // Reversed-Z: near -> 1.0, far -> 0.0
+    float zs = nearZ / (nearZ - farZ);
+    return matrix_make_rows(xs,  0,  0,           0,
+                             0, ys,  0,           0,
+                             0,  0, zs, -farZ * zs,
+                             0,  0,  1,           0 );
+}
+
 matrix_float4x4 AAPL_SIMD_OVERLOAD matrix_perspective_right_hand(float fovyRadians, float aspect, float nearZ, float farZ) {
     float ys = 1 / tanf(fovyRadians * 0.5);
     float xs = ys / aspect;
@@ -371,6 +382,17 @@ matrix_float4x4 AAPL_SIMD_OVERLOAD matrix_perspective_right_hand(float fovyRadia
     return matrix_make_rows(xs,  0,  0,          0,
                              0, ys,  0,          0,
                              0,  0, zs, nearZ * zs,
+                             0,  0, -1,          0 );
+}
+
+matrix_float4x4 AAPL_SIMD_OVERLOAD matrix_perspective_right_hand_reversed(float fovyRadians, float aspect, float nearZ, float farZ) {
+    float ys = 1 / tanf(fovyRadians * 0.5);
+    float xs = ys / aspect;
+    // Reversed-Z: near -> 1.0, far -> 0.0
+    float zs = nearZ / (farZ - nearZ);
+    return matrix_make_rows(xs,  0,  0,          0,
+                             0, ys,  0,          0,
+                             0,  0, zs, farZ * zs,
                              0,  0, -1,          0 );
 }
 
