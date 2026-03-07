@@ -11,8 +11,19 @@
 #include "Systems.hpp"
 #include <algorithm>
 #include <cstdio>
+#include <chrono>
+#include <sstream>
 
 extern "C" double CACurrentMediaTime();
+
+struct Timer {
+    std::chrono::high_resolution_clock::time_point start;
+    Timer() { start = std::chrono::high_resolution_clock::now(); }
+    double elapsedMs() {
+        auto now = std::chrono::high_resolution_clock::now();
+        return std::chrono::duration<double, std::milli>(now - start).count();
+    }
+};
 
 struct DrawCall {
   std::shared_ptr<Mesh> mesh;
@@ -156,11 +167,12 @@ void Metal4Renderer::makeResources() {
     return;
   }
 
+  Timer renderInitTimer;
   _pScene.reset(Scene::load(scenePath, _pDevice.get()));
   if (!_pScene) {
-
     return;
   }
+  double baseLoadMs = renderInitTimer.elapsedMs();
 
   // Create triple-buffered skinning constants (global array for all meshes)
   const size_t skinningBufferSize =
@@ -169,15 +181,18 @@ void Metal4Renderer::makeResources() {
     _pSkinningBuffers.push_back(NS::TransferPtr(_pDevice->newBuffer(
         skinningBufferSize, MTL::ResourceStorageModeShared)));
   }
+
+  Timer iblTimer;
   ImageBasedLight::generateImageBasedLight(
       envPathStr, _pDevice.get(),
-      [this](ImageBasedLight *pLight, NS::Error *pError) {
+      [this, baseLoadMs, iblTimer](ImageBasedLight *pLight, NS::Error *pError) mutable {
         if (pError) {
-
           return;
         }
+        double iblMs = iblTimer.elapsedMs();
+        
+        Timer psoTimer;
         if (!_pScene) {
-
           return;
         }
 
@@ -235,18 +250,23 @@ void Metal4Renderer::makeResources() {
           }
         }
 
-        // Камера управляется через FlyCamera
         _camera.position = {0, 2, 20};
         _camera.nearZ = 0.01f;
         _camera.farZ = 500.0f;
-
-        // Ensure we look at the target regardless
         _flyCamera.lookAt({0, 0, 0});
-
-        // Ensure we look at the target regardless
         _flyCamera.lookAt({0, 0, 0});
 
         makeSceneResourcesResident(_pScene.get());
+        
+        double psoMs = psoTimer.elapsedMs();
+        std::stringstream resLog;
+        resLog << "\n=== [Renderer] Post-Load Summary ===\n";
+        resLog << "  - GLTF Base Load: " << baseLoadMs << "ms\n";
+        resLog << "  - IBL Generation: " << iblMs << "ms\n";
+        resLog << "  - PSOs & Materials: " << psoMs << "ms\n";
+        resLog << "  - Total Renderer Init: " << (baseLoadMs + iblMs + psoMs) << "ms\n";
+        resLog << "====================================\n";
+        std::cout << resLog.str();
 
         _hasPreparedResources = true;
       });
@@ -374,11 +394,6 @@ Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial) {
   setBool(useIBL, "useIBL");
   setUInt(alphaMode, "alphaMode");
 
-  std::cout << "Creating PSO for mesh: "
-            << (pMesh->name.empty() ? "unnamed" : pMesh->name)
-            << " Skinning enabled: " << (hasSkinning ? "YES" : "NO")
-            << std::endl;
-
   auto vertexFunction =
       NS::TransferPtr(MTL4::SpecializedFunctionDescriptor::alloc()->init());
   vertexFunction->setSpecializedName(
@@ -500,24 +515,6 @@ Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial) {
   return NS::TransferPtr(_pCompiler->newRenderPipelineState(
       renderPipelineDescriptor.get(), nullptr, &pError));
 }
-
-// void Metal4Renderer::updateCamera() {
-//     const auto orbitRadius = 12.0f;
-//     const vector_float3 orbitCenter = {0.0f, 7.0f, 0.0f};
-//
-//     const vector_float3 cameraPosition = {
-//         orbitRadius * sinf(_time * 0.5f),
-//         8.0f,
-//         orbitRadius * cosf(_time * 0.5f)
-//     };
-//
-//     const vector_float3 up = {0.0f, 1.0f, 0.0f};
-//     matrix_float4x4 viewMatrix = matrix_look_at_right_hand(cameraPosition,
-//     orbitCenter, up);
-//
-//     matrix_float4x4 worldMatrix = simd_inverse(viewMatrix);
-//     _camera.setTransform(worldMatrix);
-// }
 
 void Metal4Renderer::updateCamera(float deltaTime) {
   InputManager& input = InputManager::shared();
