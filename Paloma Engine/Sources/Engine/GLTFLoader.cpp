@@ -12,11 +12,12 @@
 #include "Material.hpp"
 #include "Mesh.hpp"
 #include "Scene.hpp"
-#include "tiny_gltf.h"
+#include "cgltf.h"
 #include <iostream>
 #include <set>
 #include <chrono>
 #include <sstream>
+#include <map>
 
 // Helper for timing
 struct Timer {
@@ -28,418 +29,298 @@ struct Timer {
     }
 };
 
-// Helper: GLTF matrix (column-major double[16]) -> simd_float4x4
-static simd_float4x4 toSimdMatrix(const std::vector<double> &m) {
-  if (m.size() != 16)
-    return matrix_identity_float4x4;
-  simd_float4x4 result;
-  for (int col = 0; col < 4; col++) {
-    for (int row = 0; row < 4; row++) {
-      result.columns[col][row] = (float)m[col * 4 + row];
+// Helper: cgltf matrix -> simd_float4x4
+static simd_float4x4 toSimdMatrix(const cgltf_float m[16]) {
+    simd_float4x4 result;
+    for (int col = 0; col < 4; col++) {
+        for (int row = 0; row < 4; row++) {
+            result.columns[col][row] = m[col * 4 + row];
+        }
     }
-  }
-  return result;
-}
-
-// Helper: Compose TRS -> matrix
-static simd_float4x4 composeMatrix(const std::vector<double> &t,
-                                   const std::vector<double> &r,
-                                   const std::vector<double> &s) {
-  // Translation
-  simd_float4x4 T = matrix_identity_float4x4;
-  if (t.size() == 3) {
-    T = matrix4x4_translation((float)t[0], (float)t[1], (float)t[2]);
-  }
-
-  // Rotation (GLTF quaternion: x,y,z,w)
-  simd_float4x4 R = matrix_identity_float4x4;
-  if (r.size() == 4) {
-    simd_quatf q =
-        simd_quaternion((float)r[0], (float)r[1], (float)r[2], (float)r[3]);
-    R = simd_matrix4x4(q);
-  }
-
-  // Scale
-  simd_float4x4 S = matrix_identity_float4x4;
-  if (s.size() == 3) {
-    S = matrix4x4_scale((float)s[0], (float)s[1], (float)s[2]);
-  }
-
-  // TRS order: T * R * S
-  return simd_mul(T, simd_mul(R, S));
+    return result;
 }
 
 Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
-  Timer totalTimer;
-  std::stringstream log;
-  log << "\n=== [GLTFLoader] Summary for: " << path << " ===\n";
+    Timer totalTimer;
+    std::stringstream log;
+    log << "\n=== [GLTFLoader (cgltf)] Summary for: " << path << " ===\n";
 
-  tinygltf::Model model;
-  tinygltf::TinyGLTF loader;
-  std::string err, warn;
+    cgltf_options options = {};
+    cgltf_data* data = nullptr;
 
-  Timer parseTimer;
-  bool success = false;
-  if (path.find(".glb") != std::string::npos) {
-    success = loader.LoadBinaryFromFile(&model, &err, &warn, path);
-  } else {
-    success = loader.LoadASCIIFromFile(&model, &err, &warn, path);
-  }
-  log << "  - tinygltf parsing: " << parseTimer.elapsedMs() << "ms\n";
-
-  if (!warn.empty())
-    std::cout << "GLTF Warning: " << warn << std::endl;
-  if (!err.empty())
-    std::cerr << "GLTF Error: " << err << std::endl;
-  if (!success)
-    return nullptr;
-
-  auto scene = new Scene();
-  auto &registry = scene->registry;
-
-  // Texture loader
-  auto textureLoader =
-      NS::TransferPtr(MTK::TextureLoader::alloc()->init(pDevice));
-
-  auto keySRGB = MTK::TextureLoaderOptionSRGB;
-  auto keyMips = MTK::TextureLoaderOptionGenerateMipmaps;
-  auto keyStorage = MTK::TextureLoaderOptionTextureStorageMode;
-  auto valTrue = NS::Number::number(true);
-  auto valFalse = NS::Number::number(false);
-  auto valStorage = NS::Number::number((NS::UInteger)MTL::StorageModePrivate);
-
-  NS::Object *colorKeys[] = {keySRGB, keyMips, keyStorage};
-  NS::Object *colorVals[] = {valTrue, valTrue, valStorage};
-  auto colorOptions = NS::Dictionary::dictionary(colorVals, colorKeys, 3);
-
-  NS::Object *dataVals[] = {valFalse, valTrue, valStorage};
-  auto dataOptions = NS::Dictionary::dictionary(dataVals, colorKeys, 3);
-
-  // First, determine which textures need sRGB vs linear format
-  std::set<int> linearTextureIndices; // normal, metallic-roughness, occlusion
-  std::set<int> srgbTextureIndices;   // baseColor, emissive
-
-  for (auto &gltfMat : model.materials) {
-    auto &pbr = gltfMat.pbrMetallicRoughness;
-    if (pbr.baseColorTexture.index >= 0)
-      srgbTextureIndices.insert(pbr.baseColorTexture.index);
-    if (gltfMat.emissiveTexture.index >= 0)
-      srgbTextureIndices.insert(gltfMat.emissiveTexture.index);
-    if (pbr.metallicRoughnessTexture.index >= 0)
-      linearTextureIndices.insert(pbr.metallicRoughnessTexture.index);
-    if (gltfMat.normalTexture.index >= 0)
-      linearTextureIndices.insert(gltfMat.normalTexture.index);
-    if (gltfMat.occlusionTexture.index >= 0)
-      linearTextureIndices.insert(gltfMat.occlusionTexture.index);
-  }
-
-  // Load textures
-  Timer textureTimer;
-  std::vector<NS::SharedPtr<MTL::Texture>> textures;
-  for (int texIdx = 0; texIdx < (int)model.textures.size(); texIdx++) {
-    auto &gltfTex = model.textures[texIdx];
-    if (gltfTex.source < 0 || gltfTex.source >= model.images.size()) {
-      textures.push_back(nullptr);
-      continue;
+    Timer parseTimer;
+    cgltf_result result = cgltf_parse_file(&options, path.c_str(), &data);
+    if (result != cgltf_result_success) {
+        std::cerr << "cgltf parse error: " << result << std::endl;
+        return nullptr;
     }
-    auto &image = model.images[gltfTex.source];
-    bool isLinear = linearTextureIndices.count(texIdx) > 0;
-    MTL::PixelFormat pixelFormat = isLinear ? MTL::PixelFormatRGBA8Unorm : MTL::PixelFormatRGBA8Unorm_sRGB;
-    auto texDesc = MTL::TextureDescriptor::texture2DDescriptor(pixelFormat, image.width, image.height, true);
-    texDesc->setStorageMode(MTL::StorageModeShared);
-    texDesc->setUsage(MTL::TextureUsageShaderRead);
-    auto texture = NS::TransferPtr(pDevice->newTexture(texDesc));
-    if (texture) {
-      MTL::Region region = MTL::Region::Make2D(0, 0, image.width, image.height);
-      texture->replaceRegion(region, 0, image.image.data(), image.width * 4);
-      auto cmdQueue = pDevice->newCommandQueue();
-      auto cmdBuffer = cmdQueue->commandBuffer();
-      auto blitEncoder = cmdBuffer->blitCommandEncoder();
-      blitEncoder->generateMipmaps(texture.get());
-      blitEncoder->endEncoding();
-      cmdBuffer->commit();
-      cmdBuffer->waitUntilCompleted();
-      cmdQueue->release();
-      scene->resources.push_back(texture);
+
+    result = cgltf_load_buffers(&options, data, path.c_str());
+    if (result != cgltf_result_success) {
+        std::cerr << "cgltf buffer load error: " << result << std::endl;
+        cgltf_free(data);
+        return nullptr;
     }
-    textures.push_back(texture);
-  }
-  log << "  - Texture creation & Mips: " << textureTimer.elapsedMs() << "ms (" << model.textures.size() << " textures)\n";
+    log << "  - cgltf parsing & buffer load: " << parseTimer.elapsedMs() << "ms\n";
 
-  // Load materials
-  Timer materialTimer;
-  std::vector<Material> materials;
-  for (int i = 0; i < (int)model.materials.size(); i++) {
-    auto &gltfMat = model.materials[i];
-    Material mat;
-    mat.name = NS::RetainPtr(NS::String::string(gltfMat.name.c_str(), NS::UTF8StringEncoding));
-    auto &pbr = gltfMat.pbrMetallicRoughness;
-    mat.baseColor.factor = {(float)pbr.baseColorFactor[0], (float)pbr.baseColorFactor[1], (float)pbr.baseColorFactor[2]};
-    mat.metalness.factor = (float)pbr.metallicFactor;
-    mat.roughness.factor = (float)pbr.roughnessFactor;
-    if (pbr.baseColorTexture.index >= 0 && pbr.baseColorTexture.index < (int)textures.size()) mat.baseColor.pTexture = textures[pbr.baseColorTexture.index];
-    if (pbr.metallicRoughnessTexture.index >= 0 && pbr.metallicRoughnessTexture.index < (int)textures.size()) {
-      mat.metalness.pTexture = textures[pbr.metallicRoughnessTexture.index];
-      mat.roughness.pTexture = textures[pbr.metallicRoughnessTexture.index];
-    }
-    if (gltfMat.normalTexture.index >= 0 && gltfMat.normalTexture.index < (int)textures.size()) {
-      mat.normal.pTexture = textures[gltfMat.normalTexture.index];
-      mat.normal.factor = (float)gltfMat.normalTexture.scale;
-    }
-    if (gltfMat.emissiveTexture.index >= 0 && gltfMat.emissiveTexture.index < (int)textures.size()) mat.emissive.pTexture = textures[gltfMat.emissiveTexture.index];
-    mat.emissive.factor = {(float)gltfMat.emissiveFactor[0], (float)gltfMat.emissiveFactor[1], (float)gltfMat.emissiveFactor[2]};
-    if (gltfMat.occlusionTexture.index >= 0 && gltfMat.occlusionTexture.index < (int)textures.size()) {
-      mat.occlusion.pTexture = textures[gltfMat.occlusionTexture.index];
-      mat.occlusion.factor = (float)gltfMat.occlusionTexture.strength;
-    }
-    if (gltfMat.alphaMode == "MASK") { mat.alphaMode = AlphaMode::Mask; mat.alphaThreshold = (float)gltfMat.alphaCutoff; }
-    else if (gltfMat.alphaMode == "BLEND") mat.alphaMode = AlphaMode::Blend;
-    materials.push_back(mat);
-  }
-  log << "  - Materials processing: " << materialTimer.elapsedMs() << "ms\n";
+    auto scene = new Scene();
+    auto &registry = scene->registry;
 
-  // Load meshes
-  Timer meshTimer;
-  Material defaultMat;
-  defaultMat.baseColor.factor = {0.8f, 0.8f, 0.8f};
-  defaultMat.metalness.factor = 0.0f;
-  defaultMat.roughness.factor = 0.5f;
-
-  std::vector<std::shared_ptr<Mesh>> meshes;
-  for (auto &gltfMesh : model.meshes) {
-    auto mesh = std::make_shared<Mesh>();
-    mesh->name = gltfMesh.name;
-    std::map<int, int> gltfToLocalMaterialIndex;
-    for (auto &primitive : gltfMesh.primitives) {
-      int posAccessor = -1, normAccessor = -1, tanAccessor = -1, uv0Accessor = -1;
-      for (auto &[name, idx] : primitive.attributes) {
-        if (name == "POSITION") posAccessor = idx;
-        else if (name == "NORMAL") normAccessor = idx;
-        else if (name == "TANGENT") tanAccessor = idx;
-        else if (name == "TEXCOORD_0") uv0Accessor = idx;
-      }
-      int jointsAccessor = primitive.attributes.count("JOINTS_0") ? primitive.attributes.at("JOINTS_0") : -1;
-      int weightsAccessor = primitive.attributes.count("WEIGHTS_0") ? primitive.attributes.at("WEIGHTS_0") : -1;
-      if (posAccessor < 0) continue;
-      auto &posAcc = model.accessors[posAccessor];
-      mesh->vertexCount = posAcc.count;
-      VertexFormat format;
-      format.positionOffset = 0; format.normalOffset = normAccessor >= 0 ? 16 : UINT32_MAX; format.tangentOffset = tanAccessor >= 0 ? 32 : UINT32_MAX;
-      format.texCoord0Offset = uv0Accessor >= 0 ? 48 : UINT32_MAX; format.jointsOffset = jointsAccessor >= 0 ? 56 : UINT32_MAX;
-      format.weightsOffset = weightsAccessor >= 0 ? 64 : UINT32_MAX; format.stride = (jointsAccessor >= 0 || weightsAccessor >= 0) ? 80 : 56;
-      mesh->vertexFormat = format;
-      size_t bufferSize = mesh->vertexCount * format.stride;
-      auto vertexBuffer = pDevice->newBuffer(bufferSize, MTL::ResourceStorageModeShared);
-      uint8_t *vertexData = (uint8_t *)vertexBuffer->contents();
-
-      auto getBufferData = [&](int accessorIdx) -> const uint8_t * {
-        if (accessorIdx < 0) return nullptr;
-        auto &acc = model.accessors[accessorIdx];
-        auto &view = model.bufferViews[acc.bufferView];
-        auto &buf = model.buffers[view.buffer];
-        return buf.data.data() + view.byteOffset + acc.byteOffset;
-      };
-
-      auto getStride = [&](int accessorIdx) -> size_t {
-        auto &acc = model.accessors[accessorIdx];
-        auto &view = model.bufferViews[acc.bufferView];
-        if (view.byteStride > 0) return view.byteStride;
-        size_t componentSize = 1;
-        switch (acc.componentType) {
-          case TINYGLTF_COMPONENT_TYPE_UNSIGNED_BYTE: componentSize = 1; break;
-          case TINYGLTF_COMPONENT_TYPE_UNSIGNED_SHORT: componentSize = 2; break;
-          case TINYGLTF_COMPONENT_TYPE_FLOAT: componentSize = 4; break;
+    // Determine linear vs sRGB textures
+    std::set<const cgltf_texture*> linearTextures;
+    for (size_t i = 0; i < data->materials_count; ++i) {
+        const auto& m = data->materials[i];
+        if (m.has_pbr_metallic_roughness) {
+            if (m.pbr_metallic_roughness.metallic_roughness_texture.texture)
+                linearTextures.insert(m.pbr_metallic_roughness.metallic_roughness_texture.texture);
         }
-        size_t numComponents = 1;
-        switch (acc.type) {
-          case TINYGLTF_TYPE_VEC2: numComponents = 2; break;
-          case TINYGLTF_TYPE_VEC3: numComponents = 3; break;
-          case TINYGLTF_TYPE_VEC4: numComponents = 4; break;
-          case TINYGLTF_TYPE_SCALAR: numComponents = 1; break;
-        }
-        return componentSize * numComponents;
-      };
-
-      const uint8_t *posData = getBufferData(posAccessor); const uint8_t *normData = getBufferData(normAccessor); const uint8_t *tanData = getBufferData(tanAccessor);
-      const uint8_t *uv0Data = getBufferData(uv0Accessor); const uint8_t *jointsData = jointsAccessor >= 0 ? getBufferData(jointsAccessor) : nullptr;
-      const uint8_t *weightsData = weightsAccessor >= 0 ? getBufferData(weightsAccessor) : nullptr;
-      size_t posStride = getStride(posAccessor); size_t normStride = normAccessor >= 0 ? getStride(normAccessor) : 0; size_t tanStride = tanAccessor >= 0 ? getStride(tanAccessor) : 0;
-      size_t uv0Stride = uv0Accessor >= 0 ? getStride(uv0Accessor) : 0; size_t jointsStride = jointsAccessor >= 0 ? getStride(jointsAccessor) : 0; size_t weightsStride = weightsAccessor >= 0 ? getStride(weightsAccessor) : 0;
-
-      for (size_t i = 0; i < mesh->vertexCount; i++) {
-        uint8_t *vertex = vertexData + i * format.stride;
-        const float *pos = (const float *)(posData + i * posStride);
-        ((float *)vertex)[0] = pos[0]; ((float *)vertex)[1] = pos[1]; ((float *)vertex)[2] = pos[2]; ((float *)vertex)[3] = 1.0f;
-        if (normData) { const float *norm = (const float *)(normData + i * normStride); memcpy(vertex + 16, norm, 12); }
-        if (tanData) { const float *tan = (const float *)(tanData + i * tanStride); memcpy(vertex + 32, tan, 16); }
-        if (uv0Data) { const float *uv = (const float *)(uv0Data + i * uv0Stride); float flippedUV[2] = {uv[0], 1.0f - uv[1]}; memcpy(vertex + 48, flippedUV, 8); }
-        if (jointsData) {
-          auto &acc = model.accessors[jointsAccessor];
-          uint16_t *dstJoints = (uint16_t *)(vertex + 56);
-          if (acc.componentType == TINYGLTF_COMPONENT_TYPE_UNSIGNED_BYTE) {
-            const uint8_t *j = jointsData + i * jointsStride; dstJoints[0] = j[0]; dstJoints[1] = j[1]; dstJoints[2] = j[2]; dstJoints[3] = j[3];
-          } else if (acc.componentType == TINYGLTF_COMPONENT_TYPE_UNSIGNED_SHORT) {
-            const uint16_t *j = (const uint16_t *)(jointsData + i * jointsStride); dstJoints[0] = j[0]; dstJoints[1] = j[1]; dstJoints[2] = j[2]; dstJoints[3] = j[3];
-          }
-        }
-        if (weightsData) {
-          auto &acc = model.accessors[weightsAccessor];
-          float *dstWeights = (float *)(vertex + 64);
-          if (acc.componentType == TINYGLTF_COMPONENT_TYPE_FLOAT) {
-            const float *w = (const float *)(weightsData + i * weightsStride); memcpy(dstWeights, w, 16);
-          } else if (acc.componentType == TINYGLTF_COMPONENT_TYPE_UNSIGNED_SHORT) {
-            const uint16_t *w = (const uint16_t *)(weightsData + i * weightsStride); dstWeights[0] = w[0] / 65535.0f; dstWeights[1] = w[1] / 65535.0f; dstWeights[2] = w[2] / 65535.0f; dstWeights[3] = w[3] / 65535.0f;
-          } else if (acc.componentType == TINYGLTF_COMPONENT_TYPE_UNSIGNED_BYTE) {
-            const uint8_t *w = (const uint8_t *)(weightsData + i * weightsStride); dstWeights[0] = w[0] / 255.0f; dstWeights[1] = w[1] / 255.0f; dstWeights[2] = w[2] / 255.0f; dstWeights[3] = w[3] / 255.0f;
-          }
-        }
-      }
-      scene->resources.push_back(NS::RetainPtr(vertexBuffer));
-      mesh->vertexBuffers.push_back({vertexBuffer, 0, bufferSize});
-      if (primitive.indices >= 0) {
-        auto &idxAcc = model.accessors[primitive.indices]; auto &idxView = model.bufferViews[idxAcc.bufferView]; auto &idxBuf = model.buffers[idxView.buffer];
-        size_t idxSize = idxAcc.count * (idxAcc.componentType == TINYGLTF_COMPONENT_TYPE_UNSIGNED_SHORT ? 2 : 4);
-        auto indexBuffer = pDevice->newBuffer(idxBuf.data.data() + idxView.byteOffset + idxAcc.byteOffset, idxSize, MTL::ResourceStorageModeShared);
-        scene->resources.push_back(NS::RetainPtr(indexBuffer));
-        MTL::IndexType indexType = (idxAcc.componentType == TINYGLTF_COMPONENT_TYPE_UNSIGNED_SHORT) ? MTL::IndexTypeUInt16 : MTL::IndexTypeUInt32;
-        int gltfMatIndex = primitive.material; int localMatIndex = -1;
-        if (gltfMatIndex >= 0) {
-            auto it = gltfToLocalMaterialIndex.find(gltfMatIndex);
-            if (it != gltfToLocalMaterialIndex.end()) localMatIndex = it->second;
-            else { localMatIndex = (int)mesh->materials.size(); gltfToLocalMaterialIndex[gltfMatIndex] = localMatIndex; if (gltfMatIndex < (int)materials.size()) mesh->materials.push_back(materials[gltfMatIndex]); else mesh->materials.push_back(defaultMat); }
-        } else {
-            auto it = gltfToLocalMaterialIndex.find(-2);
-            if (it != gltfToLocalMaterialIndex.end()) localMatIndex = it->second;
-            else { localMatIndex = (int)mesh->materials.size(); gltfToLocalMaterialIndex[-2] = localMatIndex; mesh->materials.push_back(defaultMat); }
-        }
-        mesh->submeshes.push_back(Submesh(MTL::PrimitiveTypeTriangle, {indexBuffer, 0, idxSize}, indexType, idxAcc.count, localMatIndex));
-      }
+        if (m.normal_texture.texture) linearTextures.insert(m.normal_texture.texture);
+        if (m.occlusion_texture.texture) linearTextures.insert(m.occlusion_texture.texture);
     }
-    meshes.push_back(mesh);
-  }
-  log << "  - Meshes (Buffer interleaving): " << meshTimer.elapsedMs() << "ms\n";
 
-  // Load skins & animations
-  Timer animTimer;
-  std::vector<OzzSkinData> ozzSkinDatas;
-  for (int i = 0; i < (int)model.skins.size(); i++) ozzSkinDatas.push_back(OzzRuntimeBuilder::buildSkeleton(model, i));
-  for (int i = 0; i < (int)model.animations.size(); i++) {
-    if (!ozzSkinDatas.empty() && ozzSkinDatas[0].skeleton) {
-      auto anim = OzzRuntimeBuilder::buildAnimation(model, i, *ozzSkinDatas[0].skeleton, ozzSkinDatas[0].nodeToJoint);
-      if (anim) scene->ozzAnimations.push_back(std::move(anim));
+    // Load textures
+    Timer textureTimer;
+    std::vector<NS::SharedPtr<MTL::Texture>> textures;
+    textures.reserve(data->textures_count);
+    auto textureLoader = NS::TransferPtr(MTK::TextureLoader::alloc()->init(pDevice));
+
+    for (size_t i = 0; i < data->textures_count; ++i) {
+        const auto& gltfTex = data->textures[i];
+        const auto* image = gltfTex.image;
+        if (!image || !image->buffer_view) { textures.push_back(nullptr); continue; }
+        const uint8_t* imageData = (const uint8_t*)image->buffer_view->buffer->data + image->buffer_view->offset;
+        size_t imageSize = image->buffer_view->size;
+        auto pData = NS::Data::dataWithBytes(imageData, (NS::UInteger)imageSize);
+        bool isLinear = linearTextures.count(&gltfTex) > 0;
+
+        NS::Object* keys[2]; NS::Object* values[2]; int optCount = 0;
+        keys[optCount] = MTK::TextureLoaderOptionSRGB; values[optCount] = NS::Number::number(!isLinear); optCount++;
+        keys[optCount] = MTK::TextureLoaderOptionGenerateMipmaps; values[optCount] = NS::Number::number(true); optCount++;
+        auto pOptions = NS::Dictionary::dictionary((const NS::Object**)values, (const NS::Object**)keys, (NS::UInteger)optCount);
+
+        NS::Error* pError = nullptr;
+        auto tex = NS::TransferPtr(textureLoader->newTexture(pData, pOptions, &pError));
+
+        if (tex) { scene->resources.push_back(tex); textures.push_back(tex); }
+        else textures.push_back(nullptr);
     }
-  }
+    log << "  - Texture creation: " << textureTimer.elapsedMs() << "ms (" << data->textures_count << " textures)\n";
 
-  scene->rootEntity = registry.create();
-  registry.emplace<NameComponent>(scene->rootEntity, NameComponent{"SceneRoot"});
-  TransformComponent rootTC; rootTC.scale = {1.0f, 1.0f, 1.0f}; rootTC.isDirty = true;
-  registry.emplace<TransformComponent>(scene->rootEntity, rootTC);
-  registry.emplace<WorldTransformComponent>(scene->rootEntity);
-  registry.emplace<HierarchyComponent>(scene->rootEntity);
+    // Load materials
+    Timer materialTimer;
+    std::vector<Material> materials;
+    for (size_t i = 0; i < data->materials_count; i++) {
+        const auto &gltfMat = data->materials[i];
+        Material mat;
+        if (gltfMat.name) mat.name = NS::RetainPtr(NS::String::string(gltfMat.name, NS::UTF8StringEncoding));
 
-  std::map<int, entt::entity> nodeMap;
-  for (int i = 0; i < (int)model.nodes.size(); i++) {
-    auto &node = model.nodes[i];
-    entt::entity entity = registry.create();
-    nodeMap[i] = entity;
-    registry.emplace<NameComponent>(entity, NameComponent{node.name.empty() ? "Node" : node.name});
-    TransformComponent tc;
-    if (!node.matrix.empty()) { tc.local = toSimdMatrix(node.matrix); tc.isDirty = false; }
-    else {
-        if (node.translation.size() == 3) tc.translation = simd_make_float3((float)node.translation[0], (float)node.translation[1], (float)node.translation[2]);
-        if (node.rotation.size() == 4) tc.rotation = simd_quaternion((float)node.rotation[0], (float)node.rotation[1], (float)node.rotation[2], (float)node.rotation[3]);
-        if (node.scale.size() == 3) tc.scale = simd_make_float3((float)node.scale[0], (float)node.scale[1], (float)node.scale[2]);
-        tc.isDirty = true;
-    }
-    registry.emplace<TransformComponent>(entity, tc);
-    registry.emplace<WorldTransformComponent>(entity);
-    registry.emplace<HierarchyComponent>(entity);
-
-    if (node.mesh >= 0 && node.mesh < (int)meshes.size()) {
-      auto mesh = meshes[node.mesh];
-      if (node.skin >= 0 && node.skin < (int)model.skins.size()) {
-        const auto &gltfSkin = model.skins[node.skin];
-        mesh->jointNames.clear(); mesh->inverseBindMatrices.clear();
-        for (int jointNodeIdx : gltfSkin.joints) mesh->jointNames.push_back(model.nodes[jointNodeIdx].name);
-        if (gltfSkin.inverseBindMatrices >= 0) {
-          auto &acc = model.accessors[gltfSkin.inverseBindMatrices];
-          auto &view = model.bufferViews[acc.bufferView];
-          auto &buf = model.buffers[view.buffer];
-          const float *data = (const float *)(buf.data.data() + view.byteOffset + acc.byteOffset);
-          for (size_t j = 0; j < acc.count; j++) { simd_float4x4 ibm; memcpy(&ibm, &data[j * 16], 64); mesh->inverseBindMatrices.push_back(ibm); }
+        if (gltfMat.has_pbr_metallic_roughness) {
+            const auto& pbr = gltfMat.pbr_metallic_roughness;
+            mat.baseColor.factor = {pbr.base_color_factor[0], pbr.base_color_factor[1], pbr.base_color_factor[2]};
+            mat.metalness.factor = pbr.metallic_factor; mat.roughness.factor = pbr.roughness_factor;
+            if (pbr.base_color_texture.texture) { int idx = (int)cgltf_texture_index(data, pbr.base_color_texture.texture); if (idx >= 0) mat.baseColor.pTexture = textures[idx]; }
+            if (pbr.metallic_roughness_texture.texture) { int idx = (int)cgltf_texture_index(data, pbr.metallic_roughness_texture.texture); if (idx >= 0) { mat.metalness.pTexture = textures[idx]; mat.roughness.pTexture = textures[idx]; } }
         }
-        if (node.skin < (int)ozzSkinDatas.size() && ozzSkinDatas[node.skin].skeleton) {
-          auto &sd = ozzSkinDatas[node.skin];
-          registry.emplace<SkeletonComponent>(entity, SkeletonComponent{sd.skeleton.get(), nullptr});
-          if (!scene->ozzAnimations.empty()) {
-            auto &animator = registry.emplace<AnimatorComponent>(entity);
-            animator.player.init(*sd.skeleton); animator.pAnimation = scene->ozzAnimations[0].get(); animator.player.play(*animator.pAnimation, true);
-          }
+
+        if (gltfMat.normal_texture.texture) { int idx = (int)cgltf_texture_index(data, gltfMat.normal_texture.texture); if (idx >= 0) { mat.normal.pTexture = textures[idx]; mat.normal.factor = gltfMat.normal_texture.scale; } }
+        mat.emissive.factor = {gltfMat.emissive_factor[0], gltfMat.emissive_factor[1], gltfMat.emissive_factor[2]};
+        if (gltfMat.emissive_texture.texture) { int idx = (int)cgltf_texture_index(data, gltfMat.emissive_texture.texture); if (idx >= 0) mat.emissive.pTexture = textures[idx]; }
+        if (gltfMat.occlusion_texture.texture) { int idx = (int)cgltf_texture_index(data, gltfMat.occlusion_texture.texture); if (idx >= 0) { mat.occlusion.pTexture = textures[idx]; mat.occlusion.factor = gltfMat.occlusion_texture.scale; } }
+        if (gltfMat.alpha_mode == cgltf_alpha_mode_mask) { mat.alphaMode = AlphaMode::Mask; mat.alphaThreshold = gltfMat.alpha_cutoff; }
+        else if (gltfMat.alpha_mode == cgltf_alpha_mode_blend) mat.alphaMode = AlphaMode::Blend;
+        materials.push_back(mat);
+    }
+    log << "  - Materials processing: " << materialTimer.elapsedMs() << "ms\n";
+
+    // Load meshes
+    Timer meshTimer;
+    Material defaultMat; defaultMat.baseColor.factor = {0.8f, 0.8f, 0.8f}; defaultMat.metalness.factor = 0.0f; defaultMat.roughness.factor = 0.5f;
+    std::vector<std::shared_ptr<Mesh>> meshes;
+    for (size_t i = 0; i < data->meshes_count; ++i) {
+        const auto& gltfMesh = data->meshes[i];
+        auto mesh = std::make_shared<Mesh>();
+        if (gltfMesh.name) mesh->name = gltfMesh.name;
+
+        std::map<const cgltf_material*, int> matMap;
+
+        for (size_t pIdx = 0; pIdx < gltfMesh.primitives_count; ++pIdx) {
+            const auto& primitive = gltfMesh.primitives[pIdx];
+            const cgltf_accessor *posAcc = nullptr, *normAcc = nullptr, *tanAcc = nullptr, *uv0Acc = nullptr, *jointsAcc = nullptr, *weightsAcc = nullptr;
+            for (size_t a = 0; a < primitive.attributes_count; ++a) {
+                const auto& attr = primitive.attributes[a];
+                if (attr.type == cgltf_attribute_type_position) posAcc = attr.data;
+                else if (attr.type == cgltf_attribute_type_normal) normAcc = attr.data;
+                else if (attr.type == cgltf_attribute_type_tangent) tanAcc = attr.data;
+                else if (attr.type == cgltf_attribute_type_texcoord) uv0Acc = attr.data;
+                else if (attr.type == cgltf_attribute_type_joints) jointsAcc = attr.data;
+                else if (attr.type == cgltf_attribute_type_weights) weightsAcc = attr.data;
+            }
+
+            if (!posAcc) continue;
+            mesh->vertexCount = posAcc->count;
+
+            VertexFormat format;
+            format.positionOffset = 0; format.normalOffset = normAcc ? 16 : UINT32_MAX; format.tangentOffset = tanAcc ? 32 : UINT32_MAX;
+            format.texCoord0Offset = uv0Acc ? 48 : UINT32_MAX; format.jointsOffset = jointsAcc ? 56 : UINT32_MAX;
+            format.weightsOffset = weightsAcc ? 64 : UINT32_MAX; format.stride = (jointsAcc || weightsAcc) ? 80 : 56;
+            mesh->vertexFormat = format;
+
+            size_t bufferSize = mesh->vertexCount * format.stride;
+            auto vertexBuffer = pDevice->newBuffer(bufferSize, MTL::ResourceStorageModeShared);
+            uint8_t *vertexData = (uint8_t *)vertexBuffer->contents();
+
+            for (size_t v = 0; v < mesh->vertexCount; ++v) {
+                uint8_t *vPtr = vertexData + v * format.stride;
+                cgltf_accessor_read_float(posAcc, v, (float*)vPtr, 3); ((float*)vPtr)[3] = 1.0f;
+                if (normAcc) cgltf_accessor_read_float(normAcc, v, (float*)(vPtr + 16), 3);
+                if (tanAcc) cgltf_accessor_read_float(tanAcc, v, (float*)(vPtr + 32), 4);
+                if (uv0Acc) { float uv[2]; cgltf_accessor_read_float(uv0Acc, v, uv, 2); ((float*)(vPtr + 48))[0] = uv[0]; ((float*)(vPtr + 48))[1] = 1.0f - uv[1]; }
+                if (jointsAcc) { uint32_t j[4]; cgltf_accessor_read_uint(jointsAcc, v, j, 4); uint16_t* dstJ = (uint16_t*)(vPtr + 56); for (int k=0; k<4; ++k) dstJ[k] = (uint16_t)j[k]; }
+                if (weightsAcc) cgltf_accessor_read_float(weightsAcc, v, (float*)(vPtr + 64), 4);
+            }
+
+            scene->resources.push_back(NS::RetainPtr(vertexBuffer));
+            mesh->vertexBuffers.push_back({vertexBuffer, 0, bufferSize});
+
+            if (primitive.indices) {
+                size_t idxCount = primitive.indices->count;
+                size_t idxSize = idxCount * (primitive.indices->component_type == cgltf_component_type_r_16u ? 2 : 4);
+                auto indexBuffer = pDevice->newBuffer(idxSize, MTL::ResourceStorageModeShared);
+                for (size_t idx = 0; idx < idxCount; ++idx) {
+                    uint32_t val = (uint32_t)cgltf_accessor_read_index(primitive.indices, idx);
+                    if (primitive.indices->component_type == cgltf_component_type_r_16u) ((uint16_t*)indexBuffer->contents())[idx] = (uint16_t)val;
+                    else ((uint32_t*)indexBuffer->contents())[idx] = val;
+                }
+                scene->resources.push_back(NS::RetainPtr(indexBuffer));
+                MTL::IndexType indexType = (primitive.indices->component_type == cgltf_component_type_r_16u) ? MTL::IndexTypeUInt16 : MTL::IndexTypeUInt32;
+
+                int localMatIndex = -1;
+                if (primitive.material) {
+                    if (matMap.count(primitive.material)) localMatIndex = matMap[primitive.material];
+                    else {
+                        localMatIndex = (int)mesh->materials.size();
+                        matMap[primitive.material] = localMatIndex;
+                        int globalIdx = (int)cgltf_material_index(data, primitive.material);
+                        if (globalIdx < (int)materials.size()) mesh->materials.push_back(materials[globalIdx]);
+                        else mesh->materials.push_back(defaultMat);
+                    }
+                } else {
+                    localMatIndex = (int)mesh->materials.size();
+                    mesh->materials.push_back(defaultMat);
+                }
+                mesh->submeshes.push_back(Submesh(MTL::PrimitiveTypeTriangle, {indexBuffer, 0, idxSize}, indexType, (uint32_t)idxCount, localMatIndex));
+            }
         }
-      }
-      registry.emplace<MeshComponent>(entity, MeshComponent{mesh});
+        meshes.push_back(mesh);
     }
-    if (node.camera >= 0 && node.camera < (int)model.cameras.size()) {
-        auto &gltfCam = model.cameras[node.camera];
-        CameraComponent cc;
-        if (gltfCam.type == "perspective") { cc.isPerspective = true; cc.fov = gltfCam.perspective.yfov * (180.0f / 3.1415926535f); cc.nearZ = gltfCam.perspective.znear; cc.farZ = gltfCam.perspective.zfar > 0 ? gltfCam.perspective.zfar : 1000.0f; }
-        else { cc.isPerspective = false; cc.nearZ = gltfCam.orthographic.znear; cc.farZ = gltfCam.orthographic.zfar; }
-        registry.emplace<CameraComponent>(entity, cc);
+    log << "  - Meshes processed: " << meshTimer.elapsedMs() << "ms\n";
+
+    // Load Ozz skins & animations
+    Timer animTimer;
+    std::vector<OzzSkinData> ozzSkinDatas;
+    for (size_t i = 0; i < data->skins_count; i++) {
+        ozzSkinDatas.push_back(OzzRuntimeBuilder::buildSkeleton(data, (int)i));
     }
-  }
-
-  for (auto &sd : ozzSkinDatas) if (sd.skeleton) scene->ozzSkeletons.push_back(std::move(sd.skeleton));
-  for (int i = 0; i < model.nodes.size(); i++) {
-    auto &node = model.nodes[i]; auto entity = nodeMap[i]; auto &hierarchy = registry.get<HierarchyComponent>(entity);
-    for (int childIdx : node.children) if (nodeMap.count(childIdx)) { hierarchy.children.push_back(nodeMap[childIdx]); registry.get<HierarchyComponent>(nodeMap[childIdx]).parent = entity; }
-  }
-
-  auto &rootHierarchy = registry.get<HierarchyComponent>(scene->rootEntity);
-  int defaultSceneIdx = model.defaultScene >= 0 ? model.defaultScene : 0;
-  if (defaultSceneIdx < (int)model.scenes.size()) {
-    for (int nodeIdx : model.scenes[defaultSceneIdx].nodes) if (nodeMap.count(nodeIdx)) { rootHierarchy.children.push_back(nodeMap[nodeIdx]); registry.get<HierarchyComponent>(nodeMap[nodeIdx]).parent = scene->rootEntity; }
-  }
-
-  // Animations
-  for (int i = 0; i < (int)model.animations.size(); i++) {
-    const auto &gltfAnim = model.animations[i]; AnimationResource ar; ar.name = gltfAnim.name;
-    for (const auto &gltfSampler : gltfAnim.samplers) {
-        AnimationSampler sampler;
-        const auto &inputAcc = model.accessors[gltfSampler.input]; const auto &inputView = model.bufferViews[inputAcc.bufferView]; const auto &inputBuf = model.buffers[inputView.buffer];
-        const float *times = (const float *)(inputBuf.data.data() + inputView.byteOffset + inputAcc.byteOffset);
-        sampler.inputTimes.assign(times, times + inputAcc.count);
-        if (!sampler.inputTimes.empty()) ar.duration = std::max(ar.duration, sampler.inputTimes.back());
-        const auto &outputAcc = model.accessors[gltfSampler.output]; const auto &outputView = model.bufferViews[outputAcc.bufferView]; const auto &outputBuf = model.buffers[outputView.buffer];
-        const float *vals = (const float *)(outputBuf.data.data() + outputView.byteOffset + outputAcc.byteOffset);
-        if (outputAcc.type == TINYGLTF_TYPE_VEC3) for (size_t v = 0; v < outputAcc.count; v++) sampler.outputValues.push_back(simd_make_float4(vals[v*3], vals[v*3+1], vals[v*3+2], 0.0f));
-        else if (outputAcc.type == TINYGLTF_TYPE_VEC4) for (size_t v = 0; v < outputAcc.count; v++) sampler.outputValues.push_back(simd_make_float4(vals[v*4], vals[v*4+1], vals[v*4+2], vals[v*4+3]));
-        if (gltfSampler.interpolation == "STEP") sampler.interpolation = AnimationInterpolation::Step;
-        else if (gltfSampler.interpolation == "CUBICSPLINE") sampler.interpolation = AnimationInterpolation::CubicSpline;
-        else sampler.interpolation = AnimationInterpolation::Linear;
-        ar.samplers.push_back(sampler);
-    }
-    for (const auto &gltfChannel : gltfAnim.channels) {
-        if (nodeMap.count(gltfChannel.target_node)) {
-            AnimationChannel channel; channel.targetEntity = nodeMap[gltfChannel.target_node]; channel.samplerIndex = gltfChannel.sampler;
-            if (gltfChannel.target_path == "translation") channel.targetPath = AnimationPath::Translation;
-            else if (gltfChannel.target_path == "rotation") channel.targetPath = AnimationPath::Rotation;
-            else if (gltfChannel.target_path == "scale") channel.targetPath = AnimationPath::Scale;
-            else continue;
-            ar.channels.push_back(channel);
+    for (size_t i = 0; i < data->animations_count; i++) {
+        if (!ozzSkinDatas.empty() && ozzSkinDatas[0].skeleton) {
+            auto anim = OzzRuntimeBuilder::buildAnimation(data, (int)i, *ozzSkinDatas[0].skeleton, ozzSkinDatas[0].nodeToJoint);
+            if (anim) scene->ozzAnimations.push_back(std::move(anim));
         }
     }
-    scene->animations.push_back(std::move(ar));
-  }
-  for (int i = 0; i < (int)scene->animations.size(); i++) {
-      entt::entity playerEntity = registry.create();
-      registry.emplace<NameComponent>(playerEntity, NameComponent{"AnimPlayer_" + std::to_string(i)});
-      registry.emplace<AnimationPlayerComponent>(playerEntity, AnimationPlayerComponent{i});
-  }
-  log << "  - Animations & ECS setup: " << animTimer.elapsedMs() << "ms\n";
-  log << "  - TOTAL Loader Time: " << totalTimer.elapsedMs() << "ms\n";
-  log << "=======================================\n";
 
-  std::cout << log.str();
+    scene->rootEntity = registry.create();
+    registry.emplace<NameComponent>(scene->rootEntity, NameComponent{"SceneRoot"});
+    TransformComponent rootTC; rootTC.scale = {10.0f, 10.0f, 10.0f}; rootTC.isDirty = true;
+    registry.emplace<TransformComponent>(scene->rootEntity, rootTC);
+    registry.emplace<WorldTransformComponent>(scene->rootEntity);
+    registry.emplace<HierarchyComponent>(scene->rootEntity);
 
-  return scene;
+    std::map<const cgltf_node*, entt::entity> nodeMap;
+    for (size_t i = 0; i < data->nodes_count; ++i) {
+        const auto& node = data->nodes[i];
+        entt::entity entity = registry.create();
+        nodeMap[&node] = entity;
+        registry.emplace<NameComponent>(entity, NameComponent{node.name ? node.name : "Node"});
+
+        TransformComponent tc; tc.scale = {1.0f, 1.0f, 1.0f};
+        if (node.has_matrix) { tc.local = toSimdMatrix(node.matrix); tc.isDirty = false; }
+        else {
+            if (node.has_translation) tc.translation = {node.translation[0], node.translation[1], node.translation[2]};
+            if (node.has_rotation) tc.rotation = simd_quaternion(node.rotation[0], node.rotation[1], node.rotation[2], node.rotation[3]);
+            if (node.has_scale) tc.scale = {node.scale[0], node.scale[1], node.scale[2]};
+            tc.isDirty = true;
+        }
+        registry.emplace<TransformComponent>(entity, tc);
+        registry.emplace<WorldTransformComponent>(entity);
+        registry.emplace<HierarchyComponent>(entity);
+
+        if (node.mesh) {
+            int idx = (int)cgltf_mesh_index(data, node.mesh);
+            if (idx >= 0 && (size_t)idx < meshes.size()) {
+                auto mesh = meshes[idx];
+                registry.emplace<MeshComponent>(entity, MeshComponent{mesh});
+
+                // Check for skin
+                if (node.skin) {
+                    int skinIdx = (int)cgltf_skin_index(data, node.skin);
+                    if (skinIdx < (int)ozzSkinDatas.size() && ozzSkinDatas[skinIdx].skeleton) {
+                        auto &sd = ozzSkinDatas[skinIdx];
+                        mesh->jointNames.clear(); mesh->inverseBindMatrices.clear();
+                        for (size_t j = 0; j < data->skins[skinIdx].joints_count; j++) {
+                            const auto* jointNode = data->skins[skinIdx].joints[j];
+                            mesh->jointNames.push_back(jointNode->name ? jointNode->name : "joint");
+                        }
+                        if (data->skins[skinIdx].inverse_bind_matrices) {
+                            for (size_t j = 0; j < data->skins[skinIdx].joints_count; j++) {
+                                simd_float4x4 ibm;
+                                cgltf_accessor_read_float(data->skins[skinIdx].inverse_bind_matrices, j, (float*)&ibm, 16);
+                                mesh->inverseBindMatrices.push_back(ibm);
+                            }
+                        }
+                        registry.emplace<SkeletonComponent>(entity, SkeletonComponent{sd.skeleton.get(), nullptr});
+                        if (!scene->ozzAnimations.empty()) {
+                            auto &animator = registry.emplace<AnimatorComponent>(entity);
+                            animator.player.init(*sd.skeleton); animator.pAnimation = scene->ozzAnimations[0].get(); animator.player.play(*animator.pAnimation, true);
+                        }
+                    }
+                }
+            }
+        }
+        if (node.camera) {
+            CameraComponent cc;
+            if (node.camera->type == cgltf_camera_type_perspective) { cc.isPerspective = true; cc.fov = node.camera->data.perspective.yfov * (180.0f / 3.1415926535f); cc.nearZ = node.camera->data.perspective.znear; cc.farZ = node.camera->data.perspective.zfar > 0 ? node.camera->data.perspective.zfar : 1000.0f; }
+            else { cc.isPerspective = false; cc.nearZ = node.camera->data.orthographic.znear; cc.farZ = node.camera->data.orthographic.zfar; }
+            registry.emplace<CameraComponent>(entity, cc);
+        }
+    }
+
+    for (auto &sd : ozzSkinDatas) if (sd.skeleton) scene->ozzSkeletons.push_back(std::move(sd.skeleton));
+    for (size_t i = 0; i < data->nodes_count; ++i) {
+        const auto& node = data->nodes[i];
+        auto entity = nodeMap[&node];
+        auto &hierarchy = registry.get<HierarchyComponent>(entity);
+        for (size_t c = 0; c < node.children_count; ++c) { // Fixed: was i < node.children_count
+            auto childEnt = nodeMap[node.children[c]];
+            hierarchy.children.push_back(childEnt);
+            registry.get<HierarchyComponent>(childEnt).parent = entity;
+        }
+    }
+
+    auto &rootHierarchy = registry.get<HierarchyComponent>(scene->rootEntity);
+    const cgltf_scene* gltfScene = data->scene ? data->scene : (data->scenes_count > 0 ? &data->scenes[0] : nullptr);
+    if (gltfScene) {
+        for (size_t i = 0; i < gltfScene->nodes_count; ++i) {
+            auto entity = nodeMap[gltfScene->nodes[i]];
+            rootHierarchy.children.push_back(entity);
+            registry.get<HierarchyComponent>(entity).parent = scene->rootEntity;
+        }
+    }
+
+    log << "  - Animations & ECS setup: " << animTimer.elapsedMs() << "ms\n";
+    log << "  - TOTAL Loader Time: " << totalTimer.elapsedMs() << "ms\n";
+    log << "=======================================\n";
+    std::cout << log.str();
+
+    cgltf_free(data);
+    return scene;
 }

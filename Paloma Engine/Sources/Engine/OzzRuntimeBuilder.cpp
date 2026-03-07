@@ -2,7 +2,7 @@
 //  OzzRuntimeBuilder.cpp
 //  Paloma Engine
 //
-//  Created by Gemini on 09.02.2026.
+//  Created by Artem on 14.02.2026.
 //
 
 #include "OzzRuntimeBuilder.hpp"
@@ -16,46 +16,41 @@
 #include <functional>
 #include <iostream>
 
-// Вспомогательная функция для извлечения трансформации узла
-static ozz::math::Transform getTransform(const tinygltf::Node& node) {
+static ozz::math::Transform getTransform(const cgltf_node& node) {
     ozz::math::Transform transform = ozz::math::Transform::identity();
-    if (node.translation.size() == 3) {
-        transform.translation = ozz::math::Float3((float)node.translation[0], (float)node.translation[1], (float)node.translation[2]);
+    if (node.has_translation) {
+        transform.translation = ozz::math::Float3(node.translation[0], node.translation[1], node.translation[2]);
     }
-    if (node.rotation.size() == 4) {
-        transform.rotation = ozz::math::Quaternion((float)node.rotation[0], (float)node.rotation[1], (float)node.rotation[2], (float)node.rotation[3]);
+    if (node.has_rotation) {
+        transform.rotation = ozz::math::Quaternion(node.rotation[0], node.rotation[1], node.rotation[2], node.rotation[3]);
     }
-    if (node.scale.size() == 3) {
-        transform.scale = ozz::math::Float3((float)node.scale[0], (float)node.scale[1], (float)node.scale[2]);
+    if (node.has_scale) {
+        transform.scale = ozz::math::Float3(node.scale[0], node.scale[1], node.scale[2]);
     }
     return transform;
 }
 
-OzzSkinData OzzRuntimeBuilder::buildSkeleton(const tinygltf::Model& model, int skinIndex) {
-    if (skinIndex < 0 || skinIndex >= (int)model.skins.size()) return {};
-    
-    const auto& skin = model.skins[skinIndex];
+OzzSkinData OzzRuntimeBuilder::buildSkeleton(const cgltf_data* data, int skinIndex) {
+    if (skinIndex < 0 || (size_t)skinIndex >= data->skins_count) return {};
+
+    const auto& skin = data->skins[skinIndex];
     ozz::animation::offline::RawSkeleton raw_skeleton;
     OzzSkinData result;
 
-    // 1. Собираем маппинг для быстрого поиска
-    std::unordered_map<int, int> nodeToSkinIdx;
-    for (int i = 0; i < (int)skin.joints.size(); ++i) {
-        nodeToSkinIdx[skin.joints[i]] = i;
+    std::unordered_map<const cgltf_node*, int> nodeToSkinIdx;
+    for (size_t i = 0; i < skin.joints_count; ++i) {
+        nodeToSkinIdx[skin.joints[i]] = (int)i;
     }
 
-    // 2. Функция для рекурсивного добавления костей
-    std::function<void(int, ozz::animation::offline::RawSkeleton::Joint*)> processNode;
-    processNode = [&](int nodeIdx, ozz::animation::offline::RawSkeleton::Joint* parentJoint) {
-        const auto& node = model.nodes[nodeIdx];
-        
+    std::function<void(const cgltf_node*, ozz::animation::offline::RawSkeleton::Joint*)> processNode;
+    processNode = [&](const cgltf_node* node, ozz::animation::offline::RawSkeleton::Joint* parentJoint) {
         ozz::animation::offline::RawSkeleton::Joint* currentJoint = nullptr;
-        
-        if (nodeToSkinIdx.count(nodeIdx)) {
+
+        if (nodeToSkinIdx.count(node)) {
             ozz::animation::offline::RawSkeleton::Joint joint;
-            joint.name = node.name.empty() ? "joint" : node.name.c_str();
-            joint.transform = getTransform(node);
-            
+            joint.name = node->name ? node->name : "joint";
+            joint.transform = getTransform(*node);
+
             if (parentJoint) {
                 parentJoint->children.push_back(std::move(joint));
                 currentJoint = &parentJoint->children.back();
@@ -64,113 +59,110 @@ OzzSkinData OzzRuntimeBuilder::buildSkeleton(const tinygltf::Model& model, int s
                 currentJoint = &raw_skeleton.roots.back();
             }
         } else {
-            // Если узел не кость, мы все равно идем глубже, так как дети могут быть костями
             currentJoint = parentJoint;
         }
 
-        for (int childIdx : node.children) {
-            processNode(childIdx, currentJoint);
+        for (size_t i = 0; i < node->children_count; ++i) {
+            processNode(node->children[i], currentJoint);
         }
     };
 
-    // Находим корни. В GLTF это либо корень сцены, либо skin.skeleton
-    if (skin.skeleton >= 0) {
+    if (skin.skeleton) {
         processNode(skin.skeleton, nullptr);
     } else {
-        // Если не указан, ищем узлы из skin.joints, у которых родитель НЕ в skin.joints
-        for (int nodeIdx : skin.joints) {
+        // Find roots: nodes in joints array whose parent is not in joints array
+        for (size_t i = 0; i < skin.joints_count; ++i) {
+            const cgltf_node* node = skin.joints[i];
             bool hasParentInSkin = false;
-            for (int otherNodeIdx : skin.joints) {
-                const auto& otherNode = model.nodes[otherNodeIdx];
-                for (int child : otherNode.children) {
-                    if (child == nodeIdx) {
-                        hasParentInSkin = true;
-                        break;
-                    }
-                }
-                if (hasParentInSkin) break;
+            if (node->parent) {
+                if (nodeToSkinIdx.count(node->parent)) hasParentInSkin = true;
             }
             if (!hasParentInSkin) {
-                processNode(nodeIdx, nullptr);
+                processNode(node, nullptr);
             }
         }
-    }
-
-    if (!raw_skeleton.Validate()) {
-        std::cerr << "Ozz: Raw skeleton validation failed!" << std::endl;
-        return {};
     }
 
     ozz::animation::offline::SkeletonBuilder builder;
     result.skeleton = builder(raw_skeleton);
-    
+
     if (result.skeleton) {
         for (int i = 0; i < result.skeleton->num_joints(); ++i) {
             std::string jointName = result.skeleton->joint_names()[i];
-            for (int nodeIdx : skin.joints) {
-                if (model.nodes[nodeIdx].name == jointName) {
-                    result.nodeToJoint[nodeIdx] = i;
+            for (size_t j = 0; j < skin.joints_count; ++j) {
+                if (skin.joints[j]->name && std::string(skin.joints[j]->name) == jointName) {
+                    result.nodeToJoint[skin.joints[j]] = i;
                     break;
                 }
             }
         }
+    } else {
+        std::cerr << "Ozz: Failed to build skeleton!" << std::endl;
     }
 
     return result;
 }
 
 ozz::unique_ptr<ozz::animation::Animation> OzzRuntimeBuilder::buildAnimation(
-    const tinygltf::Model& model, int animIndex, 
+    const cgltf_data* data, int animIndex,
     const ozz::animation::Skeleton& skeleton,
-    const std::unordered_map<int, int>& nodeToJoint) {
-    
-    if (animIndex < 0 || animIndex >= (int)model.animations.size()) return nullptr;
-    
-    const auto& gltfAnim = model.animations[animIndex];
+    const std::unordered_map<const cgltf_node*, int>& nodeToJoint) {
+
+    if (animIndex < 0 || (size_t)animIndex >= data->animations_count) return nullptr;
+
+    const auto& gltfAnim = data->animations[animIndex];
     ozz::animation::offline::RawAnimation raw_anim;
-    raw_anim.name = gltfAnim.name.c_str();
+    
+    if (gltfAnim.name) raw_anim.name = gltfAnim.name;
     raw_anim.tracks.resize(skeleton.num_joints());
 
     float maxDuration = 0.0f;
 
-    for (const auto& channel : gltfAnim.channels) {
-        if (nodeToJoint.find(channel.target_node) == nodeToJoint.end()) continue;
-        
+    for (size_t i = 0; i < gltfAnim.channels_count; ++i) {
+        const auto& channel = gltfAnim.channels[i];
+        if (!channel.target_node || nodeToJoint.find(channel.target_node) == nodeToJoint.end()) continue;
+
         int jointIdx = nodeToJoint.at(channel.target_node);
         auto& track = raw_anim.tracks[jointIdx];
-        const auto& sampler = gltfAnim.samplers[channel.sampler];
         
-        std::vector<float> times = getFloatData(model, sampler.input);
-        std::vector<float> values = getFloatData(model, sampler.output);
+        const auto& sampler = *channel.sampler;
+
+        size_t count = sampler.input->count;
+        std::vector<float> times(count);
+        for(size_t t=0; t<count; ++t) cgltf_accessor_read_float(sampler.input, t, &times[t], 1);
 
         if (times.empty()) continue;
         maxDuration = std::max(maxDuration, times.back());
 
-        if (channel.target_path == "translation") {
-            for (size_t i = 0; i < times.size(); ++i) {
+        if (channel.target_path == cgltf_animation_path_type_translation) {
+            for (size_t k = 0; k < count; ++k) {
                 ozz::animation::offline::RawAnimation::TranslationKey key;
-                key.time = times[i];
-                key.value = ozz::math::Float3(values[i*3], values[i*3+1], values[i*3+2]);
+                key.time = times[k];
+                float v[3]; cgltf_accessor_read_float(sampler.output, k, v, 3);
+                key.value = ozz::math::Float3(v[0], v[1], v[2]);
                 track.translations.push_back(key);
             }
-        } else if (channel.target_path == "rotation") {
-            for (size_t i = 0; i < times.size(); ++i) {
+        } else if (channel.target_path == cgltf_animation_path_type_rotation) {
+            for (size_t k = 0; k < count; ++k) {
                 ozz::animation::offline::RawAnimation::RotationKey key;
-                key.time = times[i];
-                key.value = ozz::math::Quaternion(values[i*4], values[i*4+1], values[i*4+2], values[i*4+3]);
+                key.time = times[k];
+                float v[4]; cgltf_accessor_read_float(sampler.output, k, v, 4);
+                key.value = ozz::math::Quaternion(v[0], v[1], v[2], v[3]);
                 track.rotations.push_back(key);
             }
-        } else if (channel.target_path == "scale") {
-            for (size_t i = 0; i < times.size(); ++i) {
+        } else if (channel.target_path == cgltf_animation_path_type_scale) {
+            for (size_t k = 0; k < count; ++k) {
                 ozz::animation::offline::RawAnimation::ScaleKey key;
-                key.time = times[i];
-                key.value = ozz::math::Float3(values[i*3], values[i*3+1], values[i*3+2]);
+                key.time = times[k];
+                float v[3]; cgltf_accessor_read_float(sampler.output, k, v, 3);
+                key.value = ozz::math::Float3(v[0], v[1], v[2]);
                 track.scales.push_back(key);
             }
         }
     }
 
     raw_anim.duration = maxDuration;
+
     if (!raw_anim.Validate()) {
         std::cerr << "Ozz: Raw animation validation failed!" << std::endl;
         return nullptr;
@@ -178,28 +170,4 @@ ozz::unique_ptr<ozz::animation::Animation> OzzRuntimeBuilder::buildAnimation(
 
     ozz::animation::offline::AnimationBuilder builder;
     return builder(raw_anim);
-}
-
-std::vector<float> OzzRuntimeBuilder::getFloatData(const tinygltf::Model& model, int accessorIndex) {
-    const auto& accessor = model.accessors[accessorIndex];
-    const auto& bufferView = model.bufferViews[accessor.bufferView];
-    const auto& buffer = model.buffers[bufferView.buffer];
-
-    size_t stride = accessor.ByteStride(bufferView);
-    size_t count = accessor.count;
-    int numComponents = 1;
-    if (accessor.type == TINYGLTF_TYPE_VEC2) numComponents = 2;
-    else if (accessor.type == TINYGLTF_TYPE_VEC3) numComponents = 3;
-    else if (accessor.type == TINYGLTF_TYPE_VEC4) numComponents = 4;
-
-    std::vector<float> result(count * numComponents);
-    const unsigned char* dataPtr = buffer.data.data() + bufferView.byteOffset + accessor.byteOffset;
-
-    for (size_t i = 0; i < count; ++i) {
-        const float* v = reinterpret_cast<const float*>(dataPtr + i * stride);
-        for (int c = 0; c < numComponents; ++c) {
-            result[i * numComponents + c] = v[c];
-        }
-    }
-    return result;
 }
