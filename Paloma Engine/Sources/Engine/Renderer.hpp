@@ -78,6 +78,9 @@ private:
   RingBuffer *_pMaterialsBuffer;
   uint64_t _frameIndex = 0;
 
+  bool _useSceneCamera = true;
+  int _currentSceneCameraIndex = 0;
+
   // Animation
   std::vector<NS::SharedPtr<MTL::Buffer>> _pSkinningBuffers;
 

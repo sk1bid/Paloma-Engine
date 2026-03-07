@@ -522,20 +522,45 @@ Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial) {
 void Metal4Renderer::updateCamera(float deltaTime) {
   InputManager& input = InputManager::shared();
 
-  // Проверяем, есть ли камеры в сцене
-  bool hasSceneCamera = false;
-  if (_pScene) {
+  // Состояние клавиш для разового нажатия
+  static bool spaceWasPressed = false;
+  static bool leftWasPressed = false;
+  static bool rightWasPressed = false;
+  
+  bool spaceIsPressed = input.isKeyPressed(49);
+  bool leftIsPressed = input.isKeyPressed(123);
+  bool rightIsPressed = input.isKeyPressed(124);
+
+  if (spaceIsPressed && !spaceWasPressed) {
+      _useSceneCamera = !_useSceneCamera;
+      std::cout << "Camera Mode: " << (_useSceneCamera ? "SCENE" : "FREE") << std::endl;
+  }
+  
+  if (_useSceneCamera && _pScene) {
       auto cameraView = _pScene->registry.view<CameraComponent>();
-      if (!cameraView.empty()) {
-          hasSceneCamera = true;
+      int cameraCount = (int)cameraView.size();
+      
+      if (cameraCount > 0) {
+          if (leftIsPressed && !leftWasPressed) {
+              _currentSceneCameraIndex = (_currentSceneCameraIndex - 1 + cameraCount) % cameraCount;
+              std::cout << "Switched to Scene Camera Index: " << _currentSceneCameraIndex << std::endl;
+          }
+          if (rightIsPressed && !rightWasPressed) {
+              _currentSceneCameraIndex = (_currentSceneCameraIndex + 1) % cameraCount;
+              std::cout << "Switched to Scene Camera Index: " << _currentSceneCameraIndex << std::endl;
+          }
       }
   }
 
-  // Если нет камер в файле, используем ручную FlyCamera
-  if (!hasSceneCamera) {
-      _flyCamera.update(deltaTime, input);
-      input.resetMouseDelta();
+  spaceWasPressed = spaceIsPressed;
+  leftWasPressed = leftIsPressed;
+  rightWasPressed = rightIsPressed;
 
+  // FlyCamera обновляется всегда, чтобы вы могли начать полет в любой момент
+  _flyCamera.update(deltaTime, input);
+  input.resetMouseDelta();
+
+  if (!_useSceneCamera) {
       matrix_float4x4 viewMatrix = _flyCamera.viewMatrix();
       matrix_float4x4 worldMatrix = simd_inverse(viewMatrix);
       _camera.setTransform(worldMatrix);
@@ -651,19 +676,28 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   float farZ = _camera.farZ;
   simd_float3 cameraPos = _camera.position;
 
-  // Пытаемся найти камеру в ECS (берем первую доступную)
-  if (_pScene) {
+  // Пытаемся найти нужную камеру в ECS
+  if (_pScene && _useSceneCamera) {
       auto cameraView = _pScene->registry.view<CameraComponent, WorldTransformComponent>();
+      int counter = 0;
       for (auto entity : cameraView) {
-          auto &cc = cameraView.get<CameraComponent>(entity);
-          auto &wt = cameraView.get<WorldTransformComponent>(entity);
-          
-          viewMatrix = simd_inverse(wt.world);
-          fov = cc.fov;
-          nearZ = cc.nearZ;
-          farZ = cc.farZ;
-          cameraPos = { wt.world.columns[3].x, wt.world.columns[3].y, wt.world.columns[3].z };
-          break; // Берем первую камеру
+          if (counter == _currentSceneCameraIndex) {
+              auto &cc = cameraView.get<CameraComponent>(entity);
+              auto &wt = cameraView.get<WorldTransformComponent>(entity);
+              
+              viewMatrix = simd_inverse(wt.world);
+              fov = cc.fov;
+              nearZ = cc.nearZ;
+              farZ = cc.farZ;
+              cameraPos = { wt.world.columns[3].x, wt.world.columns[3].y, wt.world.columns[3].z };
+              break;
+          }
+          counter++;
+      }
+      
+      // Если индекс оказался некорректным (камера пропала), сбрасываем его
+      if (counter < _currentSceneCameraIndex) {
+          _currentSceneCameraIndex = 0;
       }
   }
 
