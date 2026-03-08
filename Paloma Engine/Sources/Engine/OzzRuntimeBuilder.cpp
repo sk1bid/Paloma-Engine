@@ -162,6 +162,15 @@ ozz::unique_ptr<ozz::animation::Animation> OzzRuntimeBuilder::buildAnimation(
     }
 
     raw_anim.duration = maxDuration;
+    
+    int animatedTracks = 0;
+    for (const auto& track : raw_anim.tracks) {
+        if (!track.translations.empty() || !track.rotations.empty() || !track.scales.empty()) {
+            animatedTracks++;
+        }
+    }
+    std::cout << "[OzzBuilder] Animation '" << (raw_anim.name.c_str() ? raw_anim.name.c_str() : "unnamed") 
+              << "' built: " << animatedTracks << " animated tracks out of " << raw_anim.tracks.size() << " total. Duration: " << maxDuration << "s" << std::endl;
 
     if (!raw_anim.Validate()) {
         std::cerr << "Ozz: Raw animation validation failed!" << std::endl;

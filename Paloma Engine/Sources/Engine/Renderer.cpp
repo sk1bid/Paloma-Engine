@@ -5,6 +5,7 @@
 //  Created by Artem on 20.01.2026.
 //
 #include "Renderer.hpp"
+#include "GLTFLoader.hpp"
 #include "Components.hpp"
 #include "ImageBasedLight.hpp"
 #include "ShaderStructures.h"
@@ -154,31 +155,29 @@ Metal4Renderer::Metal4Renderer(MTL::Device *pDevice)
 void Metal4Renderer::makeResources() {
   auto *pBundle = NS::Bundle::mainBundle();
 
-  auto *pScenePathNS = pBundle->pathForResource(
-      NS::String::string("drummer", NS::UTF8StringEncoding),
-      NS::String::string("glb", NS::UTF8StringEncoding));
+  auto getPath = [&](const char* name, const char* ext) -> std::string {
+      auto* pathNS = pBundle->pathForResource(NS::String::string(name, NS::UTF8StringEncoding),
+                                              NS::String::string(ext, NS::UTF8StringEncoding));
+      return pathNS ? pathNS->utf8String() : "";
+  };
 
-  auto *pEnvPathNS = pBundle->pathForResource(
-      NS::String::string("kloppenheim_06_4k", NS::UTF8StringEncoding),
-      NS::String::string("hdr", NS::UTF8StringEncoding));
-
-  std::string scenePath = pScenePathNS ? pScenePathNS->utf8String() : "";
-  std::string envPathStr = pEnvPathNS ? pEnvPathNS->utf8String() : "";
-
-  if (scenePath.empty() || envPathStr.empty()) {
-
-    return;
-  }
+  std::string envPathStr = getPath("kloppenheim_06_4k", "hdr");
+  if (envPathStr.empty()) return;
 
   Timer renderInitTimer;
-  _pScene.reset(Scene::load(scenePath, _pDevice.get()));
-  if (!_pScene) {
-    return;
-  }
+  _pScene.reset(new Scene());
+  
+  // Загружаем 5 моделей в ряд
+  GLTFLoader::loadInto(_pScene.get(), getPath("bird", "glb"), _pDevice.get(), {-8, 0, 0}, {1, 1, 1}, "Bird_");
+  GLTFLoader::loadInto(_pScene.get(), getPath("CesiumMan", "glb"), _pDevice.get(), {-4, 0, 0}, {1, 1, 1}, "Cesium_");
+  GLTFLoader::loadInto(_pScene.get(), getPath("ham", "glb"), _pDevice.get(), {0, 0, 0}, {5, 5, 5}, "Ham_");
+  GLTFLoader::loadInto(_pScene.get(), getPath("drummer", "glb"), _pDevice.get(), {4, 0, 0}, {5, 5, 5}, "Drummer_");
+  GLTFLoader::loadInto(_pScene.get(), getPath("DamagedHelmet", "glb"), _pDevice.get(), {8, 0, 0}, {1, 1, 1}, "Helmet_");
+
   double baseLoadMs = renderInitTimer.elapsedMs();
 
   // Create triple-buffered skinning constants (initial capacity)
-  _skinningConfiguredCapacity = 1024;
+  _skinningConfiguredCapacity = 4096; // Increased for many models
   const size_t skinningBufferSize = _skinningConfiguredCapacity * sizeof(simd_float4x4);
   for (int i = 0; i < kMaxFramesInFlight; i++) {
     _pSkinningBuffers.push_back(NS::TransferPtr(_pDevice->newBuffer(
@@ -189,28 +188,18 @@ void Metal4Renderer::makeResources() {
   ImageBasedLight::generateImageBasedLight(
       envPathStr, _pDevice.get(),
       [this, baseLoadMs, iblTimer](ImageBasedLight *pLight, NS::Error *pError) mutable {
-        if (pError) {
-          return;
-        }
-        double iblMs = iblTimer.elapsedMs();
+        if (pError) return;
         
-        Timer psoTimer;
-        if (!_pScene) {
-          return;
-        }
-
         _pScene->pLightingEnvironment = pLight;
-        if (_pScene->pLightingEnvironment) {
-          _pScene->pLightingEnvironment->intensity = 3.0f;
-        }
+        if (_pScene->pLightingEnvironment) _pScene->pLightingEnvironment->intensity = 3.0f;
 
         _pScene->lights.push_back(Light());
 
+        // Настройка PSO и материалов для всех сущностей в объединенной сцене
         auto view = _pScene->registry.view<MeshComponent>();
         for (auto [entity, meshComp] : view.each()) {
           auto &mesh = meshComp.mesh;
-          if (!mesh)
-            continue;
+          if (!mesh) continue;
 
           if (_pScene->registry.all_of<SkeletonComponent>(entity)) {
             auto &skel = _pScene->registry.get<SkeletonComponent>(entity);
@@ -218,28 +207,21 @@ void Metal4Renderer::makeResources() {
           }
 
           for (auto &material : mesh->materials) {
-            if (material.alphaMode == AlphaMode::Blend) {
-              material.alphaMode = AlphaMode::Mask;
-            }
-            material.pRenderPipelineState =
-                makePipelineState(mesh.get(), &material);
+            material.pRenderPipelineState = makePipelineState(mesh.get(), &material);
 
             MaterialConstants constants;
             constants.opacityFactor = material.opacity.factor;
-            constants.baseColorFactor = {material.baseColor.factor.x,
-                                         material.baseColor.factor.y,
-                                         material.baseColor.factor.z, 1.0f};
+            constants.baseColorFactor = {material.baseColor.factor.x, material.baseColor.factor.y, material.baseColor.factor.z, 1.0f};
             constants.metallicFactor = material.metalness.factor;
             constants.roughnessFactor = material.roughness.factor;
             constants.emissiveFactor = material.emissive.factor;
             constants.alphaCutoff = material.alphaThreshold;
             constants.normalScale = material.normal.factor;
             constants.occlusionStrength = material.occlusion.factor;
+            
             MaterialArguments args;
             args.constants = constants;
-            auto getID = [](const NS::SharedPtr<MTL::Texture> &t) {
-              return t ? t->gpuResourceID() : MTL::ResourceID{0};
-            };
+            auto getID = [](const NS::SharedPtr<MTL::Texture> &t) { return t ? t->gpuResourceID() : MTL::ResourceID{0}; };
             args.baseColorTexture = getID(material.baseColor.pTexture);
             args.normalTexture = getID(material.normal.pTexture);
             args.emissiveTexture = getID(material.emissive.pTexture);
@@ -247,30 +229,17 @@ void Metal4Renderer::makeResources() {
             args.metalnessTexture = getID(material.metalness.pTexture);
             args.occlusionTexture = getID(material.occlusion.pTexture);
             args.opacityTexture = getID(material.opacity.pTexture);
-            if (_pMaterialsBuffer) {
-              material.bufferView = _pMaterialsBuffer->copy(args);
-            }
+            
+            if (_pMaterialsBuffer) material.bufferView = _pMaterialsBuffer->copy(args);
           }
         }
 
-        _camera.position = {0, 2, 20};
+        _camera.position = {0, 2, 20}; // Further back to see all 5 models
         _camera.nearZ = 0.01f;
         _camera.farZ = 500.0f;
         _flyCamera.lookAt({0, 0, 0});
-        _flyCamera.lookAt({0, 0, 0});
 
         makeSceneResourcesResident(_pScene.get());
-        
-        double psoMs = psoTimer.elapsedMs();
-        std::stringstream resLog;
-        resLog << "\n=== [Renderer] Post-Load Summary ===\n";
-        resLog << "  - GLTF Base Load: " << baseLoadMs << "ms\n";
-        resLog << "  - IBL Generation: " << iblMs << "ms\n";
-        resLog << "  - PSOs & Materials: " << psoMs << "ms\n";
-        resLog << "  - Total Renderer Init: " << (baseLoadMs + iblMs + psoMs) << "ms\n";
-        resLog << "====================================\n";
-        std::cout << resLog.str();
-
         _hasPreparedResources = true;
       });
 }

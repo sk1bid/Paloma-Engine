@@ -19,6 +19,8 @@ struct OzzSkinData {
     ozz::unique_ptr<ozz::animation::Skeleton> skeleton;
     // Маппинг: указатель на узел cgltf -> индекс кости в Ozz
     std::unordered_map<const cgltf_node*, int> nodeToJoint;
+    // Анимации, созданные именно для этого скелета
+    std::vector<ozz::unique_ptr<ozz::animation::Animation>> animations;
 };
 
 class OzzRuntimeBuilder {

@@ -41,9 +41,17 @@ static simd_float4x4 toSimdMatrix(const cgltf_float m[16]) {
 }
 
 Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
+    auto scene = new Scene();
+    loadInto(scene, path, pDevice, {0,0,0}, {1,1,1}, "");
+    return scene;
+}
+
+void GLTFLoader::loadInto(Scene *scene, const std::string &path, MTL::Device *pDevice, simd_float3 offset, simd_float3 scale, const std::string& namePrefix) {
+    if (path.empty()) return;
+    
     Timer totalTimer;
     std::stringstream log;
-    log << "\n=== [GLTFLoader (cgltf)] Summary for: " << path << " ===\n";
+    log << "\n=== [GLTFLoader] Loading: " << path << " (Offset: [" << offset.x << "," << offset.y << "," << offset.z << "], Scale: [" << scale.x << "]) ===\n";
 
     cgltf_options options = {};
     cgltf_data* data = nullptr;
@@ -51,19 +59,18 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
     Timer parseTimer;
     cgltf_result result = cgltf_parse_file(&options, path.c_str(), &data);
     if (result != cgltf_result_success) {
-        std::cerr << "cgltf parse error: " << result << std::endl;
-        return nullptr;
+        std::cerr << "cgltf parse error: " << result << " for path: " << path << std::endl;
+        return;
     }
 
     result = cgltf_load_buffers(&options, data, path.c_str());
     if (result != cgltf_result_success) {
         std::cerr << "cgltf buffer load error: " << result << std::endl;
         cgltf_free(data);
-        return nullptr;
+        return;
     }
     log << "  - cgltf parsing & buffer load: " << parseTimer.elapsedMs() << "ms\n";
 
-    auto scene = new Scene();
     auto &registry = scene->registry;
 
     // Determine linear vs sRGB textures
@@ -104,7 +111,7 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
         if (tex) { scene->resources.push_back(tex); textures.push_back(tex); }
         else textures.push_back(nullptr);
     }
-    log << "  - Texture creation: " << textureTimer.elapsedMs() << "ms (" << data->textures_count << " textures)\n";
+    log << "  - Texture creation: " << textureTimer.elapsedMs() << "ms\n";
 
     // Load materials
     Timer materialTimer;
@@ -139,7 +146,7 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
     for (size_t i = 0; i < data->meshes_count; ++i) {
         const auto& gltfMesh = data->meshes[i];
         auto mesh = std::make_shared<Mesh>();
-        if (gltfMesh.name) mesh->name = gltfMesh.name;
+        if (gltfMesh.name) mesh->name = namePrefix + gltfMesh.name;
 
         std::map<const cgltf_material*, int> matMap;
 
@@ -219,35 +226,31 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
     Timer animTimer;
     std::vector<OzzSkinData> ozzSkinDatas;
     for (size_t i = 0; i < data->skins_count; i++) {
-        ozzSkinDatas.push_back(OzzRuntimeBuilder::buildSkeleton(data, (int)i));
-    }
-    for (size_t i = 0; i < data->animations_count; i++) {
-        if (!ozzSkinDatas.empty() && ozzSkinDatas[0].skeleton) {
-            auto anim = OzzRuntimeBuilder::buildAnimation(data, (int)i, *ozzSkinDatas[0].skeleton, ozzSkinDatas[0].nodeToJoint);
-            if (anim) scene->ozzAnimations.push_back(std::move(anim));
+        OzzSkinData sd = OzzRuntimeBuilder::buildSkeleton(data, (int)i);
+        if (sd.skeleton) {
+            for (size_t a = 0; a < data->animations_count; a++) {
+                auto anim = OzzRuntimeBuilder::buildAnimation(data, (int)a, *sd.skeleton, sd.nodeToJoint);
+                if (anim) sd.animations.push_back(std::move(anim));
+            }
+            ozzSkinDatas.push_back(std::move(sd));
         }
     }
 
-    // Load Universal Node Animations (TRS) - restored from previous commits
+    // Load Universal Node Animations (TRS)
+    size_t animBaseIndex = scene->animations.size();
     for (size_t i = 0; i < data->animations_count; ++i) {
         const auto& gltfAnim = data->animations[i];
         AnimationResource anim;
-        anim.name = gltfAnim.name ? gltfAnim.name : "Animation_" + std::to_string(i);
+        anim.name = namePrefix + (gltfAnim.name ? gltfAnim.name : "Animation_" + std::to_string(i));
 
         for (size_t sIdx = 0; sIdx < gltfAnim.samplers_count; ++sIdx) {
             const auto& gltfSampler = gltfAnim.samplers[sIdx];
             AnimationSampler sampler;
-            
-            // Загрузка временных меток
             sampler.inputTimes.resize(gltfSampler.input->count);
             for (size_t t = 0; t < gltfSampler.input->count; ++t) {
                 cgltf_accessor_read_float(gltfSampler.input, t, &sampler.inputTimes[t], 1);
             }
-            if (!sampler.inputTimes.empty()) {
-                anim.duration = std::max(anim.duration, sampler.inputTimes.back());
-            }
-
-            // Загрузка значений (TRS)
+            if (!sampler.inputTimes.empty()) anim.duration = std::max(anim.duration, sampler.inputTimes.back());
             sampler.outputValues.resize(gltfSampler.output->count);
             for (size_t v = 0; v < gltfSampler.output->count; ++v) {
                 float raw[4] = {0,0,0,1};
@@ -260,29 +263,39 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
         for (size_t cIdx = 0; cIdx < gltfAnim.channels_count; ++cIdx) {
             const auto& gltfChannel = gltfAnim.channels[cIdx];
             if (!gltfChannel.target_node) continue;
-
             AnimationChannel channel;
             channel.samplerIndex = (int)cgltf_animation_sampler_index(&gltfAnim, gltfChannel.sampler);
-            
-            // Мы заполним targetEntity позже, после создания nodeMap
             anim.channels.push_back(channel);
         }
         scene->animations.push_back(anim);
     }
 
-    scene->rootEntity = registry.create();
-    registry.emplace<NameComponent>(scene->rootEntity, NameComponent{"SceneRoot"});
-    TransformComponent rootTC; rootTC.scale = {1.0f, 1.0f, 1.0f}; rootTC.isDirty = true;
-    registry.emplace<TransformComponent>(scene->rootEntity, rootTC);
-    registry.emplace<WorldTransformComponent>(scene->rootEntity);
-    registry.emplace<HierarchyComponent>(scene->rootEntity);
+    // Model Root Entity
+    entt::entity modelRoot = registry.create();
+    registry.emplace<NameComponent>(modelRoot, NameComponent{namePrefix.empty() ? "ModelRoot" : namePrefix});
+    TransformComponent rootTC; rootTC.translation = offset; rootTC.scale = scale; rootTC.isDirty = true;
+    registry.emplace<TransformComponent>(modelRoot, rootTC);
+    registry.emplace<WorldTransformComponent>(modelRoot);
+    registry.emplace<HierarchyComponent>(modelRoot);
+    
+    if (scene->rootEntity == entt::null) {
+        scene->rootEntity = registry.create();
+        registry.emplace<NameComponent>(scene->rootEntity, NameComponent{"SceneRoot"});
+        registry.emplace<TransformComponent>(scene->rootEntity, TransformComponent{});
+        registry.emplace<WorldTransformComponent>(scene->rootEntity);
+        registry.emplace<HierarchyComponent>(scene->rootEntity);
+    }
+    
+    auto& globalRootHierarchy = registry.get<HierarchyComponent>(scene->rootEntity);
+    globalRootHierarchy.children.push_back(modelRoot);
+    registry.get<HierarchyComponent>(modelRoot).parent = scene->rootEntity;
 
     std::map<const cgltf_node*, entt::entity> nodeMap;
     for (size_t i = 0; i < data->nodes_count; ++i) {
         const auto& node = data->nodes[i];
         entt::entity entity = registry.create();
         nodeMap[&node] = entity;
-        registry.emplace<NameComponent>(entity, NameComponent{node.name ? node.name : "Node"});
+        registry.emplace<NameComponent>(entity, NameComponent{namePrefix + (node.name ? node.name : "Node")});
 
         TransformComponent tc; tc.scale = {1.0f, 1.0f, 1.0f};
         if (node.has_matrix) { tc.local = toSimdMatrix(node.matrix); tc.isDirty = false; }
@@ -301,11 +314,9 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
             if (idx >= 0 && (size_t)idx < meshes.size()) {
                 auto mesh = meshes[idx];
                 registry.emplace<MeshComponent>(entity, MeshComponent{mesh});
-
-                // Check for skin
                 if (node.skin) {
                     int skinIdx = (int)cgltf_skin_index(data, node.skin);
-                    if (skinIdx < (int)ozzSkinDatas.size() && ozzSkinDatas[skinIdx].skeleton) {
+                    if (skinIdx < (int)ozzSkinDatas.size()) {
                         auto &sd = ozzSkinDatas[skinIdx];
                         mesh->jointNames.clear(); mesh->inverseBindMatrices.clear();
                         for (size_t j = 0; j < data->skins[skinIdx].joints_count; j++) {
@@ -320,9 +331,13 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
                             }
                         }
                         registry.emplace<SkeletonComponent>(entity, SkeletonComponent{sd.skeleton.get(), nullptr});
-                        if (!scene->ozzAnimations.empty()) {
+                        if (!sd.animations.empty()) {
                             auto &animator = registry.emplace<AnimatorComponent>(entity);
-                            animator.player.init(*sd.skeleton); animator.pAnimation = scene->ozzAnimations[0].get(); animator.player.play(*animator.pAnimation, true);
+                            animator.player.init(*sd.skeleton); 
+                            ozz::animation::Animation* bestAnim = sd.animations[0].get();
+                            for (auto& a : sd.animations) if (a->duration() > bestAnim->duration()) bestAnim = a.get();
+                            animator.pAnimation = bestAnim; 
+                            animator.player.play(*animator.pAnimation, true);
                         }
                     }
                 }
@@ -336,42 +351,44 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
         }
     }
 
-    for (auto &sd : ozzSkinDatas) if (sd.skeleton) scene->ozzSkeletons.push_back(std::move(sd.skeleton));
+    for (auto &sd : ozzSkinDatas) {
+        if (sd.skeleton) {
+            scene->ozzSkeletons.push_back(std::move(sd.skeleton));
+            for (auto &anim : sd.animations) scene->ozzAnimations.push_back(std::move(anim));
+        }
+    }
+
     for (size_t i = 0; i < data->nodes_count; ++i) {
         const auto& node = data->nodes[i];
         auto entity = nodeMap[&node];
         auto &hierarchy = registry.get<HierarchyComponent>(entity);
-        for (size_t c = 0; c < node.children_count; ++c) { // Fixed: was i < node.children_count
+        for (size_t c = 0; c < node.children_count; ++c) {
             auto childEnt = nodeMap[node.children[c]];
             hierarchy.children.push_back(childEnt);
             registry.get<HierarchyComponent>(childEnt).parent = entity;
         }
     }
 
-    auto &rootHierarchy = registry.get<HierarchyComponent>(scene->rootEntity);
     const cgltf_scene* gltfScene = data->scene ? data->scene : (data->scenes_count > 0 ? &data->scenes[0] : nullptr);
     if (gltfScene) {
+        auto& modelRootHierarchy = registry.get<HierarchyComponent>(modelRoot);
         for (size_t i = 0; i < gltfScene->nodes_count; ++i) {
             auto entity = nodeMap[gltfScene->nodes[i]];
-            rootHierarchy.children.push_back(entity);
-            registry.get<HierarchyComponent>(entity).parent = scene->rootEntity;
+            modelRootHierarchy.children.push_back(entity);
+            registry.get<HierarchyComponent>(entity).parent = modelRoot;
         }
     }
 
-    // Finalize Universal Animations: link target nodes to entities
+    // Finalize Universal Animations
     for (size_t i = 0; i < data->animations_count; ++i) {
         const auto& gltfAnim = data->animations[i];
-        auto &sceneAnim = scene->animations[i];
-        
+        auto &sceneAnim = scene->animations[animBaseIndex + i];
         for (size_t cIdx = 0; cIdx < gltfAnim.channels_count; ++cIdx) {
             const auto& gltfChannel = gltfAnim.channels[cIdx];
             if (!gltfChannel.target_node) continue;
-            
             auto &channel = sceneAnim.channels[cIdx];
             if (nodeMap.count(gltfChannel.target_node)) {
                 channel.targetEntity = nodeMap[gltfChannel.target_node];
-                
-                // Map path
                 if (gltfChannel.target_path == cgltf_animation_path_type_translation) channel.targetPath = AnimationPath::Translation;
                 else if (gltfChannel.target_path == cgltf_animation_path_type_rotation) channel.targetPath = AnimationPath::Rotation;
                 else if (gltfChannel.target_path == cgltf_animation_path_type_scale) channel.targetPath = AnimationPath::Scale;
@@ -379,13 +396,11 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
         }
     }
 
-    // Auto-play the first animation if present
-    if (!scene->animations.empty()) {
-        auto& player = registry.emplace<AnimationPlayerComponent>(scene->rootEntity);
-        player.animationIndex = 0;
+    if (data->animations_count > 0) {
+        auto& player = registry.emplace<AnimationPlayerComponent>(modelRoot);
+        player.animationIndex = (int)animBaseIndex;
         player.isPlaying = true;
         player.loop = true;
-        std::cout << "[Loader] Auto-playing universal animation: " << scene->animations[0].name << std::endl;
     }
 
     log << "  - Animations & ECS setup: " << animTimer.elapsedMs() << "ms\n";
@@ -394,5 +409,4 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
     std::cout << log.str();
 
     cgltf_free(data);
-    return scene;
 }
