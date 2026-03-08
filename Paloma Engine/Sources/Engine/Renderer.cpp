@@ -48,6 +48,8 @@ RendererInterface *CreateRenderer(MTL::Device *pDevice) {
 Metal4Renderer::Metal4Renderer(MTL::Device *pDevice)
     : _pDevice(NS::RetainPtr(pDevice)) {
 
+  ImGui_ImplMetal4_Init(_pDevice.get());
+
   _colorPixelFormat = MTL::PixelFormatBGRA8Unorm_sRGB;
   _depthStencilPixelFormat = MTL::PixelFormatDepth32Float;
 
@@ -193,6 +195,10 @@ Metal4Renderer::Metal4Renderer(MTL::Device *pDevice)
                  ^{
                    makeResources();
                  });
+}
+
+Metal4Renderer::~Metal4Renderer() {
+    ImGui_ImplMetal4_Shutdown();
 }
 
 void Metal4Renderer::makeResources() {
@@ -640,19 +646,39 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
     return;
   }
   
-  // Reversed-Z: clear depth to 0.0
-  renderPassDescriptor->depthAttachment()->setClearDepth(0.0);
-  if (_frameIndex >= kMaxFramesInFlight) {
-    const auto valueToWait = _frameIndex - kMaxFramesInFlight + 1;
-    _pFrameCompletionEvent->waitUntilSignaledValue(valueToWait, 8);
-  }
-
   const auto currentTime = CACurrentMediaTime();
   if (_lastRenderTime == 0)
     _lastRenderTime = currentTime;
   const auto deltaTime = std::min(currentTime - _lastRenderTime, 0.05);
   _lastRenderTime = currentTime;
   _time += deltaTime;
+
+  ImGui_ImplMetal4_NewFrame(renderPassDescriptor);
+
+  ImGuiIO& io = ImGui::GetIO();
+  
+  // Получаем физический размер (в пикселях) и логический размер (в точках)
+  float width = (float)pView->drawableSize().width;
+  float height = (float)pView->drawableSize().height;
+  float logicalWidth = (float)pView->bounds().size.width;
+  
+  // Рассчитываем масштаб (обычно 2.0 для Retina, 1.0 для обычных экранов)
+  float scale = width / logicalWidth;
+  
+  io.DisplaySize = ImVec2(logicalWidth, height / scale);
+  io.DisplayFramebufferScale = ImVec2(scale, scale);
+  io.DeltaTime = (float)deltaTime > 0.0f ? (float)deltaTime : 1.0f/60.0f;
+
+  ImGui::NewFrame();
+  ImGui::ShowDemoWindow(); 
+
+  // Reversed-Z: clear depth to 0.0
+
+  renderPassDescriptor->depthAttachment()->setClearDepth(0.0);
+  if (_frameIndex >= kMaxFramesInFlight) {
+    const auto valueToWait = _frameIndex - kMaxFramesInFlight + 1;
+    _pFrameCompletionEvent->waitUntilSignaledValue(valueToWait, 8);
+  }
 
   // 1. Calculate total joints needed this frame
   uint32_t totalNeededJoints = 0;
@@ -809,26 +835,13 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   std::vector<DrawCall> drawCalls;
   drawCalls.reserve(100);
 
-  // EnTT view для сбора draw calls
   auto meshView =
       _pScene->registry.view<MeshComponent, WorldTransformComponent, NameComponent>();
   
-  static int debugCounter = 0;
-  bool shouldLog = (debugCounter++ % 300 == 0);
-      if (shouldLog) std::cout << "--- Frame Draw Calls ---" << std::endl;
-  
-    for (auto [entity, meshComp, worldTransform, nameComp] : meshView.each()) {
-      auto &mesh = meshComp.mesh;
-      if (!mesh)
-        continue;
-  
-      if (shouldLog) {
-          std::cout << "DrawCall: " << nameComp.name << " mesh: " << mesh->name 
-                    << " skinning: " << (_entityToJointOffset.count(entity) ? "YES" : "NO")
-                    << " pos: [" << worldTransform.world.columns[3].x << ", " 
-                    << worldTransform.world.columns[3].y << ", " 
-                    << worldTransform.world.columns[3].z << "]" << std::endl;
-      }
+  for (auto [entity, meshComp, worldTransform, nameComp] : meshView.each()) {
+    auto &mesh = meshComp.mesh;
+    if (!mesh)
+      continue;
       simd_float4 localPos = {worldTransform.world.columns[3].x,
                             worldTransform.world.columns[3].y,
                             worldTransform.world.columns[3].z, 1.0f};
@@ -950,6 +963,12 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   // Рисуем белый оверлей поверх сцены, если идет переход
   drawTransitionOverlay(commandEncoder, pView);
 
+  // Draw ImGui on top of EVERYTHING
+  ImGui::Render();
+  
+  // Передаем ResidencySet внутрь, чтобы бэкенд сам обеспечил видимость всех буферов и новых текстур
+  ImGui_ImplMetal4_RenderDrawData(ImGui::GetDrawData(), _pCommandBuffer.get(), commandEncoder, _pResidencySet.get());
+
   commandEncoder->endEncoding();
 
   _pCommandBuffer->endCommandBuffer();
@@ -978,6 +997,7 @@ void Metal4Renderer::configure(MTK::View *pView) {
   pView->setClearColor(MTL::ClearColor(0.1f, 0.1f, 0.1f, 1.0f));
   pView->setDepthStencilPixelFormat(_depthStencilPixelFormat);
   pView->setSampleCount(_rasterSampleCount);
+
   pView->setDelegate(this);
 
   CA::MetalLayer *pLayer = (CA::MetalLayer *)pView->layer();
@@ -1061,6 +1081,7 @@ void Metal4Renderer::renderLoadingScreen(MTL4::RenderPassDescriptor *pDescriptor
     const auto deltaTime = std::min(currentTime - _lastRenderTime, 0.05);
     _lastRenderTime = currentTime;
     _time += deltaTime;
+  ImGui::GetIO().DeltaTime = (float)deltaTime;
 
     _pCommandBuffer->beginCommandBuffer(allocator);
     const auto commandEncoder = _pCommandBuffer->renderCommandEncoder(pDescriptor);

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		391BA9112F5D9BDE00B4E4F8 /* GameController.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 391BA9102F5D9BDD00B4E4F8 /* GameController.framework */; };
 		39298E812F0D1992003F4BD1 /* libSDL3.0.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 395201182F0BCDF000B8242A /* libSDL3.0.dylib */; };
 		39298E822F0D1992003F4BD1 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 395201162F0BCD8300B8242A /* Metal.framework */; };
 		39298E832F0D1992003F4BD1 /* MetalFX.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 395201142F0BCD7F00B8242A /* MetalFX.framework */; };
@@ -240,6 +241,55 @@
 		391B00C42F5D10DD00B4E4F8 /* hello-triangle.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "hello-triangle.xcodeproj"; sourceTree = "<group>"; };
 		391B00D62F5D10DD00B4E4F8 /* HelloCocoaPods.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = HelloCocoaPods.xcodeproj; sourceTree = "<group>"; };
 		391B00EC2F5D10DD00B4E4F8 /* transparent-rendering.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "transparent-rendering.xcodeproj"; sourceTree = "<group>"; };
+		391B07832F5D9A2B00B4E4F8 /* SDL.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SDL.xcodeproj; sourceTree = "<group>"; };
+		391B07852F5D9A2B00B4E4F8 /* SDLTest.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SDLTest.xcodeproj; sourceTree = "<group>"; };
+		391B07A32F5D9A2B00B4E4F8 /* Demos.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = Demos.xcodeproj; sourceTree = "<group>"; };
+		391B07A92F5D9A2B00B4E4F8 /* SDL.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SDL.xcodeproj; sourceTree = "<group>"; };
+		391B07AB2F5D9A2B00B4E4F8 /* SDL2test.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SDL2test.xcodeproj; sourceTree = "<group>"; };
+		391B07AD2F5D9A2B00B4E4F8 /* ___PROJECTNAME___.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "___PROJECTNAME___.xcodeproj"; sourceTree = "<group>"; };
+		391B07B72F5D9A2B00B4E4F8 /* TestiPhoneOS.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = TestiPhoneOS.xcodeproj; sourceTree = "<group>"; };
+		391B14992F5D9A2B00B4E4F8 /* Metal4Basics.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = Metal4Basics.xcodeproj; sourceTree = "<group>"; };
+		391B55082F5D9A2B00B4E4F8 /* Hello Triangle.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Hello Triangle.xcodeproj"; sourceTree = "<group>"; };
+		391B55272F5D9A2B00B4E4F8 /* MetalKitAndRenderingSetup.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MetalKitAndRenderingSetup.xcodeproj; sourceTree = "<group>"; };
+		391B554D2F5D9A2B00B4E4F8 /* CustomMetalView.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = CustomMetalView.xcodeproj; sourceTree = "<group>"; };
+		391B557A2F5D9A2B00B4E4F8 /* Texture Compute.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Texture Compute.xcodeproj"; sourceTree = "<group>"; };
+		391B559E2F5D9A2B00B4E4F8 /* BasicTexturing.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = BasicTexturing.xcodeproj; sourceTree = "<group>"; };
+		391B55BE2F5D9A2B00B4E4F8 /* DepthTesting.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = DepthTesting.xcodeproj; sourceTree = "<group>"; };
+		391B55E72F5D9A2B00B4E4F8 /* MultisampleAntialiasing.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MultisampleAntialiasing.xcodeproj; sourceTree = "<group>"; };
+		391B560A2F5D9A2B00B4E4F8 /* BasicArgumentBuffers.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = BasicArgumentBuffers.xcodeproj; sourceTree = "<group>"; };
+		391B56392F5D9A2B00B4E4F8 /* Fence-based Image Filter.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Fence-based Image Filter.xcodeproj"; sourceTree = "<group>"; };
+		391B56582F5D9A2B00B4E4F8 /* Indirect Command Buffers on GPU.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Indirect Command Buffers on GPU.xcodeproj"; sourceTree = "<group>"; };
+		391B567B2F5D9A2B00B4E4F8 /* ArgumentBufferArraysWithHeaps.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ArgumentBufferArraysWithHeaps.xcodeproj; sourceTree = "<group>"; };
+		391B56DB2F5D9A2B00B4E4F8 /* DynamicTerrainWithArgumentBuffers.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = DynamicTerrainWithArgumentBuffers.xcodeproj; sourceTree = "<group>"; };
+		391B57022F5D9A2B00B4E4F8 /* VisibilityResultBuffer.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = VisibilityResultBuffer.xcodeproj; sourceTree = "<group>"; };
+		391B579A2F5D9A2B00B4E4F8 /* Deferred Lighting (C++).xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Deferred Lighting (C++).xcodeproj"; sourceTree = "<group>"; };
+		391B57D92F5D9A2B00B4E4F8 /* Deferred Lighting (ObjC).xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Deferred Lighting (ObjC).xcodeproj"; sourceTree = "<group>"; };
+		391B582C2F5D9A2B00B4E4F8 /* Deferred Lighting (Swift).xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Deferred Lighting (Swift).xcodeproj"; sourceTree = "<group>"; };
+		391B58512F5D9A2B00B4E4F8 /* ForwardPlusLightingWithTileShading.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ForwardPlusLightingWithTileShading.xcodeproj; sourceTree = "<group>"; };
+		391B587D2F5D9A2B00B4E4F8 /* ReflectionsWithLayerSelection.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ReflectionsWithLayerSelection.xcodeproj; sourceTree = "<group>"; };
+		391B58D82F5D9A2B00B4E4F8 /* ModernRenderer.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ModernRenderer.xcodeproj; sourceTree = "<group>"; };
+		391B58FA2F5D9A2B00B4E4F8 /* SimplePathTracer.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SimplePathTracer.xcodeproj; sourceTree = "<group>"; };
+		391B591B2F5D9A2B00B4E4F8 /* RaytracingWithMotion.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = RaytracingWithMotion.xcodeproj; sourceTree = "<group>"; };
+		391B59422F5D9A2B00B4E4F8 /* HybridRendering.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = HybridRendering.xcodeproj; sourceTree = "<group>"; };
+		391B59632F5D9A2B00B4E4F8 /* MetalFXUpscaling.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MetalFXUpscaling.xcodeproj; sourceTree = "<group>"; };
+		391B59F12F5D9A2B00B4E4F8 /* MeshShadersMetalCPP.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MeshShadersMetalCPP.xcodeproj; sourceTree = "<group>"; };
+		391B5A272F5D9A2B00B4E4F8 /* SparseTextures.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SparseTextures.xcodeproj; sourceTree = "<group>"; };
+		391B5A562F5D9A2B00B4E4F8 /* MetalFastResourceLoading.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MetalFastResourceLoading.xcodeproj; sourceTree = "<group>"; };
+		391B5A822F5D9A2B00B4E4F8 /* FramePacing.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FramePacing.xcodeproj; sourceTree = "<group>"; };
+		391B5AAF2F5D9A2B00B4E4F8 /* LODwithFunctionSpecialization.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = LODwithFunctionSpecialization.xcodeproj; sourceTree = "<group>"; };
+		391B5AD52F5D9A2B00B4E4F8 /* MetalDynamicLibraries.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MetalDynamicLibraries.xcodeproj; sourceTree = "<group>"; };
+		391B5AEB2F5D9A2B00B4E4F8 /* Capture Manager.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Capture Manager.xcodeproj"; sourceTree = "<group>"; };
+		391B5B0A2F5D9A2B00B4E4F8 /* DeviceFallbackForCompute.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = DeviceFallbackForCompute.xcodeproj; sourceTree = "<group>"; };
+		391B5B3E2F5D9A2B00B4E4F8 /* OpenGL and Metal Interoperability.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "OpenGL and Metal Interoperability.xcodeproj"; sourceTree = "<group>"; };
+		391B5C2C2F5D9A2B00B4E4F8 /* Post Processor.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Post Processor.xcodeproj"; sourceTree = "<group>"; };
+		391B66382F5D9A2B00B4E4F8 /* backend-test.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "backend-test.xcodeproj"; sourceTree = "<group>"; };
+		391B664D2F5D9A2B00B4E4F8 /* gltf-viewer.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "gltf-viewer.xcodeproj"; sourceTree = "<group>"; };
+		391B666C2F5D9A2B00B4E4F8 /* hello-ar.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "hello-ar.xcodeproj"; sourceTree = "<group>"; };
+		391B66872F5D9A2B00B4E4F8 /* hello-gltf.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "hello-gltf.xcodeproj"; sourceTree = "<group>"; };
+		391B66A12F5D9A2B00B4E4F8 /* hello-pbr.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "hello-pbr.xcodeproj"; sourceTree = "<group>"; };
+		391B66B62F5D9A2B00B4E4F8 /* hello-triangle.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "hello-triangle.xcodeproj"; sourceTree = "<group>"; };
+		391B66C82F5D9A2B00B4E4F8 /* HelloCocoaPods.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = HelloCocoaPods.xcodeproj; sourceTree = "<group>"; };
+		391B66DE2F5D9A2B00B4E4F8 /* transparent-rendering.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "transparent-rendering.xcodeproj"; sourceTree = "<group>"; };
 		391B92D22F5D10DD00B4E4F8 /* example_apple_metal.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = example_apple_metal.xcodeproj; sourceTree = "<group>"; };
 		391B92D72F5D10DD00B4E4F8 /* example_apple_opengl2.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = example_apple_opengl2.xcodeproj; sourceTree = "<group>"; };
 		391B96692F5D10DD00B4E4F8 /* WidgetFramework.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = WidgetFramework.xcodeproj; sourceTree = "<group>"; };
@@ -251,6 +301,9 @@
 		391BA1B92F5D10DD00B4E4F8 /* SDL2test.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SDL2test.xcodeproj; sourceTree = "<group>"; };
 		391BA1BB2F5D10DD00B4E4F8 /* ___PROJECTNAME___.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "___PROJECTNAME___.xcodeproj"; sourceTree = "<group>"; };
 		391BA1C52F5D10DD00B4E4F8 /* TestiPhoneOS.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = TestiPhoneOS.xcodeproj; sourceTree = "<group>"; };
+		391BA9102F5D9BDD00B4E4F8 /* GameController.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = GameController.framework; path = System/Library/Frameworks/GameController.framework; sourceTree = SDKROOT; };
+		391BA97D2F5DA1AD00B4E4F8 /* example_apple_metal.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = example_apple_metal.xcodeproj; sourceTree = "<group>"; };
+		391BA9822F5DA1AD00B4E4F8 /* example_apple_opengl2.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = example_apple_opengl2.xcodeproj; sourceTree = "<group>"; };
 		391BAEA72F5D10DD00B4E4F8 /* Metal4Basics.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = Metal4Basics.xcodeproj; sourceTree = "<group>"; };
 		391BEF162F5D10DD00B4E4F8 /* Hello Triangle.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Hello Triangle.xcodeproj"; sourceTree = "<group>"; };
 		391BEF352F5D10DD00B4E4F8 /* MetalKitAndRenderingSetup.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MetalKitAndRenderingSetup.xcodeproj; sourceTree = "<group>"; };
@@ -285,6 +338,10 @@
 		391BF5182F5D10DD00B4E4F8 /* DeviceFallbackForCompute.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = DeviceFallbackForCompute.xcodeproj; sourceTree = "<group>"; };
 		391BF54C2F5D10DD00B4E4F8 /* OpenGL and Metal Interoperability.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "OpenGL and Metal Interoperability.xcodeproj"; sourceTree = "<group>"; };
 		391BF63A2F5D10DD00B4E4F8 /* Post Processor.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Post Processor.xcodeproj"; sourceTree = "<group>"; };
+		391BF8C42F5D9A2B00B4E4F8 /* example_apple_metal.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = example_apple_metal.xcodeproj; sourceTree = "<group>"; };
+		391BF8C92F5D9A2B00B4E4F8 /* example_apple_opengl2.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = example_apple_opengl2.xcodeproj; sourceTree = "<group>"; };
+		391BFC5B2F5D9A2B00B4E4F8 /* WidgetFramework.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = WidgetFramework.xcodeproj; sourceTree = "<group>"; };
+		391BFC612F5D9A2B00B4E4F8 /* gtest.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = gtest.xcodeproj; sourceTree = "<group>"; };
 		3929143B2F1FAD4F006DB197 /* example_apple_metal.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = example_apple_metal.xcodeproj; sourceTree = "<group>"; };
 		392914402F1FAD4F006DB197 /* example_apple_opengl2.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = example_apple_opengl2.xcodeproj; sourceTree = "<group>"; };
 		392917D22F1FAD4F006DB197 /* WidgetFramework.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = WidgetFramework.xcodeproj; sourceTree = "<group>"; };
@@ -872,6 +929,59 @@
 		393983412F1EFFAE0008B23D /* hello-triangle.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "hello-triangle.xcodeproj"; sourceTree = "<group>"; };
 		393983532F1EFFAE0008B23D /* HelloCocoaPods.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = HelloCocoaPods.xcodeproj; sourceTree = "<group>"; };
 		393983692F1EFFAE0008B23D /* transparent-rendering.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "transparent-rendering.xcodeproj"; sourceTree = "<group>"; };
+		394E20EA2F5DA8970067CE9A /* Hello Triangle.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Hello Triangle.xcodeproj"; sourceTree = "<group>"; };
+		394E21092F5DA8970067CE9A /* MetalKitAndRenderingSetup.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MetalKitAndRenderingSetup.xcodeproj; sourceTree = "<group>"; };
+		394E212F2F5DA8970067CE9A /* CustomMetalView.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = CustomMetalView.xcodeproj; sourceTree = "<group>"; };
+		394E215C2F5DA8970067CE9A /* Texture Compute.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Texture Compute.xcodeproj"; sourceTree = "<group>"; };
+		394E21802F5DA8970067CE9A /* BasicTexturing.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = BasicTexturing.xcodeproj; sourceTree = "<group>"; };
+		394E21A02F5DA8970067CE9A /* DepthTesting.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = DepthTesting.xcodeproj; sourceTree = "<group>"; };
+		394E21C92F5DA8970067CE9A /* MultisampleAntialiasing.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MultisampleAntialiasing.xcodeproj; sourceTree = "<group>"; };
+		394E21EC2F5DA8970067CE9A /* BasicArgumentBuffers.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = BasicArgumentBuffers.xcodeproj; sourceTree = "<group>"; };
+		394E221B2F5DA8970067CE9A /* Fence-based Image Filter.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Fence-based Image Filter.xcodeproj"; sourceTree = "<group>"; };
+		394E223A2F5DA8970067CE9A /* Indirect Command Buffers on GPU.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Indirect Command Buffers on GPU.xcodeproj"; sourceTree = "<group>"; };
+		394E225D2F5DA8970067CE9A /* ArgumentBufferArraysWithHeaps.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ArgumentBufferArraysWithHeaps.xcodeproj; sourceTree = "<group>"; };
+		394E22BD2F5DA8970067CE9A /* DynamicTerrainWithArgumentBuffers.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = DynamicTerrainWithArgumentBuffers.xcodeproj; sourceTree = "<group>"; };
+		394E22E42F5DA8970067CE9A /* VisibilityResultBuffer.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = VisibilityResultBuffer.xcodeproj; sourceTree = "<group>"; };
+		394E237C2F5DA8970067CE9A /* Deferred Lighting (C++).xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Deferred Lighting (C++).xcodeproj"; sourceTree = "<group>"; };
+		394E23BB2F5DA8970067CE9A /* Deferred Lighting (ObjC).xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Deferred Lighting (ObjC).xcodeproj"; sourceTree = "<group>"; };
+		394E240E2F5DA8970067CE9A /* Deferred Lighting (Swift).xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Deferred Lighting (Swift).xcodeproj"; sourceTree = "<group>"; };
+		394E24332F5DA8970067CE9A /* ForwardPlusLightingWithTileShading.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ForwardPlusLightingWithTileShading.xcodeproj; sourceTree = "<group>"; };
+		394E245F2F5DA8970067CE9A /* ReflectionsWithLayerSelection.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ReflectionsWithLayerSelection.xcodeproj; sourceTree = "<group>"; };
+		394E24BA2F5DA8970067CE9A /* ModernRenderer.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ModernRenderer.xcodeproj; sourceTree = "<group>"; };
+		394E24DC2F5DA8970067CE9A /* SimplePathTracer.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SimplePathTracer.xcodeproj; sourceTree = "<group>"; };
+		394E24FD2F5DA8970067CE9A /* RaytracingWithMotion.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = RaytracingWithMotion.xcodeproj; sourceTree = "<group>"; };
+		394E25242F5DA8970067CE9A /* HybridRendering.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = HybridRendering.xcodeproj; sourceTree = "<group>"; };
+		394E25452F5DA8970067CE9A /* MetalFXUpscaling.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MetalFXUpscaling.xcodeproj; sourceTree = "<group>"; };
+		394E25D32F5DA8970067CE9A /* MeshShadersMetalCPP.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MeshShadersMetalCPP.xcodeproj; sourceTree = "<group>"; };
+		394E26092F5DA8970067CE9A /* SparseTextures.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SparseTextures.xcodeproj; sourceTree = "<group>"; };
+		394E26382F5DA8970067CE9A /* MetalFastResourceLoading.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MetalFastResourceLoading.xcodeproj; sourceTree = "<group>"; };
+		394E26642F5DA8970067CE9A /* FramePacing.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FramePacing.xcodeproj; sourceTree = "<group>"; };
+		394E26912F5DA8970067CE9A /* LODwithFunctionSpecialization.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = LODwithFunctionSpecialization.xcodeproj; sourceTree = "<group>"; };
+		394E26B72F5DA8970067CE9A /* MetalDynamicLibraries.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MetalDynamicLibraries.xcodeproj; sourceTree = "<group>"; };
+		394E26CD2F5DA8970067CE9A /* Capture Manager.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Capture Manager.xcodeproj"; sourceTree = "<group>"; };
+		394E26EC2F5DA8970067CE9A /* DeviceFallbackForCompute.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = DeviceFallbackForCompute.xcodeproj; sourceTree = "<group>"; };
+		394E27202F5DA8970067CE9A /* OpenGL and Metal Interoperability.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "OpenGL and Metal Interoperability.xcodeproj"; sourceTree = "<group>"; };
+		394E280E2F5DA8970067CE9A /* Post Processor.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Post Processor.xcodeproj"; sourceTree = "<group>"; };
+		394E321A2F5DA8970067CE9A /* backend-test.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "backend-test.xcodeproj"; sourceTree = "<group>"; };
+		394E322F2F5DA8970067CE9A /* gltf-viewer.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "gltf-viewer.xcodeproj"; sourceTree = "<group>"; };
+		394E324E2F5DA8970067CE9A /* hello-ar.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "hello-ar.xcodeproj"; sourceTree = "<group>"; };
+		394E32692F5DA8970067CE9A /* hello-gltf.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "hello-gltf.xcodeproj"; sourceTree = "<group>"; };
+		394E32832F5DA8970067CE9A /* hello-pbr.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "hello-pbr.xcodeproj"; sourceTree = "<group>"; };
+		394E32982F5DA8970067CE9A /* hello-triangle.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "hello-triangle.xcodeproj"; sourceTree = "<group>"; };
+		394E32AA2F5DA8970067CE9A /* HelloCocoaPods.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = HelloCocoaPods.xcodeproj; sourceTree = "<group>"; };
+		394E32C02F5DA8970067CE9A /* transparent-rendering.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "transparent-rendering.xcodeproj"; sourceTree = "<group>"; };
+		394EC4A62F5DA8970067CE9A /* example_apple_metal.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = example_apple_metal.xcodeproj; sourceTree = "<group>"; };
+		394EC4AB2F5DA8970067CE9A /* example_apple_opengl2.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = example_apple_opengl2.xcodeproj; sourceTree = "<group>"; };
+		394EC83D2F5DA8970067CE9A /* WidgetFramework.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = WidgetFramework.xcodeproj; sourceTree = "<group>"; };
+		394EC8432F5DA8970067CE9A /* gtest.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = gtest.xcodeproj; sourceTree = "<group>"; };
+		394ED3652F5DA8970067CE9A /* SDL.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SDL.xcodeproj; sourceTree = "<group>"; };
+		394ED3672F5DA8970067CE9A /* SDLTest.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SDLTest.xcodeproj; sourceTree = "<group>"; };
+		394ED3852F5DA8970067CE9A /* Demos.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = Demos.xcodeproj; sourceTree = "<group>"; };
+		394ED38B2F5DA8970067CE9A /* SDL.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SDL.xcodeproj; sourceTree = "<group>"; };
+		394ED38D2F5DA8970067CE9A /* SDL2test.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SDL2test.xcodeproj; sourceTree = "<group>"; };
+		394ED38F2F5DA8970067CE9A /* ___PROJECTNAME___.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "___PROJECTNAME___.xcodeproj"; sourceTree = "<group>"; };
+		394ED3992F5DA8970067CE9A /* TestiPhoneOS.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = TestiPhoneOS.xcodeproj; sourceTree = "<group>"; };
+		394EE07B2F5DA8970067CE9A /* Metal4Basics.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = Metal4Basics.xcodeproj; sourceTree = "<group>"; };
 		395201102F0BCD7500B8242A /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		395201122F0BCD7A00B8242A /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		395201142F0BCD7F00B8242A /* MetalFX.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalFX.framework; path = System/Library/Frameworks/MetalFX.framework; sourceTree = SDKROOT; };
@@ -1468,11 +1578,92 @@
 		39EE21362F0D536C0064F761 /* ModelIO.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ModelIO.framework; path = System/Library/Frameworks/ModelIO.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		391BAB572F5DA54500B4E4F8 /* Exceptions for "Paloma Engine" folder in "Paloma Engine" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Libs/imgui/.editorconfig,
+				Libs/imgui/.gitattributes,
+				Libs/imgui/.github/FUNDING.yml,
+				Libs/imgui/.github/ISSUE_TEMPLATE/config.yml,
+				Libs/imgui/.github/ISSUE_TEMPLATE/issue_template.yml,
+				Libs/imgui/.github/pull_request_template.md,
+				Libs/imgui/.github/workflows/build_windows_vulkan_libs.ps1,
+				Libs/imgui/.github/workflows/build.yml,
+				Libs/imgui/.github/workflows/manual.yml,
+				Libs/imgui/.github/workflows/scheduled.yml,
+				"Libs/imgui/.github/workflows/static-analysis.yml",
+				Libs/imgui/.gitignore,
+				Libs/imgui/backends/imgui_impl_allegro5.cpp,
+				Libs/imgui/backends/imgui_impl_android.cpp,
+				Libs/imgui/backends/imgui_impl_dx9.cpp,
+				Libs/imgui/backends/imgui_impl_dx10.cpp,
+				Libs/imgui/backends/imgui_impl_dx11.cpp,
+				Libs/imgui/backends/imgui_impl_dx12.cpp,
+				Libs/imgui/backends/imgui_impl_glfw.cpp,
+				Libs/imgui/backends/imgui_impl_glut.cpp,
+				Libs/imgui/backends/imgui_impl_metal.mm,
+				Libs/imgui/backends/imgui_impl_null.cpp,
+				Libs/imgui/backends/imgui_impl_opengl2.cpp,
+				Libs/imgui/backends/imgui_impl_opengl3.cpp,
+				Libs/imgui/backends/imgui_impl_osx.mm,
+				Libs/imgui/backends/imgui_impl_sdl2.cpp,
+				Libs/imgui/backends/imgui_impl_sdl3.cpp,
+				Libs/imgui/backends/imgui_impl_sdlgpu3.cpp,
+				Libs/imgui/backends/imgui_impl_sdlrenderer2.cpp,
+				Libs/imgui/backends/imgui_impl_sdlrenderer3.cpp,
+				Libs/imgui/backends/imgui_impl_vulkan.cpp,
+				Libs/imgui/backends/imgui_impl_wgpu.cpp,
+				Libs/imgui/backends/imgui_impl_win32.cpp,
+				Libs/imgui/backends/sdlgpu3/build_instructions.txt,
+				Libs/imgui/backends/sdlgpu3/shader.frag,
+				Libs/imgui/backends/sdlgpu3/shader.vert,
+				Libs/imgui/backends/vulkan/build_instructions.txt,
+				Libs/imgui/backends/vulkan/generate_spv.sh,
+				Libs/imgui/backends/vulkan/glsl_shader.frag,
+				Libs/imgui/backends/vulkan/glsl_shader.vert,
+				Libs/imgui/docs/BACKENDS.md,
+				Libs/imgui/docs/CHANGELOG.txt,
+				Libs/imgui/docs/CONTRIBUTING.md,
+				Libs/imgui/docs/EXAMPLES.md,
+				Libs/imgui/docs/FAQ.md,
+				Libs/imgui/docs/FONTS.md,
+				Libs/imgui/docs/README.md,
+				Libs/imgui/docs/TODO.txt,
+				Libs/imgui/LICENSE.txt,
+				Libs/imgui/misc/cpp/imgui_stdlib.cpp,
+				Libs/imgui/misc/cpp/README.txt,
+				Libs/imgui/misc/debuggers/imgui_lldb.py,
+				Libs/imgui/misc/debuggers/imgui.gdb,
+				Libs/imgui/misc/debuggers/imgui.natstepfilter,
+				Libs/imgui/misc/debuggers/imgui.natvis,
+				Libs/imgui/misc/debuggers/README.txt,
+				Libs/imgui/misc/fonts/binary_to_compressed_c.cpp,
+				"Libs/imgui/misc/fonts/Cousine-Regular.ttf",
+				Libs/imgui/misc/fonts/DroidSans.ttf,
+				"Libs/imgui/misc/fonts/Karla-Regular.ttf",
+				Libs/imgui/misc/fonts/ProggyClean.ttf,
+				Libs/imgui/misc/fonts/ProggyTiny.ttf,
+				"Libs/imgui/misc/fonts/Roboto-Medium.ttf",
+				Libs/imgui/misc/freetype/imgui_freetype.cpp,
+				Libs/imgui/misc/freetype/README.md,
+				Libs/imgui/misc/README.txt,
+			);
+			target = 39298E7E2F0D1992003F4BD1 /* Paloma Engine */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
 		398008262F1D2098006F9DBC /* Exceptions for "Paloma Engine" folder in "Compile Sources" phase from "Paloma Engine" target */ = {
 			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
 			buildPhase = 39298E7F2F0D1992003F4BD1 /* Sources */;
 			membershipExceptions = (
+				Libs/imgui/imconfig.h,
+				Libs/imgui/imgui_internal.h,
+				Libs/imgui/imgui.h,
+				Libs/imgui/imstb_rectpack.h,
+				Libs/imgui/imstb_textedit.h,
+				Libs/imgui/imstb_truetype.h,
 				Sources/ShaderStructures.h,
 			);
 		};
@@ -1482,6 +1673,7 @@
 		3911215D2F1CFC4500DEA7B1 /* Paloma Engine */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
+				391BAB572F5DA54500B4E4F8 /* Exceptions for "Paloma Engine" folder in "Paloma Engine" target */,
 				398008262F1D2098006F9DBC /* Exceptions for "Paloma Engine" folder in "Compile Sources" phase from "Paloma Engine" target */,
 			);
 			path = "Paloma Engine";
@@ -1499,6 +1691,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				391BA9112F5D9BDE00B4E4F8 /* GameController.framework in Frameworks */,
 				39EE21372F0D536C0064F761 /* ModelIO.framework in Frameworks */,
 				39EE21352F0D53670064F761 /* Cocoa.framework in Frameworks */,
 				39EE21332F0D535F0064F761 /* MetalKit.framework in Frameworks */,
@@ -3012,6 +3205,391 @@
 			sourceTree = "<group>";
 		};
 		39118C772F1CFA4000DEA7B1 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14A82F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14AA2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14AC2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14AE2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14B02F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14B22F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14B42F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14B62F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14B82F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14BA2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14BC2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14BE2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14C02F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14C22F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14C42F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14C62F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14C82F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14CA2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14CC2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14CE2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14D02F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14D22F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14D42F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14D62F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14D82F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14DA2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14DC2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14DE2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14E02F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14E22F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14E42F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14E62F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14E82F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14EA2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14EC2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14EE2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14F02F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14F22F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14F42F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14F62F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14F82F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14FA2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14FC2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B14FE2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B15002F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B15022F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B15042F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B15062F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B15082F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B150A2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B150C2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B150E2F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391B15102F5D9A2B00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391BAA3A2F5DA1AD00B4E4F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		391BAA3C2F5DA1AD00B4E4F8 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 			);
@@ -7491,9 +8069,381 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		394EE08A2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE08C2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE08E2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0902F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0922F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0942F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0962F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0982F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE09A2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE09C2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE09E2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0A02F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0A22F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0A42F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0A62F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0A82F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0AA2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0AC2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0AE2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0B02F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0B22F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0B42F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0B62F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0B82F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0BA2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0BC2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0BE2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0C02F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0C22F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0C42F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0C62F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0C82F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0CA2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0CC2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0CE2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0D02F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0D22F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0D42F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0D62F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0D82F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0DA2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0DC2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0DE2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0E02F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0E22F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0E42F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0E62F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0E82F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0EA2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0EC2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0EE2F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0F02F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		394EE0F22F5DA8970067CE9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
 		3952010F2F0BCD7500B8242A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				391BA9102F5D9BDD00B4E4F8 /* GameController.framework */,
 				39EE21362F0D536C0064F761 /* ModelIO.framework */,
 				39EE21342F0D53670064F761 /* Cocoa.framework */,
 				39EE21322F0D535F0064F761 /* MetalKit.framework */,
@@ -11759,8 +12709,16 @@
 					ProjectRef = 3935A4F52F38C70A00286479 /* ___PROJECTNAME___.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14EC2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B07AD2F5D9A2B00B4E4F8 /* ___PROJECTNAME___.xcodeproj */;
+				},
+				{
 					ProductGroup = 39350CFE2F396B8C00286479 /* Products */;
 					ProjectRef = 3935FFFD2F396B8C00286479 /* ___PROJECTNAME___.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0922F5DA8970067CE9A /* Products */;
+					ProjectRef = 394ED38F2F5DA8970067CE9A /* ___PROJECTNAME___.xcodeproj */;
 				},
 				{
 					ProductGroup = 39C0C78E2F3742170088F2E6 /* Products */;
@@ -11871,6 +12829,10 @@
 					ProjectRef = 393407D42F174BCC00005B7A /* ArgumentBufferArraysWithHeaps.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14D02F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B567B2F5D9A2B00B4E4F8 /* ArgumentBufferArraysWithHeaps.xcodeproj */;
+				},
+				{
 					ProductGroup = 396709422F1F4BEB007EBB04 /* Products */;
 					ProjectRef = 39674AB52F1F4BEB007EBB04 /* ArgumentBufferArraysWithHeaps.xcodeproj */;
 				},
@@ -11885,6 +12847,10 @@
 				{
 					ProductGroup = 39E8B31B2F1DF6F7007A6CC4 /* Products */;
 					ProjectRef = 39E8F47F2F1DF6F7007A6CC4 /* ArgumentBufferArraysWithHeaps.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0B42F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E225D2F5DA8970067CE9A /* ArgumentBufferArraysWithHeaps.xcodeproj */;
 				},
 				{
 					ProductGroup = 3935B2502F38C70A00286479 /* Products */;
@@ -11925,6 +12891,10 @@
 				{
 					ProductGroup = 39A70D1A2F205249001AC7E0 /* Products */;
 					ProjectRef = 39A75E5D2F205249001AC7E0 /* backend-test.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B15062F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B66382F5D9A2B00B4E4F8 /* backend-test.xcodeproj */;
 				},
 				{
 					ProductGroup = 3935FC852F38ACD100286479 /* Products */;
@@ -11985,6 +12955,10 @@
 				{
 					ProductGroup = 3935B2182F38C70A00286479 /* Products */;
 					ProjectRef = 393503802F38C70A00286479 /* backend-test.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0AE2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E321A2F5DA8970067CE9A /* backend-test.xcodeproj */;
 				},
 				{
 					ProductGroup = 398073C52F1D0E46006F9DBC /* Products */;
@@ -12099,6 +13073,10 @@
 					ProjectRef = 3929718D2F1FAD4F006DB197 /* BasicArgumentBuffers.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE08E2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E21EC2F5DA8970067CE9A /* BasicArgumentBuffers.xcodeproj */;
+				},
+				{
 					ProductGroup = 39350D202F396B8C00286479 /* Products */;
 					ProjectRef = 39354E5A2F396B8C00286479 /* BasicArgumentBuffers.xcodeproj */;
 				},
@@ -12117,6 +13095,10 @@
 				{
 					ProductGroup = 399145402F2A327700158671 /* Products */;
 					ProjectRef = 399186792F2A327700158671 /* BasicArgumentBuffers.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14AA2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B560A2F5D9A2B00B4E4F8 /* BasicArgumentBuffers.xcodeproj */;
 				},
 				{
 					ProductGroup = 390FFA302F1D0D8F0083430C /* Products */;
@@ -12141,6 +13123,10 @@
 				{
 					ProductGroup = 39118C252F1CFA4000DEA7B1 /* Products */;
 					ProjectRef = 3911CCF52F1CFA4000DEA7B1 /* BasicTexturing.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14EA2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B559E2F5D9A2B00B4E4F8 /* BasicTexturing.xcodeproj */;
 				},
 				{
 					ProductGroup = 39351CF72F3986FB00286479 /* Products */;
@@ -12173,6 +13159,10 @@
 				{
 					ProductGroup = 392930482F1FAD4F006DB197 /* Products */;
 					ProjectRef = 392971212F1FAD4F006DB197 /* BasicTexturing.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0C62F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E21802F5DA8970067CE9A /* BasicTexturing.xcodeproj */;
 				},
 				{
 					ProductGroup = 39A70D2C2F205249001AC7E0 /* Products */;
@@ -12259,6 +13249,10 @@
 					ProjectRef = 390634D42F36BBD9006C6F26 /* Capture Manager.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14B02F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B5AEB2F5D9A2B00B4E4F8 /* Capture Manager.xcodeproj */;
+				},
+				{
 					ProductGroup = 392981D52F1F80C3006DB197 /* Products */;
 					ProjectRef = 3929C7E72F1F80C3006DB197 /* Capture Manager.xcodeproj */;
 				},
@@ -12313,6 +13307,10 @@
 				{
 					ProductGroup = 398073BD2F1D0E46006F9DBC /* Products */;
 					ProjectRef = 3980B9D12F1D0E46006F9DBC /* Capture Manager.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0BC2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E26CD2F5DA8970067CE9A /* Capture Manager.xcodeproj */;
 				},
 				{
 					ProductGroup = 39A70CE82F205249001AC7E0 /* Products */;
@@ -12439,12 +13437,20 @@
 					ProjectRef = 3980B4332F1D0E46006F9DBC /* CustomMetalView.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0B22F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E212F2F5DA8970067CE9A /* CustomMetalView.xcodeproj */;
+				},
+				{
 					ProductGroup = 3935FC532F38ACD100286479 /* Products */;
 					ProjectRef = 39353CDA2F38ACD100286479 /* CustomMetalView.xcodeproj */;
 				},
 				{
 					ProductGroup = 391BAECA2F5D10DD00B4E4F8 /* Products */;
 					ProjectRef = 391BEF5B2F5D10DD00B4E4F8 /* CustomMetalView.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14CE2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B554D2F5D9A2B00B4E4F8 /* CustomMetalView.xcodeproj */;
 				},
 				{
 					ProductGroup = 39D5D6FE2F5C5C8B00C9FD6A /* Products */;
@@ -12547,12 +13553,20 @@
 					ProjectRef = 3980B6802F1D0E46006F9DBC /* Deferred Lighting (C++).xcodeproj */;
 				},
 				{
+					ProductGroup = 391B15082F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B579A2F5D9A2B00B4E4F8 /* Deferred Lighting (C++).xcodeproj */;
+				},
+				{
 					ProductGroup = 39E8B30D2F1DF6F7007A6CC4 /* Products */;
 					ProjectRef = 39E8F59E2F1DF6F7007A6CC4 /* Deferred Lighting (C++).xcodeproj */;
 				},
 				{
 					ProductGroup = 39A7B3EA2F1FD06C001AC7E0 /* Products */;
 					ProjectRef = 39A7F6E52F1FD06C001AC7E0 /* Deferred Lighting (C++).xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0C22F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E237C2F5DA8970067CE9A /* Deferred Lighting (C++).xcodeproj */;
 				},
 				{
 					ProductGroup = 3991455A2F2A327700158671 /* Products */;
@@ -12607,6 +13621,10 @@
 					ProjectRef = 3929735C2F1FAD4F006DB197 /* Deferred Lighting (ObjC).xcodeproj */;
 				},
 				{
+					ProductGroup = 391BAEC22F5D10DD00B4E4F8 /* Products */;
+					ProjectRef = 391BF1E72F5D10DD00B4E4F8 /* Deferred Lighting (ObjC).xcodeproj */;
+				},
+				{
 					ProductGroup = 398073B32F1D0E46006F9DBC /* Products */;
 					ProjectRef = 3980B6BF2F1D0E46006F9DBC /* Deferred Lighting (ObjC).xcodeproj */;
 				},
@@ -12617,10 +13635,6 @@
 				{
 					ProductGroup = 39118C692F1CFA4000DEA7B1 /* Products */;
 					ProjectRef = 3911CF302F1CFA4000DEA7B1 /* Deferred Lighting (ObjC).xcodeproj */;
-				},
-				{
-					ProductGroup = 391BAEC22F5D10DD00B4E4F8 /* Products */;
-					ProjectRef = 391BF1E72F5D10DD00B4E4F8 /* Deferred Lighting (ObjC).xcodeproj */;
 				},
 				{
 					ProductGroup = 39351C9D2F3986FB00286479 /* Products */;
@@ -12647,12 +13661,20 @@
 					ProjectRef = 393974702F1EFFAE0008B23D /* Deferred Lighting (ObjC).xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14D22F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B57D92F5D9A2B00B4E4F8 /* Deferred Lighting (ObjC).xcodeproj */;
+				},
+				{
 					ProductGroup = 39D5D71A2F5C5C8B00C9FD6A /* Products */;
 					ProjectRef = 39D51A2D2F5C5C8B00C9FD6A /* Deferred Lighting (ObjC).xcodeproj */;
 				},
 				{
 					ProductGroup = 39340DE02F174BCC00005B7A /* Products */;
 					ProjectRef = 393409322F174BCC00005B7A /* Deferred Lighting (ObjC).xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0E02F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E23BB2F5DA8970067CE9A /* Deferred Lighting (ObjC).xcodeproj */;
 				},
 				{
 					ProductGroup = 399DC9AD2F3831830040E0E9 /* Products */;
@@ -12723,6 +13745,10 @@
 					ProjectRef = 3935F5742F38C70A00286479 /* Deferred Lighting (Swift).xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE08C2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E240E2F5DA8970067CE9A /* Deferred Lighting (Swift).xcodeproj */;
+				},
+				{
 					ProductGroup = 39A7B41E2F1FD06C001AC7E0 /* Products */;
 					ProjectRef = 39A7F7772F1FD06C001AC7E0 /* Deferred Lighting (Swift).xcodeproj */;
 				},
@@ -12775,6 +13801,10 @@
 					ProjectRef = 393409852F174BCC00005B7A /* Deferred Lighting (Swift).xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14BA2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B582C2F5D9A2B00B4E4F8 /* Deferred Lighting (Swift).xcodeproj */;
+				},
+				{
 					ProductGroup = 392D99022F1F47620079018B /* Products */;
 					ProjectRef = 392DDC6C2F1F47620079018B /* Deferred Lighting (Swift).xcodeproj */;
 				},
@@ -12789,6 +13819,10 @@
 				{
 					ProductGroup = 39351CD52F3986FB00286479 /* Products */;
 					ProjectRef = 39350F902F3986FB00286479 /* Demos.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14AE2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B07A32F5D9A2B00B4E4F8 /* Demos.xcodeproj */;
 				},
 				{
 					ProductGroup = 396709142F1F4BEB007EBB04 /* Products */;
@@ -12867,6 +13901,10 @@
 					ProjectRef = 39D5C9F72F5C5C8B00C9FD6A /* Demos.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0EA2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394ED3852F5DA8970067CE9A /* Demos.xcodeproj */;
+				},
+				{
 					ProductGroup = 3935FC632F38ACD100286479 /* Products */;
 					ProjectRef = 3935EF302F38ACD100286479 /* Demos.xcodeproj */;
 				},
@@ -12935,6 +13973,10 @@
 					ProjectRef = 39A74DEF2F205249001AC7E0 /* DepthTesting.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B15042F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B55BE2F5D9A2B00B4E4F8 /* DepthTesting.xcodeproj */;
+				},
+				{
 					ProductGroup = 39351CE32F3986FB00286479 /* Products */;
 					ProjectRef = 39355DAB2F3986FB00286479 /* DepthTesting.xcodeproj */;
 				},
@@ -12979,6 +14021,10 @@
 					ProjectRef = 393502362F397C6C00286479 /* DepthTesting.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0E82F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E21A02F5DA8970067CE9A /* DepthTesting.xcodeproj */;
+				},
+				{
 					ProductGroup = 39C0C79A2F3742170088F2E6 /* Products */;
 					ProjectRef = 39C0086A2F3742170088F2E6 /* DepthTesting.xcodeproj */;
 				},
@@ -13005,6 +14051,10 @@
 				{
 					ProductGroup = 39A7B4382F1FD06C001AC7E0 /* Products */;
 					ProjectRef = 39A7FA552F1FD06C001AC7E0 /* DeviceFallbackForCompute.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE09C2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E26EC2F5DA8970067CE9A /* DeviceFallbackForCompute.xcodeproj */;
 				},
 				{
 					ProductGroup = 3929D9262F1F82FB006DB197 /* Products */;
@@ -13037,6 +14087,10 @@
 				{
 					ProductGroup = 3935C15A2F397C6C00286479 /* Products */;
 					ProjectRef = 393507822F397C6C00286479 /* DeviceFallbackForCompute.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14B22F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B5B0A2F5D9A2B00B4E4F8 /* DeviceFallbackForCompute.xcodeproj */;
 				},
 				{
 					ProductGroup = 392D99402F1F47620079018B /* Products */;
@@ -13159,6 +14213,10 @@
 					ProjectRef = 393503532F397C6C00286479 /* DynamicTerrainWithArgumentBuffers.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14B62F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B56DB2F5D9A2B00B4E4F8 /* DynamicTerrainWithArgumentBuffers.xcodeproj */;
+				},
+				{
 					ProductGroup = 39E8B2D92F1DF6F7007A6CC4 /* Products */;
 					ProjectRef = 39E8F4DF2F1DF6F7007A6CC4 /* DynamicTerrainWithArgumentBuffers.xcodeproj */;
 				},
@@ -13181,6 +14239,10 @@
 				{
 					ProductGroup = 3906EEA32F36BBD9006C6F26 /* Products */;
 					ProjectRef = 390630C42F36BBD9006C6F26 /* DynamicTerrainWithArgumentBuffers.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0E22F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E22BD2F5DA8970067CE9A /* DynamicTerrainWithArgumentBuffers.xcodeproj */;
 				},
 				{
 					ProductGroup = 3980739B2F1D0E46006F9DBC /* Products */;
@@ -13235,6 +14297,10 @@
 					ProjectRef = 39D5BB182F5C5C8B00C9FD6A /* example_apple_metal.xcodeproj */;
 				},
 				{
+					ProductGroup = 391BAA3C2F5DA1AD00B4E4F8 /* Products */;
+					ProjectRef = 391BA97D2F5DA1AD00B4E4F8 /* example_apple_metal.xcodeproj */;
+				},
+				{
 					ProductGroup = 39118C152F1CFA4000DEA7B1 /* Products */;
 					ProjectRef = 3911700F2F1CFA4000DEA7B1 /* example_apple_metal.xcodeproj */;
 				},
@@ -13259,6 +14325,10 @@
 					ProjectRef = 392965B42F1F80C3006DB197 /* example_apple_metal.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0CA2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394EC4A62F5DA8970067CE9A /* example_apple_metal.xcodeproj */;
+				},
+				{
 					ProductGroup = 3929D8E82F1F82FB006DB197 /* Products */;
 					ProjectRef = 3929BCDF2F1F82FB006DB197 /* example_apple_metal.xcodeproj */;
 				},
@@ -13281,6 +14351,10 @@
 				{
 					ProductGroup = 3935FC592F38ACD100286479 /* Products */;
 					ProjectRef = 3935E0512F38ACD100286479 /* example_apple_metal.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14B42F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391BF8C42F5D9A2B00B4E4F8 /* example_apple_metal.xcodeproj */;
 				},
 				{
 					ProductGroup = 3991453C2F2A327700158671 /* Products */;
@@ -13359,6 +14433,14 @@
 					ProjectRef = 391B92D72F5D10DD00B4E4F8 /* example_apple_opengl2.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14C62F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391BF8C92F5D9A2B00B4E4F8 /* example_apple_opengl2.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0D02F5DA8970067CE9A /* Products */;
+					ProjectRef = 394EC4AB2F5DA8970067CE9A /* example_apple_opengl2.xcodeproj */;
+				},
+				{
 					ProductGroup = 392930722F1FAD4F006DB197 /* Products */;
 					ProjectRef = 392914402F1FAD4F006DB197 /* example_apple_opengl2.xcodeproj */;
 				},
@@ -13427,12 +14509,20 @@
 					ProjectRef = 3935E0562F38ACD100286479 /* example_apple_opengl2.xcodeproj */;
 				},
 				{
+					ProductGroup = 391BAA3A2F5DA1AD00B4E4F8 /* Products */;
+					ProjectRef = 391BA9822F5DA1AD00B4E4F8 /* example_apple_opengl2.xcodeproj */;
+				},
+				{
 					ProductGroup = 39A70CD02F205249001AC7E0 /* Products */;
 					ProjectRef = 39A74E6A2F205249001AC7E0 /* Fence-based Image Filter.xcodeproj */;
 				},
 				{
 					ProductGroup = 392930462F1FAD4F006DB197 /* Products */;
 					ProjectRef = 392971BC2F1FAD4F006DB197 /* Fence-based Image Filter.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0C42F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E221B2F5DA8970067CE9A /* Fence-based Image Filter.xcodeproj */;
 				},
 				{
 					ProductGroup = 396709542F1F4BEB007EBB04 /* Products */;
@@ -13497,6 +14587,10 @@
 				{
 					ProductGroup = 399DC9C92F3831830040E0E9 /* Products */;
 					ProjectRef = 399D0AFE2F3831830040E0E9 /* Fence-based Image Filter.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14B82F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B56392F5D9A2B00B4E4F8 /* Fence-based Image Filter.xcodeproj */;
 				},
 				{
 					ProductGroup = 39C0C77C2F3742170088F2E6 /* Products */;
@@ -13575,6 +14669,10 @@
 					ProjectRef = 39E8F6552F1DF6F7007A6CC4 /* ForwardPlusLightingWithTileShading.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14E82F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B58512F5D9A2B00B4E4F8 /* ForwardPlusLightingWithTileShading.xcodeproj */;
+				},
+				{
 					ProductGroup = 3906EEB32F36BBD9006C6F26 /* Products */;
 					ProjectRef = 3906323A2F36BBD9006C6F26 /* ForwardPlusLightingWithTileShading.xcodeproj */;
 				},
@@ -13613,6 +14711,10 @@
 				{
 					ProductGroup = 396709222F1F4BEB007EBB04 /* Products */;
 					ProjectRef = 39674C8B2F1F4BEB007EBB04 /* ForwardPlusLightingWithTileShading.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0942F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E24332F5DA8970067CE9A /* ForwardPlusLightingWithTileShading.xcodeproj */;
 				},
 				{
 					ProductGroup = 39A70D1E2F205249001AC7E0 /* Products */;
@@ -13695,6 +14797,10 @@
 					ProjectRef = 3935626F2F3986FB00286479 /* FramePacing.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE09A2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E26642F5DA8970067CE9A /* FramePacing.xcodeproj */;
+				},
+				{
 					ProductGroup = 3906EE992F36BBD9006C6F26 /* Products */;
 					ProjectRef = 3906346B2F36BBD9006C6F26 /* FramePacing.xcodeproj */;
 				},
@@ -13733,6 +14839,10 @@
 				{
 					ProductGroup = 392930542F1FAD4F006DB197 /* Products */;
 					ProjectRef = 392976052F1FAD4F006DB197 /* FramePacing.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14D82F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B5A822F5D9A2B00B4E4F8 /* FramePacing.xcodeproj */;
 				},
 				{
 					ProductGroup = 39C0C7A22F3742170088F2E6 /* Products */;
@@ -13807,6 +14917,10 @@
 					ProjectRef = 391B005B2F5D10DD00B4E4F8 /* gltf-viewer.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE08A2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E322F2F5DA8970067CE9A /* gltf-viewer.xcodeproj */;
+				},
+				{
 					ProductGroup = 3935B1FA2F38C70A00286479 /* Products */;
 					ProjectRef = 393503952F38C70A00286479 /* gltf-viewer.xcodeproj */;
 				},
@@ -13821,6 +14935,10 @@
 				{
 					ProductGroup = 3935C1802F397C6C00286479 /* Products */;
 					ProjectRef = 393512C52F397C6C00286479 /* gltf-viewer.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14E02F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B664D2F5D9A2B00B4E4F8 /* gltf-viewer.xcodeproj */;
 				},
 				{
 					ProductGroup = 3935FC5F2F38ACD100286479 /* Products */;
@@ -13907,6 +15025,10 @@
 					ProjectRef = 39D5BEB52F5C5C8B00C9FD6A /* gtest.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0BA2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394EC8432F5DA8970067CE9A /* gtest.xcodeproj */;
+				},
+				{
 					ProductGroup = 3967093C2F1F4BEB007EBB04 /* Products */;
 					ProjectRef = 3967F08F2F1F4BEB007EBB04 /* gtest.xcodeproj */;
 				},
@@ -13925,6 +15047,10 @@
 				{
 					ProductGroup = 399145122F2A327700158671 /* Products */;
 					ProjectRef = 39912CC42F2A327700158671 /* gtest.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B150E2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391BFC612F5D9A2B00B4E4F8 /* gtest.xcodeproj */;
 				},
 				{
 					ProductGroup = 39A70CF82F205249001AC7E0 /* Products */;
@@ -14055,8 +15181,16 @@
 					ProjectRef = 393406612F174BCC00005B7A /* Hello Triangle.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14C02F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B55082F5D9A2B00B4E4F8 /* Hello Triangle.xcodeproj */;
+				},
+				{
 					ProductGroup = 390FF9FA2F1D0D8F0083430C /* Products */;
 					ProjectRef = 390F3A4B2F1D0D8F0083430C /* Hello Triangle.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0D42F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E20EA2F5DA8970067CE9A /* Hello Triangle.xcodeproj */;
 				},
 				{
 					ProductGroup = 39118C212F1CFA4000DEA7B1 /* Products */;
@@ -14107,6 +15241,10 @@
 					ProjectRef = 3991F0262F2A351400158671 /* hello-ar.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0D22F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E324E2F5DA8970067CE9A /* hello-ar.xcodeproj */;
+				},
+				{
 					ProductGroup = 39E8B2DD2F1DF6F7007A6CC4 /* Products */;
 					ProjectRef = 39E804642F1DF6F7007A6CC4 /* hello-ar.xcodeproj */;
 				},
@@ -14125,6 +15263,10 @@
 				{
 					ProductGroup = 392930602F1FAD4F006DB197 /* Products */;
 					ProjectRef = 392981E32F1FAD4F006DB197 /* hello-ar.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14A82F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B666C2F5D9A2B00B4E4F8 /* hello-ar.xcodeproj */;
 				},
 				{
 					ProductGroup = 39ACD94D2F2A373500B7BCBC /* Products */;
@@ -14251,8 +15393,16 @@
 					ProjectRef = 393422772F1882A500005B7A /* hello-gltf.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0A42F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E32692F5DA8970067CE9A /* hello-gltf.xcodeproj */;
+				},
+				{
 					ProductGroup = 396709522F1F4BEB007EBB04 /* Products */;
 					ProjectRef = 39675AB52F1F4BEB007EBB04 /* hello-gltf.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14F02F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B66872F5D9A2B00B4E4F8 /* hello-gltf.xcodeproj */;
 				},
 				{
 					ProductGroup = 390FFA2C2F1D0D8F0083430C /* Products */;
@@ -14367,6 +15517,10 @@
 					ProjectRef = 393422912F1882A500005B7A /* hello-pbr.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0982F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E32832F5DA8970067CE9A /* hello-pbr.xcodeproj */;
+				},
+				{
 					ProductGroup = 39350D5E2F396B8C00286479 /* Products */;
 					ProjectRef = 39355EF12F396B8C00286479 /* hello-pbr.xcodeproj */;
 				},
@@ -14389,6 +15543,10 @@
 				{
 					ProductGroup = 3935FC8D2F38ACD100286479 /* Products */;
 					ProjectRef = 39354E2E2F38ACD100286479 /* hello-pbr.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14CA2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B66A12F5D9A2B00B4E4F8 /* hello-pbr.xcodeproj */;
 				},
 				{
 					ProductGroup = 392D99522F1F47620079018B /* Products */;
@@ -14435,12 +15593,20 @@
 					ProjectRef = 39C019562F3742170088F2E6 /* hello-triangle.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14F22F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B66B62F5D9A2B00B4E4F8 /* hello-triangle.xcodeproj */;
+				},
+				{
 					ProductGroup = 39350D3C2F396B8C00286479 /* Products */;
 					ProjectRef = 39355F062F396B8C00286479 /* hello-triangle.xcodeproj */;
 				},
 				{
 					ProductGroup = 392981A92F1F80C3006DB197 /* Products */;
 					ProjectRef = 3929D3A62F1F80C3006DB197 /* hello-triangle.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0962F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E32982F5DA8970067CE9A /* hello-triangle.xcodeproj */;
 				},
 				{
 					ProductGroup = 399DC9BF2F3831830040E0E9 /* Products */;
@@ -14527,6 +15693,10 @@
 					ProjectRef = 399D1B8D2F3831830040E0E9 /* HelloCocoaPods.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B150A2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B66C82F5D9A2B00B4E4F8 /* HelloCocoaPods.xcodeproj */;
+				},
+				{
 					ProductGroup = 39350D0E2F396B8C00286479 /* Products */;
 					ProjectRef = 39355F182F396B8C00286479 /* HelloCocoaPods.xcodeproj */;
 				},
@@ -14607,6 +15777,10 @@
 					ProjectRef = 3911DE132F1CFA4000DEA7B1 /* HelloCocoaPods.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0A22F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E32AA2F5DA8970067CE9A /* HelloCocoaPods.xcodeproj */;
+				},
+				{
 					ProductGroup = 39351CAD2F3986FB00286479 /* Products */;
 					ProjectRef = 39356EB52F3986FB00286479 /* HelloCocoaPods.xcodeproj */;
 				},
@@ -14647,6 +15821,10 @@
 					ProjectRef = 393551922F396B8C00286479 /* HybridRendering.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14DA2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B59422F5D9A2B00B4E4F8 /* HybridRendering.xcodeproj */;
+				},
+				{
 					ProductGroup = 3935C16A2F397C6C00286479 /* Products */;
 					ProjectRef = 393505BA2F397C6C00286479 /* HybridRendering.xcodeproj */;
 				},
@@ -14677,6 +15855,10 @@
 				{
 					ProductGroup = 399DC9812F3831830040E0E9 /* Products */;
 					ProjectRef = 399D0E072F3831830040E0E9 /* HybridRendering.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0EC2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E25242F5DA8970067CE9A /* HybridRendering.xcodeproj */;
 				},
 				{
 					ProductGroup = 396708FE2F1F4BEB007EBB04 /* Products */;
@@ -14779,6 +15961,10 @@
 					ProjectRef = 39674A922F1F4BEB007EBB04 /* Indirect Command Buffers on GPU.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0E62F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E223A2F5DA8970067CE9A /* Indirect Command Buffers on GPU.xcodeproj */;
+				},
+				{
 					ProductGroup = 39D5D70E2F5C5C8B00C9FD6A /* Products */;
 					ProjectRef = 39D518AC2F5C5C8B00C9FD6A /* Indirect Command Buffers on GPU.xcodeproj */;
 				},
@@ -14831,6 +16017,10 @@
 					ProjectRef = 3929C3542F1F80C3006DB197 /* Indirect Command Buffers on GPU.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14BC2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B56582F5D9A2B00B4E4F8 /* Indirect Command Buffers on GPU.xcodeproj */;
+				},
+				{
 					ProductGroup = 392981C32F1F80C3006DB197 /* Products */;
 					ProjectRef = 3929C7AB2F1F80C3006DB197 /* LODwithFunctionSpecialization.xcodeproj */;
 				},
@@ -14873,6 +16063,10 @@
 				{
 					ProductGroup = 39ACD93B2F2A373500B7BCBC /* Products */;
 					ProjectRef = 39AC1F462F2A373500B7BCBC /* LODwithFunctionSpecialization.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14BE2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B5AAF2F5D9A2B00B4E4F8 /* LODwithFunctionSpecialization.xcodeproj */;
 				},
 				{
 					ProductGroup = 39919E9A2F2A351400158671 /* Products */;
@@ -14931,6 +16125,10 @@
 					ProjectRef = 393507272F397C6C00286479 /* LODwithFunctionSpecialization.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0902F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E26912F5DA8970067CE9A /* LODwithFunctionSpecialization.xcodeproj */;
+				},
+				{
 					ProductGroup = 396709102F1F4BEB007EBB04 /* Products */;
 					ProjectRef = 39674EE92F1F4BEB007EBB04 /* LODwithFunctionSpecialization.xcodeproj */;
 				},
@@ -14981,6 +16179,10 @@
 				{
 					ProductGroup = 3939314A2F1EFFAE0008B23D /* Products */;
 					ProjectRef = 393976882F1EFFAE0008B23D /* MeshShadersMetalCPP.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0F22F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E25D32F5DA8970067CE9A /* MeshShadersMetalCPP.xcodeproj */;
 				},
 				{
 					ProductGroup = 39340E062F174BCC00005B7A /* Products */;
@@ -15039,6 +16241,10 @@
 					ProjectRef = 390633DA2F36BBD9006C6F26 /* MeshShadersMetalCPP.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B15102F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B59F12F5D9A2B00B4E4F8 /* MeshShadersMetalCPP.xcodeproj */;
+				},
+				{
 					ProductGroup = 392D99542F1F47620079018B /* Products */;
 					ProjectRef = 392DDE312F1F47620079018B /* MeshShadersMetalCPP.xcodeproj */;
 				},
@@ -15053,6 +16259,10 @@
 				{
 					ProductGroup = 391BAF122F5D10DD00B4E4F8 /* Products */;
 					ProjectRef = 391BAEA72F5D10DD00B4E4F8 /* Metal4Basics.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14AC2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B14992F5D9A2B00B4E4F8 /* Metal4Basics.xcodeproj */;
 				},
 				{
 					ProductGroup = 39118C392F1CFA4000DEA7B1 /* Products */;
@@ -15073,6 +16283,10 @@
 				{
 					ProductGroup = 3935FC992F38ACD100286479 /* Products */;
 					ProjectRef = 3935FC262F38ACD100286479 /* Metal4Basics.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0DC2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394EE07B2F5DA8970067CE9A /* Metal4Basics.xcodeproj */;
 				},
 				{
 					ProductGroup = 39340DDC2F174BCC00005B7A /* Products */;
@@ -15187,6 +16401,10 @@
 					ProjectRef = 39A753062F205249001AC7E0 /* MetalDynamicLibraries.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14F82F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B5AD52F5D9A2B00B4E4F8 /* MetalDynamicLibraries.xcodeproj */;
+				},
+				{
 					ProductGroup = 3935C1282F397C6C00286479 /* Products */;
 					ProjectRef = 3935074D2F397C6C00286479 /* MetalDynamicLibraries.xcodeproj */;
 				},
@@ -15271,6 +16489,10 @@
 					ProjectRef = 39D51D292F5C5C8B00C9FD6A /* MetalDynamicLibraries.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0AA2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E26B72F5DA8970067CE9A /* MetalDynamicLibraries.xcodeproj */;
+				},
+				{
 					ProductGroup = 392981F92F1F80C3006DB197 /* Products */;
 					ProjectRef = 3929C7D12F1F80C3006DB197 /* MetalDynamicLibraries.xcodeproj */;
 				},
@@ -15289,6 +16511,10 @@
 				{
 					ProductGroup = 398073B12F1D0E46006F9DBC /* Products */;
 					ProjectRef = 3980B9BB2F1D0E46006F9DBC /* MetalDynamicLibraries.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14DE2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B5A562F5D9A2B00B4E4F8 /* MetalFastResourceLoading.xcodeproj */;
 				},
 				{
 					ProductGroup = 3991451C2F2A327700158671 /* Products */;
@@ -15371,6 +16597,10 @@
 					ProjectRef = 393541E32F38ACD100286479 /* MetalFastResourceLoading.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0CE2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E26382F5DA8970067CE9A /* MetalFastResourceLoading.xcodeproj */;
+				},
+				{
 					ProductGroup = 398073A32F1D0E46006F9DBC /* Products */;
 					ProjectRef = 3980B93C2F1D0E46006F9DBC /* MetalFastResourceLoading.xcodeproj */;
 				},
@@ -15409,6 +16639,10 @@
 				{
 					ProductGroup = 39118C2B2F1CFA4000DEA7B1 /* Products */;
 					ProjectRef = 3911D0BA2F1CFA4000DEA7B1 /* MetalFXUpscaling.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14E42F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B59632F5D9A2B00B4E4F8 /* MetalFXUpscaling.xcodeproj */;
 				},
 				{
 					ProductGroup = 3935FC7D2F38ACD100286479 /* Products */;
@@ -15499,6 +16733,10 @@
 					ProjectRef = 391BF3712F5D10DD00B4E4F8 /* MetalFXUpscaling.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0AC2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E25452F5DA8970067CE9A /* MetalFXUpscaling.xcodeproj */;
+				},
+				{
 					ProductGroup = 398073C12F1D0E46006F9DBC /* Products */;
 					ProjectRef = 3980B8492F1D0E46006F9DBC /* MetalFXUpscaling.xcodeproj */;
 				},
@@ -15511,12 +16749,20 @@
 					ProjectRef = 39355D142F3986FB00286479 /* MetalKitAndRenderingSetup.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14FA2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B55272F5D9A2B00B4E4F8 /* MetalKitAndRenderingSetup.xcodeproj */;
+				},
+				{
 					ProductGroup = 39340DF62F174BCC00005B7A /* Products */;
 					ProjectRef = 393406802F174BCC00005B7A /* MetalKitAndRenderingSetup.xcodeproj */;
 				},
 				{
 					ProductGroup = 3935FC752F38ACD100286479 /* Products */;
 					ProjectRef = 39353CB42F38ACD100286479 /* MetalKitAndRenderingSetup.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0EE2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E21092F5DA8970067CE9A /* MetalKitAndRenderingSetup.xcodeproj */;
 				},
 				{
 					ProductGroup = 3935B1F22F38C70A00286479 /* Products */;
@@ -15617,6 +16863,14 @@
 				{
 					ProductGroup = 39350D522F396B8C00286479 /* Products */;
 					ProjectRef = 393551282F396B8C00286479 /* ModernRenderer.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0E42F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E24BA2F5DA8970067CE9A /* ModernRenderer.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14E22F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B58D82F5D9A2B00B4E4F8 /* ModernRenderer.xcodeproj */;
 				},
 				{
 					ProductGroup = 399145442F2A327700158671 /* Products */;
@@ -15787,6 +17041,10 @@
 					ProjectRef = 39AC1A7E2F2A373500B7BCBC /* MultisampleAntialiasing.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14FC2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B55E72F5D9A2B00B4E4F8 /* MultisampleAntialiasing.xcodeproj */;
+				},
+				{
 					ProductGroup = 3935C12A2F397C6C00286479 /* Products */;
 					ProjectRef = 3935025F2F397C6C00286479 /* MultisampleAntialiasing.xcodeproj */;
 				},
@@ -15823,6 +17081,10 @@
 					ProjectRef = 3939727E2F1EFFAE0008B23D /* MultisampleAntialiasing.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0A02F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E21C92F5DA8970067CE9A /* MultisampleAntialiasing.xcodeproj */;
+				},
+				{
 					ProductGroup = 39350D562F396B8C00286479 /* Products */;
 					ProjectRef = 39354E372F396B8C00286479 /* MultisampleAntialiasing.xcodeproj */;
 				},
@@ -15837,6 +17099,10 @@
 				{
 					ProductGroup = 396708F82F1F4BEB007EBB04 /* Products */;
 					ProjectRef = 39674F782F1F4BEB007EBB04 /* OpenGL and Metal Interoperability.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B150C2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B5B3E2F5D9A2B00B4E4F8 /* OpenGL and Metal Interoperability.xcodeproj */;
 				},
 				{
 					ProductGroup = 39351CC12F3986FB00286479 /* Products */;
@@ -15899,6 +17165,10 @@
 					ProjectRef = 399D10032F3831830040E0E9 /* OpenGL and Metal Interoperability.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0D62F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E27202F5DA8970067CE9A /* OpenGL and Metal Interoperability.xcodeproj */;
+				},
+				{
 					ProductGroup = 390694F32F362D3C006C6F26 /* Products */;
 					ProjectRef = 3906DB2F2F362D3C006C6F26 /* OpenGL and Metal Interoperability.xcodeproj */;
 				},
@@ -15943,6 +17213,10 @@
 					ProjectRef = 39AC20C32F2A373500B7BCBC /* Post Processor.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0CC2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E280E2F5DA8970067CE9A /* Post Processor.xcodeproj */;
+				},
+				{
 					ProductGroup = 399DC9B32F3831830040E0E9 /* Products */;
 					ProjectRef = 399D10F12F3831830040E0E9 /* Post Processor.xcodeproj */;
 				},
@@ -15977,6 +17251,10 @@
 				{
 					ProductGroup = 39E8B2C52F1DF6F7007A6CC4 /* Products */;
 					ProjectRef = 39E8FA302F1DF6F7007A6CC4 /* Post Processor.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B15002F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B5C2C2F5D9A2B00B4E4F8 /* Post Processor.xcodeproj */;
 				},
 				{
 					ProductGroup = 39C0C7802F3742170088F2E6 /* Products */;
@@ -16075,6 +17353,10 @@
 					ProjectRef = 39291D422F1F82FB006DB197 /* RaytracingWithMotion.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0C82F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E24FD2F5DA8970067CE9A /* RaytracingWithMotion.xcodeproj */;
+				},
+				{
 					ProductGroup = 390694C12F362D3C006C6F26 /* Products */;
 					ProjectRef = 3906D90C2F362D3C006C6F26 /* RaytracingWithMotion.xcodeproj */;
 				},
@@ -16105,6 +17387,10 @@
 				{
 					ProductGroup = 39A70D062F205249001AC7E0 /* Products */;
 					ProjectRef = 39A7514C2F205249001AC7E0 /* RaytracingWithMotion.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14DC2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B591B2F5D9A2B00B4E4F8 /* RaytracingWithMotion.xcodeproj */;
 				},
 				{
 					ProductGroup = 39ACD97B2F2A373500B7BCBC /* Products */;
@@ -16247,12 +17533,20 @@
 					ProjectRef = 3935F5C52F38C70A00286479 /* ReflectionsWithLayerSelection.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0DE2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E245F2F5DA8970067CE9A /* ReflectionsWithLayerSelection.xcodeproj */;
+				},
+				{
 					ProductGroup = 39A7B42C2F1FD06C001AC7E0 /* Products */;
 					ProjectRef = 39A7F7C82F1FD06C001AC7E0 /* ReflectionsWithLayerSelection.xcodeproj */;
 				},
 				{
 					ProductGroup = 392981B52F1F80C3006DB197 /* Products */;
 					ProjectRef = 3929C5792F1F80C3006DB197 /* ReflectionsWithLayerSelection.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14D62F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B587D2F5D9A2B00B4E4F8 /* ReflectionsWithLayerSelection.xcodeproj */;
 				},
 				{
 					ProductGroup = 39351CEF2F3986FB00286479 /* Products */;
@@ -16301,6 +17595,10 @@
 				{
 					ProductGroup = 391BAEE22F5D10DD00B4E4F8 /* Products */;
 					ProjectRef = 391BA1B72F5D10DD00B4E4F8 /* SDL.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0A62F5DA8970067CE9A /* Products */;
+					ProjectRef = 394ED38B2F5DA8970067CE9A /* SDL.xcodeproj */;
 				},
 				{
 					ProductGroup = 392D99162F1F47620079018B /* Products */;
@@ -16355,6 +17653,10 @@
 					ProjectRef = 3906878E2F362D3C006C6F26 /* SDL.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14C22F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B07832F5D9A2B00B4E4F8 /* SDL.xcodeproj */;
+				},
+				{
 					ProductGroup = 3906EEA52F36BBD9006C6F26 /* Products */;
 					ProjectRef = 3906E1602F36BBD9006C6F26 /* SDL.xcodeproj */;
 				},
@@ -16387,6 +17689,10 @@
 					ProjectRef = 392D8BB72F1F47620079018B /* SDL.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14FE2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B07A92F5D9A2B00B4E4F8 /* SDL.xcodeproj */;
+				},
+				{
 					ProductGroup = 3929D8CE2F1F82FB006DB197 /* Products */;
 					ProjectRef = 3929CBC42F1F82FB006DB197 /* SDL.xcodeproj */;
 				},
@@ -16413,6 +17719,10 @@
 				{
 					ProductGroup = 39351CF12F3986FB00286479 /* Products */;
 					ProjectRef = 39350F962F3986FB00286479 /* SDL.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE09E2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394ED3652F5DA8970067CE9A /* SDL.xcodeproj */;
 				},
 				{
 					ProductGroup = 398073C32F1D0E46006F9DBC /* Products */;
@@ -16539,6 +17849,10 @@
 					ProjectRef = 3929749B2F1F80C3006DB197 /* SDL2test.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0A82F5DA8970067CE9A /* Products */;
+					ProjectRef = 394ED38D2F5DA8970067CE9A /* SDL2test.xcodeproj */;
+				},
+				{
 					ProductGroup = 39D5D74E2F5C5C8B00C9FD6A /* Products */;
 					ProjectRef = 39D5C9FF2F5C5C8B00C9FD6A /* SDL2test.xcodeproj */;
 				},
@@ -16549,6 +17863,10 @@
 				{
 					ProductGroup = 3991450C2F2A327700158671 /* Products */;
 					ProjectRef = 3991380E2F2A327700158671 /* SDL2test.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14D42F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B07AB2F5D9A2B00B4E4F8 /* SDL2test.xcodeproj */;
 				},
 				{
 					ProductGroup = 390694972F362D3C006C6F26 /* Products */;
@@ -16607,6 +17925,10 @@
 					ProjectRef = 392922FC2F1FAD4F006DB197 /* SDLTest.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0B62F5DA8970067CE9A /* Products */;
+					ProjectRef = 394ED3672F5DA8970067CE9A /* SDLTest.xcodeproj */;
+				},
+				{
 					ProductGroup = 390694EB2F362D3C006C6F26 /* Products */;
 					ProjectRef = 3906876A2F362D3C006C6F26 /* SDLTest.xcodeproj */;
 				},
@@ -16655,6 +17977,10 @@
 					ProjectRef = 39342A4D2F1882B900005B7A /* SDLTest.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14C42F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B07852F5D9A2B00B4E4F8 /* SDLTest.xcodeproj */;
+				},
+				{
 					ProductGroup = 39A70D0E2F205249001AC7E0 /* Products */;
 					ProjectRef = 39A7FFAA2F205249001AC7E0 /* SDLTest.xcodeproj */;
 				},
@@ -16695,12 +18021,20 @@
 					ProjectRef = 399DBC4A2F3831830040E0E9 /* SDLTest.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14CC2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B58FA2F5D9A2B00B4E4F8 /* SimplePathTracer.xcodeproj */;
+				},
+				{
 					ProductGroup = 3935C1522F397C6C00286479 /* Products */;
 					ProjectRef = 393505722F397C6C00286479 /* SimplePathTracer.xcodeproj */;
 				},
 				{
 					ProductGroup = 39A70CFC2F205249001AC7E0 /* Products */;
 					ProjectRef = 39A7512B2F205249001AC7E0 /* SimplePathTracer.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0B02F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E24DC2F5DA8970067CE9A /* SimplePathTracer.xcodeproj */;
 				},
 				{
 					ProductGroup = 39919EAC2F2A351400158671 /* Products */;
@@ -16819,8 +18153,16 @@
 					ProjectRef = 3935F76F2F38C70A00286479 /* SparseTextures.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0D82F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E26092F5DA8970067CE9A /* SparseTextures.xcodeproj */;
+				},
+				{
 					ProductGroup = 39D5D75C2F5C5C8B00C9FD6A /* Products */;
 					ProjectRef = 39D51C7B2F5C5C8B00C9FD6A /* SparseTextures.xcodeproj */;
+				},
+				{
+					ProductGroup = 391B14E62F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B5A272F5D9A2B00B4E4F8 /* SparseTextures.xcodeproj */;
 				},
 				{
 					ProductGroup = 398073CD2F1D0E46006F9DBC /* Products */;
@@ -16955,6 +18297,10 @@
 					ProjectRef = 39A7A6F62F1FD06C001AC7E0 /* TestiPhoneOS.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14F62F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B07B72F5D9A2B00B4E4F8 /* TestiPhoneOS.xcodeproj */;
+				},
+				{
 					ProductGroup = 391BAED62F5D10DD00B4E4F8 /* Products */;
 					ProjectRef = 391BA1C52F5D10DD00B4E4F8 /* TestiPhoneOS.xcodeproj */;
 				},
@@ -17019,6 +18365,10 @@
 					ProjectRef = 3935EF442F38ACD100286479 /* TestiPhoneOS.xcodeproj */;
 				},
 				{
+					ProductGroup = 394EE0B82F5DA8970067CE9A /* Products */;
+					ProjectRef = 394ED3992F5DA8970067CE9A /* TestiPhoneOS.xcodeproj */;
+				},
+				{
 					ProductGroup = 399DC9A12F3831830040E0E9 /* Products */;
 					ProjectRef = 399D0A3F2F3831830040E0E9 /* Texture Compute.xcodeproj */;
 				},
@@ -17079,6 +18429,10 @@
 					ProjectRef = 399185E92F2A327700158671 /* Texture Compute.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B15022F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B557A2F5D9A2B00B4E4F8 /* Texture Compute.xcodeproj */;
+				},
+				{
 					ProductGroup = 39C0C74A2F3742170088F2E6 /* Products */;
 					ProjectRef = 39C008262F3742170088F2E6 /* Texture Compute.xcodeproj */;
 				},
@@ -17109,6 +18463,10 @@
 				{
 					ProductGroup = 391BAED82F5D10DD00B4E4F8 /* Products */;
 					ProjectRef = 391BEF882F5D10DD00B4E4F8 /* Texture Compute.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0C02F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E215C2F5DA8970067CE9A /* Texture Compute.xcodeproj */;
 				},
 				{
 					ProductGroup = 39D5D74A2F5C5C8B00C9FD6A /* Products */;
@@ -17203,6 +18561,10 @@
 					ProjectRef = 3929D3CE2F1F80C3006DB197 /* transparent-rendering.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14C82F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B66DE2F5D9A2B00B4E4F8 /* transparent-rendering.xcodeproj */;
+				},
+				{
 					ProductGroup = 39ACD9932F2A373500B7BCBC /* Products */;
 					ProjectRef = 39AC2B692F2A373500B7BCBC /* transparent-rendering.xcodeproj */;
 				},
@@ -17221,6 +18583,10 @@
 				{
 					ProductGroup = 3906EEB92F36BBD9006C6F26 /* Products */;
 					ProjectRef = 390640BB2F36BBD9006C6F26 /* transparent-rendering.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0DA2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E32C02F5DA8970067CE9A /* transparent-rendering.xcodeproj */;
 				},
 				{
 					ProductGroup = 399DC9B12F3831830040E0E9 /* Products */;
@@ -17247,6 +18613,10 @@
 					ProjectRef = 3991E0C82F2A351400158671 /* VisibilityResultBuffer.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14EE2F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391B57022F5D9A2B00B4E4F8 /* VisibilityResultBuffer.xcodeproj */;
+				},
+				{
 					ProductGroup = 3929D9202F1F82FB006DB197 /* Products */;
 					ProjectRef = 39291B292F1F82FB006DB197 /* VisibilityResultBuffer.xcodeproj */;
 				},
@@ -17269,6 +18639,10 @@
 				{
 					ProductGroup = 39ACD9652F2A373500B7BCBC /* Products */;
 					ProjectRef = 39AC1B992F2A373500B7BCBC /* VisibilityResultBuffer.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0BE2F5DA8970067CE9A /* Products */;
+					ProjectRef = 394E22E42F5DA8970067CE9A /* VisibilityResultBuffer.xcodeproj */;
 				},
 				{
 					ProductGroup = 3980739F2F1D0E46006F9DBC /* Products */;
@@ -17371,12 +18745,20 @@
 					ProjectRef = 3929694B2F1F80C3006DB197 /* WidgetFramework.xcodeproj */;
 				},
 				{
+					ProductGroup = 391B14F42F5D9A2B00B4E4F8 /* Products */;
+					ProjectRef = 391BFC5B2F5D9A2B00B4E4F8 /* WidgetFramework.xcodeproj */;
+				},
+				{
 					ProductGroup = 399145302F2A327700158671 /* Products */;
 					ProjectRef = 39912CBE2F2A327700158671 /* WidgetFramework.xcodeproj */;
 				},
 				{
 					ProductGroup = 392D98FC2F1F47620079018B /* Products */;
 					ProjectRef = 392D808F2F1F47620079018B /* WidgetFramework.xcodeproj */;
+				},
+				{
+					ProductGroup = 394EE0F02F5DA8970067CE9A /* Products */;
+					ProjectRef = 394EC83D2F5DA8970067CE9A /* WidgetFramework.xcodeproj */;
 				},
 				{
 					ProductGroup = 39A7B43E2F1FD06C001AC7E0 /* Products */;
@@ -17524,6 +18906,10 @@
 					"$(HOME)/Documents/ozz-animation/build/src/animation/runtime",
 					"$(HOME)/Documents/ozz-animation/build/src/base",
 					"$(HOME)/Documents/ozz-animation/build/src/animation/offline",
+					"$(PROJECT_DIR)/Paloma\\ Engine/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-32",
+					"$(PROJECT_DIR)/Paloma\\ Engine/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-64",
+					"$(PROJECT_DIR)/Paloma\\ Engine/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-32",
+					"$(PROJECT_DIR)/Paloma\\ Engine/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-64",
 				);
 				MARKETING_VERSION = 1.0;
 				MTL_COMPILER_FLAGS = "-fmetal-enable-logging";
@@ -17584,6 +18970,10 @@
 					"$(HOME)/Documents/ozz-animation/build/src/animation/runtime",
 					"$(HOME)/Documents/ozz-animation/build/src/base",
 					"$(HOME)/Documents/ozz-animation/build/src/animation/offline",
+					"$(PROJECT_DIR)/Paloma\\ Engine/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-32",
+					"$(PROJECT_DIR)/Paloma\\ Engine/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-64",
+					"$(PROJECT_DIR)/Paloma\\ Engine/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-32",
+					"$(PROJECT_DIR)/Paloma\\ Engine/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-64",
 				);
 				MARKETING_VERSION = 1.0;
 				MTL_COMPILER_FLAGS = "-fmetal-enable-logging";

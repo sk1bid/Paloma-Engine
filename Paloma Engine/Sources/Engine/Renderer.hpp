@@ -20,6 +20,7 @@
 #include "Scene.hpp"
 #include "ozz/animation/runtime/animation.h"
 #include "ozz/animation/runtime/skeleton.h"
+#include "ImGui_ImplMetal4.hpp"
 #include <map>
 
 class RendererInterface : public MTK::ViewDelegate {
@@ -33,7 +34,7 @@ RendererInterface *CreateRenderer(MTL::Device *pDevice);
 class Metal4Renderer : public RendererInterface {
 public:
   Metal4Renderer(MTL::Device *pDevice);
-  virtual ~Metal4Renderer() override = default;
+  virtual ~Metal4Renderer() override;
 
   virtual void drawInMTKView(MTK::View *pView) override;
   virtual void drawableSizeWillChange(MTK::View *pView, CGSize size) override;

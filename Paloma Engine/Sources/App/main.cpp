@@ -8,6 +8,7 @@
 #include <cassert>
 
 #define NS_PRIVATE_IMPLEMENTATION
+#define APPKIT_PRIVATE_IMPLEMENTATION
 #define MTL_PRIVATE_IMPLEMENTATION
 #define MTK_PRIVATE_IMPLEMENTATION
 #define MTLFX_PRIVATE_IMPLEMENTATION
@@ -22,15 +23,23 @@
 #include "QuartzCore/QuartzCore.hpp"
 
 #include "Renderer.hpp"
+#include "imgui.h"
 
 extern "C" void setupInputHandlers();
 
 class MyAppDelegate : public NS::ApplicationDelegate {
 public:
-    virtual ~MyAppDelegate() override { delete _pRenderer; }
+    virtual ~MyAppDelegate() override { 
+        ImGui::DestroyContext();
+        delete _pRenderer; 
+    }
     
     virtual void
     applicationDidFinishLaunching(NS::Notification *pNotification) override {
+        IMGUI_CHECKVERSION();
+        ImGui::CreateContext();
+        ImGui::StyleColorsDark();
+
         CGRect frame = {{100, 100}, {1024, 768}};
         
         auto pDevice = NS::TransferPtr(MTL::CreateSystemDefaultDevice());
