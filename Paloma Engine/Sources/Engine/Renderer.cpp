@@ -124,6 +124,18 @@ Metal4Renderer::Metal4Renderer(MTL::Device *pDevice)
 
   _pMaterialsBuffer = new RingBuffer(64 * 1024, _pDevice.get());
 
+  // -- Register basic resources in residency set immediately --
+  {
+      std::vector<const MTL::Allocation *> initialAllocations;
+      for (int i = 0; i < kMaxFramesInFlight; i++) {
+          initialAllocations.push_back(reinterpret_cast<const MTL::Allocation *>(_pConstantBuffers[i]->getBuffer()));
+      }
+      initialAllocations.push_back(reinterpret_cast<const MTL::Allocation *>(_pMaterialsBuffer->getBuffer()));
+      _pResidencySet->addAllocations(initialAllocations.data(), initialAllocations.size());
+      _pCommandQueue->addResidencySet(_pResidencySet.get());
+      _pResidencySet->commit();
+  }
+
   _useSceneCamera = false;
   _currentSceneCameraIndex = 0;
 
@@ -144,7 +156,38 @@ Metal4Renderer::Metal4Renderer(MTL::Device *pDevice)
   _pDepthStencilStates[(uint32_t)AlphaMode::Blend] = NS::TransferPtr(
       _pDevice->newDepthStencilState(depthStencilDescriptor.get()));
 
+  // -- Overlay (UI, Transitions) --
+  depthStencilDescriptor->setDepthCompareFunction(MTL::CompareFunctionAlways);
+  depthStencilDescriptor->setDepthWriteEnabled(false);
+  _pDepthStencilStates[3] = NS::TransferPtr(
+      _pDevice->newDepthStencilState(depthStencilDescriptor.get()));
+
   _pFrameCompletionEvent->setSignaledValue(_frameIndex);
+
+  // -- Create Loading PSO --
+  {
+    auto pLoadingVert = NS::TransferPtr(_pLibrary->newFunction(NS::String::string("loading_vertex", NS::UTF8StringEncoding)));
+    auto pLoadingFrag = NS::TransferPtr(_pLibrary->newFunction(NS::String::string("loading_fragment", NS::UTF8StringEncoding)));
+    auto pLoadingDesc = NS::TransferPtr(MTL::RenderPipelineDescriptor::alloc()->init());
+    pLoadingDesc->setVertexFunction(pLoadingVert.get());
+    pLoadingDesc->setFragmentFunction(pLoadingFrag.get());
+    pLoadingDesc->colorAttachments()->object(0)->setPixelFormat(_colorPixelFormat);
+    pLoadingDesc->setDepthAttachmentPixelFormat(_depthStencilPixelFormat);
+    pLoadingDesc->setRasterSampleCount(_rasterSampleCount);
+
+    // Включаем смешивание для возможности плавного растворения (Fade Out)
+    auto colorAttachment = pLoadingDesc->colorAttachments()->object(0);
+    colorAttachment->setBlendingEnabled(true);
+    colorAttachment->setSourceRGBBlendFactor(MTL::BlendFactorSourceAlpha);
+    colorAttachment->setDestinationRGBBlendFactor(MTL::BlendFactorOneMinusSourceAlpha);
+    colorAttachment->setRgbBlendOperation(MTL::BlendOperationAdd);
+    colorAttachment->setSourceAlphaBlendFactor(MTL::BlendFactorSourceAlpha);
+    colorAttachment->setDestinationAlphaBlendFactor(MTL::BlendFactorOneMinusSourceAlpha);
+    colorAttachment->setAlphaBlendOperation(MTL::BlendOperationAdd);
+    
+    NS::Error* pError = nullptr;
+    _pLoadingPSO = NS::TransferPtr(_pDevice->newRenderPipelineState(pLoadingDesc.get(), &pError));
+  }
 
   dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0),
                  ^{
@@ -164,17 +207,19 @@ void Metal4Renderer::makeResources() {
   std::string envPathStr = getPath("kloppenheim_06_4k", "hdr");
   if (envPathStr.empty()) return;
 
-  Timer renderInitTimer;
+  _loadingProgress = 0.05f;
   _pScene.reset(new Scene());
   
-  // Загружаем 5 моделей в ряд
-  GLTFLoader::loadInto(_pScene.get(), getPath("bird", "glb"), _pDevice.get(), {-8, 0, 0}, {1, 1, 1}, "Bird_");
-  GLTFLoader::loadInto(_pScene.get(), getPath("CesiumMan", "glb"), _pDevice.get(), {-4, 0, 0}, {1, 1, 1}, "Cesium_");
-  GLTFLoader::loadInto(_pScene.get(), getPath("ham", "glb"), _pDevice.get(), {0, 0, 0}, {5, 5, 5}, "Ham_");
-  GLTFLoader::loadInto(_pScene.get(), getPath("drummer", "glb"), _pDevice.get(), {4, 0, 0}, {5, 5, 5}, "Drummer_");
-  GLTFLoader::loadInto(_pScene.get(), getPath("DamagedHelmet", "glb"), _pDevice.get(), {8, 0, 0}, {1, 1, 1}, "Helmet_");
+  auto loadModel = [&](const char* name, simd_float3 pos, simd_float3 scale, const char* prefix, float progBase) {
+      GLTFLoader::loadInto(_pScene.get(), getPath(name, "glb"), _pDevice.get(), pos, scale, prefix);
+      _loadingProgress = progBase;
+  };
 
-  double baseLoadMs = renderInitTimer.elapsedMs();
+  loadModel("bird", simd_make_float3(-8, 0, 0), simd_make_float3(1, 1, 1), "Bird_", 0.2f);
+  loadModel("CesiumMan", simd_make_float3(-4, 0, 0), simd_make_float3(1, 1, 1), "Cesium_", 0.4f);
+  loadModel("ham", simd_make_float3(0, 0, 0), simd_make_float3(5, 5, 5), "Ham_", 0.6f);
+  loadModel("drummer", simd_make_float3(4, 0, 0), simd_make_float3(5, 5, 5), "Drummer_", 0.8f);
+  loadModel("DamagedHelmet", simd_make_float3(8, 0, 0), simd_make_float3(1, 1, 1), "Helmet_", 0.9f);
 
   // Create triple-buffered skinning constants (initial capacity)
   _skinningConfiguredCapacity = 4096; // Increased for many models
@@ -187,7 +232,7 @@ void Metal4Renderer::makeResources() {
   Timer iblTimer;
   ImageBasedLight::generateImageBasedLight(
       envPathStr, _pDevice.get(),
-      [this, baseLoadMs, iblTimer](ImageBasedLight *pLight, NS::Error *pError) mutable {
+      [this, iblTimer](ImageBasedLight *pLight, NS::Error *pError) mutable {
         if (pError) return;
         
         _pScene->pLightingEnvironment = pLight;
@@ -292,8 +337,6 @@ void Metal4Renderer::makeSceneResourcesResident(Scene *scene) {
 
   _pCommandQueue->addResidencySet(_pResidencySet.get());
   _pResidencySet->commit();
-
-  _hasPreparedResources = true;
 }
 
 NS::SharedPtr<MTL::RenderPipelineState>
@@ -559,7 +602,21 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   if (frame++ % 60 == 0) {
   }
 
-  if (!_hasPreparedResources) {
+  if (!_isTransitioning) {
+    auto renderPassDescriptor = pView->currentMTL4RenderPassDescriptor();
+    if (renderPassDescriptor) {
+      renderLoadingScreen(renderPassDescriptor, pView);
+    }
+    // Если круг заполнил экран и ресурсы готовы — включаем режим перехода
+    if (_hasPreparedResources && _smoothProgress >= 1.0f) {
+        // Короткая пауза в 5 кадров
+        static int holdFrames = 0;
+        if (holdFrames++ > 5) {
+            _isTransitioning = true;
+            _transitionStartTime = (float)_time;
+            std::cout << "[Renderer] Starting Smooth Transition..." << std::endl;
+        }
+    }
     return;
   }
 
@@ -890,6 +947,9 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
     commandEncoder->popDebugGroup();
   }
 
+  // Рисуем белый оверлей поверх сцены, если идет переход
+  drawTransitionOverlay(commandEncoder, pView);
+
   commandEncoder->endEncoding();
 
   _pCommandBuffer->endCommandBuffer();
@@ -948,4 +1008,119 @@ void Metal4Renderer::buildJointMapping(Mesh *pMesh,
   std::cout << "Built mapping for mesh [" << pMesh->name
             << "] with skeleton: " << matched << " of "
             << pMesh->jointNames.size() << " bones matched." << std::endl;
+}
+
+void Metal4Renderer::drawTransitionOverlay(MTL4::RenderCommandEncoder *pEncoder, MTK::View *pView) {
+    if (!_pLoadingPSO || _transitionAlpha <= 0.0f) return;
+
+    // Рассчитываем прогресс перехода по времени (длительность 0.5 секунды)
+    float duration = 0.5f;
+    float elapsed = (float)_time - _transitionStartTime;
+    float normalizedTime = std::min(elapsed / duration, 1.0f);
+    
+    // Используем плавную кривую (Cubic Ease-Out), чтобы проявление было мягким в начале
+    // 1 - t^3
+    _transitionAlpha = 1.0f - (normalizedTime * normalizedTime * normalizedTime);
+
+    if (_transitionAlpha <= 0.001f) {
+        _transitionAlpha = 0.0f;
+        return;
+    }
+
+    pEncoder->setRenderPipelineState(_pLoadingPSO.get());
+    pEncoder->setDepthStencilState(_pDepthStencilStates[3].get());
+    
+    struct LoadingConstants {
+        float progress;
+        float time;
+        simd_float2 resolution;
+        float alpha;
+    } constants;
+
+    constants.progress = _smoothProgress;
+    constants.time = (float)_time;
+    constants.resolution = {(float)pView->drawableSize().width, (float)pView->drawableSize().height};
+    constants.alpha = _transitionAlpha;
+
+    RingBuffer *constantsBuffer = _pConstantBuffers[_frameIndex % kMaxFramesInFlight];
+    auto view = constantsBuffer->copy(constants);
+
+    pEncoder->setArgumentTable(_pFragmentArgumentTable.get(), MTL::RenderStageFragment);
+    _pFragmentArgumentTable->setAddress(view.gpuAddress(), 0);
+
+    pEncoder->drawPrimitives(MTL::PrimitiveTypeTriangle, (NS::UInteger)0, (NS::UInteger)3);
+}
+
+void Metal4Renderer::renderLoadingScreen(MTL4::RenderPassDescriptor *pDescriptor, MTK::View *pView) {
+    const auto frameIdx = _frameIndex % kMaxFramesInFlight;
+    auto allocator = _pCommandAllocators[frameIdx].get();
+    allocator->reset();
+
+    const auto currentTime = CACurrentMediaTime();
+    if (_lastRenderTime == 0) _lastRenderTime = currentTime;
+    const auto deltaTime = std::min(currentTime - _lastRenderTime, 0.05);
+    _lastRenderTime = currentTime;
+    _time += deltaTime;
+
+    _pCommandBuffer->beginCommandBuffer(allocator);
+    const auto commandEncoder = _pCommandBuffer->renderCommandEncoder(pDescriptor);
+
+    if (_pLoadingPSO) {
+        commandEncoder->setRenderPipelineState(_pLoadingPSO.get());
+        
+        float target = _loadingProgress.load();
+        // Если ресурсы готовы, цель ВСЕГДА 1.0
+        if (_hasPreparedResources) target = 1.0f;
+
+        float speed = _hasPreparedResources ? 0.15f : 0.05f;
+        
+        float diff = target - _smoothProgress;
+        _smoothProgress += diff * speed;
+
+        // Если ресурсы готовы, гарантируем движение вперед
+        if (_hasPreparedResources && _smoothProgress < 1.0f) {
+            _smoothProgress += 0.01f; 
+        }
+
+        // Логируем, если застряли (раз в 60 кадров)
+        static int stuckCounter = 0;
+        if (stuckCounter++ % 60 == 0) {
+            std::cout << "[Loading] Smooth: " << _smoothProgress << " Target: " << target << " Ready: " << (_hasPreparedResources ? "YES" : "NO") << std::endl;
+        }
+
+        // Если круг математически закрыл экран (1.0), даем ему еще чуть-чуть запаса для Fade Out
+        if (_hasPreparedResources && _smoothProgress >= 1.0f) {
+            _smoothProgress = 1.0f;
+        }
+
+        struct LoadingConstants {
+            float progress;
+            float time;
+            simd_float2 resolution;
+            float alpha;
+        } constants;
+
+        constants.progress = _smoothProgress;
+        constants.time = (float)_time;
+        constants.resolution = {(float)pView->drawableSize().width, (float)pView->drawableSize().height};
+        constants.alpha = 1.0f; // В фазе загрузки альфа всегда 1
+
+        RingBuffer *constantsBuffer = _pConstantBuffers[frameIdx];
+        auto view = constantsBuffer->copy(constants);
+
+        commandEncoder->setArgumentTable(_pFragmentArgumentTable.get(), MTL::RenderStageFragment);
+        _pFragmentArgumentTable->setAddress(view.gpuAddress(), 0);
+
+        commandEncoder->drawPrimitives(MTL::PrimitiveTypeTriangle, (NS::UInteger)0, (NS::UInteger)3);
+    }
+
+    commandEncoder->endEncoding();
+    _pCommandBuffer->endCommandBuffer();
+
+    const auto drawable = pView->currentDrawable();
+    const MTL4::CommandBuffer *pCmdBufs[] = {_pCommandBuffer.get()};
+    _pCommandQueue->commit(pCmdBufs, 1);
+    _pCommandQueue->signalDrawable(drawable);
+    drawable->present();
+    _frameIndex++;
 }

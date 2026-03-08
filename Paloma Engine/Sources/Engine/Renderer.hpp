@@ -49,6 +49,9 @@ private:
   void updateScene(float deltaTime);
   void buildJointMapping(Mesh *pMesh, const ozz::animation::Skeleton *pSkeleton);
 
+  void renderLoadingScreen(MTL4::RenderPassDescriptor *pDescriptor, MTK::View *pView);
+  void drawTransitionOverlay(MTL4::RenderCommandEncoder *pEncoder, MTK::View *pView);
+
 private:
   NS::SharedPtr<MTL::Device> _pDevice;
   NS::SharedPtr<MTL4::CommandQueue> _pCommandQueue;
@@ -64,11 +67,18 @@ private:
   NS::SharedPtr<MTL4::ArgumentTable> _pVertexArgumentTable;
   NS::SharedPtr<MTL4::ArgumentTable> _pFragmentArgumentTable;
 
+  NS::SharedPtr<MTL::RenderPipelineState> _pLoadingPSO;
+  std::atomic<float> _loadingProgress{0.0f};
+  float _smoothProgress = 0.0f;
+  float _transitionAlpha = 1.0f;
+  float _transitionStartTime = 0.0f;
+  bool _isTransitioning = false;
+
   MTL::PixelFormat _colorPixelFormat;
   MTL::PixelFormat _depthStencilPixelFormat;
   uint32_t _rasterSampleCount;
 
-  NS::SharedPtr<MTL::DepthStencilState> _pDepthStencilStates[3];
+  NS::SharedPtr<MTL::DepthStencilState> _pDepthStencilStates[4];
 
   static constexpr uint64_t kMaxFramesInFlight = 3;
   std::shared_ptr<Scene> _pScene;
