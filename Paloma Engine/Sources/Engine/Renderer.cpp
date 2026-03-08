@@ -123,6 +123,9 @@ Metal4Renderer::Metal4Renderer(MTL::Device *pDevice)
 
   _pMaterialsBuffer = new RingBuffer(64 * 1024, _pDevice.get());
 
+  _useSceneCamera = false;
+  _currentSceneCameraIndex = 0;
+
   // -- Create Depth Stencil States --
   auto depthStencilDescriptor =
       NS::TransferPtr(MTL::DepthStencilDescriptor::alloc()->init());
@@ -152,7 +155,7 @@ void Metal4Renderer::makeResources() {
   auto *pBundle = NS::Bundle::mainBundle();
 
   auto *pScenePathNS = pBundle->pathForResource(
-      NS::String::string("bird", NS::UTF8StringEncoding),
+      NS::String::string("drummer", NS::UTF8StringEncoding),
       NS::String::string("glb", NS::UTF8StringEncoding));
 
   auto *pEnvPathNS = pBundle->pathForResource(

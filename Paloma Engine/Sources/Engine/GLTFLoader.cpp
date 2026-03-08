@@ -228,9 +228,51 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
         }
     }
 
+    // Load Universal Node Animations (TRS) - restored from previous commits
+    for (size_t i = 0; i < data->animations_count; ++i) {
+        const auto& gltfAnim = data->animations[i];
+        AnimationResource anim;
+        anim.name = gltfAnim.name ? gltfAnim.name : "Animation_" + std::to_string(i);
+
+        for (size_t sIdx = 0; sIdx < gltfAnim.samplers_count; ++sIdx) {
+            const auto& gltfSampler = gltfAnim.samplers[sIdx];
+            AnimationSampler sampler;
+            
+            // Загрузка временных меток
+            sampler.inputTimes.resize(gltfSampler.input->count);
+            for (size_t t = 0; t < gltfSampler.input->count; ++t) {
+                cgltf_accessor_read_float(gltfSampler.input, t, &sampler.inputTimes[t], 1);
+            }
+            if (!sampler.inputTimes.empty()) {
+                anim.duration = std::max(anim.duration, sampler.inputTimes.back());
+            }
+
+            // Загрузка значений (TRS)
+            sampler.outputValues.resize(gltfSampler.output->count);
+            for (size_t v = 0; v < gltfSampler.output->count; ++v) {
+                float raw[4] = {0,0,0,1};
+                cgltf_accessor_read_float(gltfSampler.output, v, raw, cgltf_num_components(gltfSampler.output->type));
+                sampler.outputValues[v] = {raw[0], raw[1], raw[2], raw[3]};
+            }
+            anim.samplers.push_back(sampler);
+        }
+
+        for (size_t cIdx = 0; cIdx < gltfAnim.channels_count; ++cIdx) {
+            const auto& gltfChannel = gltfAnim.channels[cIdx];
+            if (!gltfChannel.target_node) continue;
+
+            AnimationChannel channel;
+            channel.samplerIndex = (int)cgltf_animation_sampler_index(&gltfAnim, gltfChannel.sampler);
+            
+            // Мы заполним targetEntity позже, после создания nodeMap
+            anim.channels.push_back(channel);
+        }
+        scene->animations.push_back(anim);
+    }
+
     scene->rootEntity = registry.create();
     registry.emplace<NameComponent>(scene->rootEntity, NameComponent{"SceneRoot"});
-    TransformComponent rootTC; rootTC.scale = {10.0f, 10.0f, 10.0f}; rootTC.isDirty = true;
+    TransformComponent rootTC; rootTC.scale = {1.0f, 1.0f, 1.0f}; rootTC.isDirty = true;
     registry.emplace<TransformComponent>(scene->rootEntity, rootTC);
     registry.emplace<WorldTransformComponent>(scene->rootEntity);
     registry.emplace<HierarchyComponent>(scene->rootEntity);
@@ -314,6 +356,36 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
             rootHierarchy.children.push_back(entity);
             registry.get<HierarchyComponent>(entity).parent = scene->rootEntity;
         }
+    }
+
+    // Finalize Universal Animations: link target nodes to entities
+    for (size_t i = 0; i < data->animations_count; ++i) {
+        const auto& gltfAnim = data->animations[i];
+        auto &sceneAnim = scene->animations[i];
+        
+        for (size_t cIdx = 0; cIdx < gltfAnim.channels_count; ++cIdx) {
+            const auto& gltfChannel = gltfAnim.channels[cIdx];
+            if (!gltfChannel.target_node) continue;
+            
+            auto &channel = sceneAnim.channels[cIdx];
+            if (nodeMap.count(gltfChannel.target_node)) {
+                channel.targetEntity = nodeMap[gltfChannel.target_node];
+                
+                // Map path
+                if (gltfChannel.target_path == cgltf_animation_path_type_translation) channel.targetPath = AnimationPath::Translation;
+                else if (gltfChannel.target_path == cgltf_animation_path_type_rotation) channel.targetPath = AnimationPath::Rotation;
+                else if (gltfChannel.target_path == cgltf_animation_path_type_scale) channel.targetPath = AnimationPath::Scale;
+            }
+        }
+    }
+
+    // Auto-play the first animation if present
+    if (!scene->animations.empty()) {
+        auto& player = registry.emplace<AnimationPlayerComponent>(scene->rootEntity);
+        player.animationIndex = 0;
+        player.isPlaying = true;
+        player.loop = true;
+        std::cout << "[Loader] Auto-playing universal animation: " << scene->animations[0].name << std::endl;
     }
 
     log << "  - Animations & ECS setup: " << animTimer.elapsedMs() << "ms\n";

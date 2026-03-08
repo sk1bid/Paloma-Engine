@@ -78,7 +78,7 @@ private:
   RingBuffer *_pMaterialsBuffer;
   uint64_t _frameIndex = 0;
 
-  bool _useSceneCamera = true;
+  bool _useSceneCamera = false;
   int _currentSceneCameraIndex = 0;
 
   // Animation

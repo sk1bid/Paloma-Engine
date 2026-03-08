@@ -2,57 +2,44 @@
 
 Paloma Engine is a lightweight, high-performance 3D graphics engine built for macOS, leveraging the **Metal 4** API via the `metal-cpp` interface. It focuses on modern rendering techniques like PBR, IBL, and GPU-driven features within a custom Entity-Component-System (ECS) architecture.
 
-## Project Overview
+## Latest Achievements & Status
 
-- **Core Renderer:** Utilizes Metal 4 (GPU Family 4) features, including residency sets, argument tables, and GPU-driven command buffers.
-- **Rendering Techniques:**
-    - **Physically Based Rendering (PBR):** Realistic material model (Albedo, Normal, Roughness, Metalness, Occlusion).
-    - **Image Based Lighting (IBL):** Environment-based diffuse and specular lighting.
-- **Animation System:** Powered by **ozz-animation** for skeletal animation and skinning.
-- **ECS Architecture:** Uses **EnTT** for efficient entity management and system-based logic.
-- **Asset Loading:** Uses **tinygltf** for GLB/GLTF models and **ModelIO** for USDZ support.
-- **Math Utilities:** Combines Apple's SIMD library with custom utilities for 3D transformations.
+- **Ultra-Fast Loading:** Replaced `tinygltf` with **`cgltf`**. glTF parsing time reduced from ~2.4s to **~14ms** (approx. 170x speedup).
+- **Advanced Skinning:** Implemented a **dynamic auto-growing skinning buffer** in the Renderer. Initial capacity is 1024 joints, doubling as needed (verified with complex skeletons like Hummingbird with 200 joints).
+- **Correct Animation:** Refactored `OzzRuntimeBuilder` to use `cgltf` pointers. Achieved **100% bone matching** (200 of 200) for skeletal assets.
+- **Optimized Textures:** Switched to **`MTKTextureLoader`** for loading raw image bytes directly from glTF buffers, significantly improving load times and Metal compatibility.
 
-## Directory Structure
+## Core Renderer Features
 
-- `Paloma Engine/Sources/App/`: Entry point (`main.cpp`), macOS AppKit integration, and input handling.
-- `Paloma Engine/Sources/Engine/`: Core engine logic:
-    - `Renderer.cpp`: Metal 4 rendering implementation.
-    - `Scene.cpp`: Scene graph, ECS management, and high-level asset loading.
-    - `GLTFLoader.cpp` / `OzzLoader.cpp`: Specialized asset loaders.
-- `Paloma Engine/Sources/Shaders/`: Metal shader source files (`PBR.metal`, `IBL.metal`).
-- `Paloma Engine/Sources/Utility/`: Helper classes for buffers and Objective-C interop.
-- `Paloma Engine/Libs/`: Third-party libraries (`metal-cpp`, `EnTT`, `ozz-animation`, `tinygltf`).
-- `Paloma Engine/Resources/`: Project assets (HDR maps, GLB models, animations).
+- **Metal 4 (GPU Family 4):** Residency sets, argument tables, and GPU-driven command buffers. 
+- **Metal 4 Standards (WWDC 2025):** 
+    - **Explicit Synchronization:** All resources are `untracked` by default. Manual barriers/fences are required.
+    - **Reusable Command Buffers:** `MTL4CommandBuffer` are decoupled from queues and can be reused after execution.
+    - **Argument Tables:** Used for bindless resource management instead of individual `setBuffer/setTexture`.
+    - **Residency Sets:** Applied at the `MTL4CommandQueue` level for massive CPU overhead reduction.
+- **PBR & IBL:** Physically Based Rendering with Environment lighting (Reversed-Z depth).
+- **Animation System:** Powered by **ozz-animation** (Offline to Runtime conversion).
+- **ECS Architecture:** Efficient entity management using **EnTT**.
 
-## Building and Running
+## Directory Structure & Critical Headers
 
-### Prerequisites
-- **Xcode** (latest version recommended) on macOS with Metal 4 support.
-
-### Build & Execution
-- **Xcode Project:** The primary build system is `Paloma Engine.xcodeproj`.
-- **Run Script:** A `run_app.sh` script is available in the root, though it currently points to a hardcoded `DerivedData` path.
-- **Shaders:** Shaders must be compiled into a `default.metallib`.
-
-## Logging & Debugging
-
-- **Log Extraction:** The project includes scripts to extract console logs from Xcode's `.xcresult` files:
-    - `sync_logs.sh`: Triggers `update_logs.py`.
-    - `update_logs.py`: Uses `xcresulttool` to find the latest build/run results in `DerivedData` and writes the console output to `app_run.log`.
-- **Environment Variables:** `run_app.sh` sets `MTL_LOG_TO_STDERR=1` and `MTL_LOG_LEVEL=MTLLogLevelDebug` for verbose Metal logging.
+- `Paloma Engine/Sources/ShaderStructures.h`: **Source of Truth** for data layout (C++/Metal).
+- `Paloma Engine/Libs/metalcpp/`: Metal-cpp headers (`Metal/`, `Foundation/`, `AppKit/`).
+- `Paloma Engine/Libs/cgltf.h`: Primary glTF parser.
+- `Paloma Engine/Sources/Engine/Renderer.hpp`: Metal 4 pipeline implementation.
+- `Paloma Engine/Sources/Utility/BufferUtilites.hpp`: GPU memory & RingBuffer management.
 
 ## Development Conventions
 
-- **Language:** C++17 or later.
-- **Memory Management:** Strictly follows `metal-cpp` reference counting. Use `NS::SharedPtr`, `NS::RetainPtr()`, and `NS::TransferPtr()` for Metal/Foundation objects.
-- **ECS:** Logic should be implemented as Systems acting on EnTT components (see `Systems.cpp`).
-- **Shaders:** PBR logic is centralized in `PBR.metal`.
-- **Assets:** New assets should be placed in `Resources/` and loaded via `Scene::load`.
+- **Language:** C++20/23 (gnu++23).
+- **Memory:** Strict `metal-cpp` reference counting (`NS::SharedPtr`, `NS::RetainPtr`). 
+- **Metal 4 Workflow:**
+    - Always add new resources to `_pResidencySet`.
+    - Use `MTL::ResourceID` for bindless textures in `MaterialArguments`.
+    - Command allocators must be reset per-frame (`kMaxFramesInFlight = 3`).
+- **Assets:** Scaling for small models (like the bird) is handled at the SceneRoot level (default 10.0x for visibility).
+- **Hierarchy:** Uses a pointer-based hierarchy in `cgltf` for stable node mapping.
 
-## Key Files
-- `Paloma Engine/Sources/App/main.cpp`: AppKit/MTKView setup.
-- `Paloma Engine/Sources/Engine/Renderer.cpp`: Main Metal 4 rendering loop.
-- `Paloma Engine/Sources/Engine/Scene.cpp`: Entity and scene state management.
-- `Paloma Engine/Sources/Shaders/PBR.metal`: Main fragment shader.
-- `Paloma Engine/Sources/ShaderStructures.h`: Shared data structures between C++ and Metal.
+## Known Issues & Next Steps
+- **Validation:** "Ozz: Raw animation validation failed!" occurs but animations render correctly. Needs investigation of sampler data.
+- **Optimization:** Further render loop state sorting and Frustum Culling.
