@@ -27,7 +27,7 @@ inline void updateWorldTransforms(entt::registry &registry,
 
   // Если TRS изменились, пересобираем локальную матрицу
   if (transform->isDirty) {
-      simd_float4x4 T = matrix4x4_translation(transform->translation);
+      simd_float4x4 T = matrix4x4_translation(transform->position);
       simd_float4x4 R = simd_matrix4x4(transform->rotation);
       simd_float4x4 S = matrix4x4_scale(transform->scale);
       

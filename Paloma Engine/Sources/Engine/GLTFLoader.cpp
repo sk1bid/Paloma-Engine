@@ -229,7 +229,7 @@ void GLTFLoader::loadInto(Scene *scene, const std::string &path, MTL::Device *pD
         OzzSkinData sd = OzzRuntimeBuilder::buildSkeleton(data, (int)i);
         if (sd.skeleton) {
             for (size_t a = 0; a < data->animations_count; a++) {
-                auto anim = OzzRuntimeBuilder::buildAnimation(data, (int)a, *sd.skeleton, sd.nodeToJoint);
+                auto anim = OzzRuntimeBuilder::buildAnimation(data, (int)a, *sd.skeleton, sd.nodeToJoint, sd.nameToJoint);
                 if (anim) sd.animations.push_back(std::move(anim));
             }
             ozzSkinDatas.push_back(std::move(sd));
@@ -273,7 +273,7 @@ void GLTFLoader::loadInto(Scene *scene, const std::string &path, MTL::Device *pD
     // Model Root Entity
     entt::entity modelRoot = registry.create();
     registry.emplace<NameComponent>(modelRoot, NameComponent{namePrefix.empty() ? "ModelRoot" : namePrefix});
-    TransformComponent rootTC; rootTC.translation = offset; rootTC.scale = scale; rootTC.isDirty = true;
+    TransformComponent rootTC; rootTC.position = offset; rootTC.scale = scale; rootTC.isDirty = true;
     registry.emplace<TransformComponent>(modelRoot, rootTC);
     registry.emplace<WorldTransformComponent>(modelRoot);
     registry.emplace<HierarchyComponent>(modelRoot);
@@ -300,7 +300,7 @@ void GLTFLoader::loadInto(Scene *scene, const std::string &path, MTL::Device *pD
         TransformComponent tc; tc.scale = {1.0f, 1.0f, 1.0f};
         if (node.has_matrix) { tc.local = toSimdMatrix(node.matrix); tc.isDirty = false; }
         else {
-            if (node.has_translation) tc.translation = {node.translation[0], node.translation[1], node.translation[2]};
+            if (node.has_translation) tc.position = {node.translation[0], node.translation[1], node.translation[2]};
             if (node.has_rotation) tc.rotation = simd_quaternion(node.rotation[0], node.rotation[1], node.rotation[2], node.rotation[3]);
             if (node.has_scale) tc.scale = {node.scale[0], node.scale[1], node.scale[2]};
             tc.isDirty = true;

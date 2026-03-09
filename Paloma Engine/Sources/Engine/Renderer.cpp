@@ -46,7 +46,8 @@ RendererInterface *CreateRenderer(MTL::Device *pDevice) {
 }
 
 Metal4Renderer::Metal4Renderer(MTL::Device *pDevice)
-    : _pDevice(NS::RetainPtr(pDevice)) {
+    : _pDevice(NS::RetainPtr(pDevice)), _pScene(std::make_shared<Scene>()), _pPhysicsSystem(std::make_unique<Paloma::PhysicsSystem>()) {
+  _pPhysicsSystem->Init();
 
   ImGui_ImplMetal4_Init(_pDevice.get());
 
@@ -589,6 +590,9 @@ void Metal4Renderer::updateScene(float deltaTime) {
   if (!_pScene)
     return;
 
+  // Обновляем физику
+  _pPhysicsSystem->Update(deltaTime, _pScene->registry);
+
   // Обновляем новую систему анимации нод
   updateUniversalAnimationSystem(_pScene.get(), deltaTime);
 
@@ -670,10 +674,9 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   io.DeltaTime = (float)deltaTime > 0.0f ? (float)deltaTime : 1.0f/60.0f;
 
   ImGui::NewFrame();
-  ImGui::ShowDemoWindow(); 
+  drawEngineUI(pView, (float)deltaTime);
 
   // Reversed-Z: clear depth to 0.0
-
   renderPassDescriptor->depthAttachment()->setClearDepth(0.0);
   if (_frameIndex >= kMaxFramesInFlight) {
     const auto valueToWait = _frameIndex - kMaxFramesInFlight + 1;
@@ -1016,18 +1019,17 @@ void Metal4Renderer::buildJointMapping(Mesh *pMesh,
   int matched = 0;
   for (size_t i = 0; i < pMesh->jointNames.size(); ++i) {
     const std::string &boneName = pMesh->jointNames[i];
+    bool found = false;
     for (int j = 0; j < pSkeleton->num_joints(); ++j) {
       if (boneName == pSkeleton->joint_names()[j]) {
         pMesh->jointRemapping[i] = j;
         matched++;
+        found = true;
         break;
       }
     }
   }
-
-  std::cout << "Built mapping for mesh [" << pMesh->name
-            << "] with skeleton: " << matched << " of "
-            << pMesh->jointNames.size() << " bones matched." << std::endl;
+  std::cout << "[Renderer] Joint Mapping: matched " << matched << " of " << pMesh->jointNames.size() << " joints." << std::endl;
 }
 
 void Metal4Renderer::drawTransitionOverlay(MTL4::RenderCommandEncoder *pEncoder, MTK::View *pView) {
@@ -1144,4 +1146,74 @@ void Metal4Renderer::renderLoadingScreen(MTL4::RenderPassDescriptor *pDescriptor
     _pCommandQueue->signalDrawable(drawable);
     drawable->present();
     _frameIndex++;
+}
+
+void Metal4Renderer::drawEngineUI(MTK::View *pView, float deltaTime) {
+    ImGui::Begin("Paloma Engine Debug");
+
+    if (ImGui::CollapsingHeader("Performance", ImGuiTreeNodeFlags_DefaultOpen)) {
+        ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
+        ImGui::Text("Frame Time: %.3f ms", 1000.0f / ImGui::GetIO().Framerate);
+        ImGui::Text("Frame Index: %llu", _frameIndex);
+    }
+
+    if (ImGui::CollapsingHeader("Renderer Settings", ImGuiTreeNodeFlags_DefaultOpen)) {
+        ImGui::Checkbox("Use Scene Camera", &_useSceneCamera);
+        ImGui::Text("Sample Count: %d", _rasterSampleCount);
+    }
+
+    if (_pScene && ImGui::CollapsingHeader("Scene Hierarchy", ImGuiTreeNodeFlags_DefaultOpen)) {
+        static entt::entity selected = entt::null;
+
+        if (ImGui::BeginChild("Hierarchy", ImVec2(0, 200), true)) {
+            auto view = _pScene->registry.view<NameComponent>();
+            for (auto entity : view) {
+                auto &name = view.get<NameComponent>(entity).name;
+                bool isSelected = (selected == entity);
+                
+                // Используем указатель на энтити для гарантированной уникальности ID
+                ImGui::PushID((int)entity);
+                if (ImGui::Selectable(name.c_str(), isSelected)) {
+                    selected = entity;
+                }
+                ImGui::PopID();
+            }
+            ImGui::EndChild();
+        }
+
+        if (selected != entt::null && _pScene->registry.valid(selected)) {
+            ImGui::Separator();
+            ImGui::Text("Inspector");
+            
+            if (auto* nameComp = _pScene->registry.try_get<NameComponent>(selected)) {
+                ImGui::Text("Name: %s", nameComp->name.c_str());
+            }
+
+            if (auto* transform = _pScene->registry.try_get<TransformComponent>(selected)) {
+                float pos[3] = { transform->position.x, transform->position.y, transform->position.z };
+                if (ImGui::DragFloat3("Position", pos, 0.1f)) {
+                    transform->position = { pos[0], pos[1], pos[2] };
+                    transform->isDirty = true;
+                }
+
+                float sc[3] = { transform->scale.x, transform->scale.y, transform->scale.z };
+                if (ImGui::DragFloat3("Scale", sc, 0.1f)) {
+                    transform->scale = { sc[0], sc[1], sc[2] };
+                    transform->isDirty = true;
+                }
+            }
+
+            if (auto* animator = _pScene->registry.try_get<AnimatorComponent>(selected)) {
+                ImGui::Separator();
+                ImGui::Text("Animation");
+                if (animator->pAnimation) {
+                    const char* animName = animator->pAnimation->name();
+                    ImGui::Text("Current: %s", (animName && animName[0]) ? animName : "Default");
+                    ImGui::Text("Time: %.2f / %.2f", animator->player.getCurrentTime(), animator->player.getDuration());
+                }
+            }
+        }
+    }
+
+    ImGui::End();
 }

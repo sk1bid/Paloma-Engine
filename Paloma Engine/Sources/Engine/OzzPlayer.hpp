@@ -26,6 +26,9 @@ public:
     return _jointMatrices;
   }
   int getJointCount() const { return _skeleton ? _skeleton->num_joints() : 0; }
+  
+  float getCurrentTime() const { return _currentTime; }
+  float getDuration() const { return _animation ? _animation->duration() : 0.0f; }
 
 private:
   const ozz::animation::Skeleton *_skeleton = nullptr;

@@ -21,6 +21,7 @@
 #include "ozz/animation/runtime/animation.h"
 #include "ozz/animation/runtime/skeleton.h"
 #include "ImGui_ImplMetal4.hpp"
+#include "PhysicsSystem.hpp"
 #include <map>
 
 class RendererInterface : public MTK::ViewDelegate {
@@ -52,6 +53,7 @@ private:
 
   void renderLoadingScreen(MTL4::RenderPassDescriptor *pDescriptor, MTK::View *pView);
   void drawTransitionOverlay(MTL4::RenderCommandEncoder *pEncoder, MTK::View *pView);
+  void drawEngineUI(MTK::View *pView, float deltaTime);
 
 private:
   NS::SharedPtr<MTL::Device> _pDevice;
@@ -101,4 +103,5 @@ private:
   double _lastRenderTime = 0.0;
   double _time = 0.0;
   std::map<entt::entity, uint32_t> _entityToJointOffset;
+  std::unique_ptr<Paloma::PhysicsSystem> _pPhysicsSystem;
 };

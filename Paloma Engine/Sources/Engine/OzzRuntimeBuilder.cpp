@@ -89,6 +89,7 @@ OzzSkinData OzzRuntimeBuilder::buildSkeleton(const cgltf_data* data, int skinInd
     if (result.skeleton) {
         for (int i = 0; i < result.skeleton->num_joints(); ++i) {
             std::string jointName = result.skeleton->joint_names()[i];
+            result.nameToJoint[jointName] = i; // Сохраняем имя -> индекс
             for (size_t j = 0; j < skin.joints_count; ++j) {
                 if (skin.joints[j]->name && std::string(skin.joints[j]->name) == jointName) {
                     result.nodeToJoint[skin.joints[j]] = i;
@@ -106,7 +107,8 @@ OzzSkinData OzzRuntimeBuilder::buildSkeleton(const cgltf_data* data, int skinInd
 ozz::unique_ptr<ozz::animation::Animation> OzzRuntimeBuilder::buildAnimation(
     const cgltf_data* data, int animIndex,
     const ozz::animation::Skeleton& skeleton,
-    const std::unordered_map<const cgltf_node*, int>& nodeToJoint) {
+    const std::unordered_map<const cgltf_node*, int>& nodeToJoint,
+    const std::unordered_map<std::string, int>& nameToJoint) {
 
     if (animIndex < 0 || (size_t)animIndex >= data->animations_count) return nullptr;
 
@@ -120,9 +122,19 @@ ozz::unique_ptr<ozz::animation::Animation> OzzRuntimeBuilder::buildAnimation(
 
     for (size_t i = 0; i < gltfAnim.channels_count; ++i) {
         const auto& channel = gltfAnim.channels[i];
-        if (!channel.target_node || nodeToJoint.find(channel.target_node) == nodeToJoint.end()) continue;
+        if (!channel.target_node) continue;
 
-        int jointIdx = nodeToJoint.at(channel.target_node);
+        int jointIdx = -1;
+        // 1. Поиск по указателю на ноду
+        if (nodeToJoint.count(channel.target_node)) {
+            jointIdx = nodeToJoint.at(channel.target_node);
+        } 
+        // 2. Поиск по имени ноды (важно для Mixamo)
+        else if (channel.target_node->name && nameToJoint.count(channel.target_node->name)) {
+            jointIdx = nameToJoint.at(channel.target_node->name);
+        }
+
+        if (jointIdx == -1) continue;
         auto& track = raw_anim.tracks[jointIdx];
         
         const auto& sampler = *channel.sampler;

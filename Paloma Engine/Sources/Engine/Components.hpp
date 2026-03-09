@@ -2,8 +2,6 @@
 //  Components.hpp
 //  Paloma Engine
 //
-//  Created by Artem on 07.02.2026.
-//
 
 #pragma once
 #include <string>
@@ -21,13 +19,36 @@ struct NameComponent {
     std::string name;
 };
 
+// Системное решение для хранения 3D векторов:
+// Структура гарантирует адресуемость полей для ImGui и совместимость с simd_float3
+struct simd_packed_float3 {
+    float x, y, z;
+
+    // Конструкторы для удобства
+    simd_packed_float3() : x(0), y(0), z(0) {}
+    simd_packed_float3(float _x, float _y, float _z) : x(_x), y(_y), z(_z) {}
+    simd_packed_float3(simd_float3 v) : x(v.x), y(v.y), z(v.z) {}
+
+    // Автоматическое преобразование в математический simd_float3
+    operator simd_float3() const { return {x, y, z}; }
+};
+
 struct TransformComponent {
-    simd_float3 translation = {0, 0, 0};
-    simd_quatf  rotation = simd_quaternion(0.0f, 0.0f, 0.0f, 1.0f); // x, y, z, w
-    simd_float3 scale = {1, 1, 1};
+    simd_packed_float3 position;
+    simd_quatf  rotation = simd_quaternion(0.0f, 0.0f, 0.0f, 1.0f);
+    simd_packed_float3 scale = {1, 1, 1};
     
     simd_float4x4 local = matrix_identity_float4x4;
     bool isDirty = true;
+};
+
+#include <Jolt/Jolt.h>
+#include <Jolt/Physics/Body/BodyID.h>
+#include <Jolt/Physics/Body/MotionType.h>
+
+struct RigidBodyComponent {
+    JPH::BodyID bodyID;
+    JPH::EMotionType motionType;
 };
 
 struct WorldTransformComponent {

@@ -73,7 +73,7 @@ void updateUniversalAnimationSystem(Scene* pScene, float deltaTime) {
                 case AnimationPath::Translation: {
                     simd_float3 v0 = simd_make_float3(sampler.outputValues[idx0]);
                     simd_float3 v1 = simd_make_float3(sampler.outputValues[idx1]);
-                    transform->translation = vector_lerp(v0, v1, factor);
+                    transform->position = vector_lerp(v0, v1, factor);
                     transform->isDirty = true;
                     break;
                 }
