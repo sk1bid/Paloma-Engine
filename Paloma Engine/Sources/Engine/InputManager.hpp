@@ -1,3 +1,4 @@
+#pragma once
 //
 //  InputManager.hpp
 //  Paloma Engine

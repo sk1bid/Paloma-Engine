@@ -23,6 +23,9 @@
 #include "QuartzCore/QuartzCore.hpp"
 
 #include "Renderer.hpp"
+#include "Application.hpp"
+#include "StateManager.hpp"
+#include "SandboxState.hpp"
 #include "imgui.h"
 
 extern "C" void setupInputHandlers();
@@ -31,7 +34,7 @@ class MyAppDelegate : public NS::ApplicationDelegate {
 public:
     virtual ~MyAppDelegate() override { 
         ImGui::DestroyContext();
-        delete _pRenderer; 
+        Paloma::Application::Get().Shutdown();
     }
     
     virtual void
@@ -50,21 +53,23 @@ public:
                                                              NS::WindowStyleMaskResizable,
                                                              NS::BackingStoreBuffered, false));
         
-        _pRenderer = CreateRenderer(pDevice.get());
+        // Инициализируем приложение
+        Paloma::Application::Get().Init(pDevice.get());
+        auto* pRenderer = Paloma::Application::Get().GetRenderer();
         
         auto pMtkView = MTK::View::alloc()->init(frame, pDevice.get());
-        pMtkView->setDelegate(_pRenderer);
+        pMtkView->setDelegate(pRenderer);
         
-        _pRenderer->configure(pMtkView);
+        pRenderer->configure(pMtkView);
         
         _pWindow->setContentView(pMtkView);
-        _pWindow->setTitle(
-                           NS::String::string("Paloma Engine", NS::UTF8StringEncoding));
+        _pWindow->setTitle(NS::String::string("Paloma Engine", NS::UTF8StringEncoding));
         _pWindow->makeKeyAndOrderFront(nullptr);
         
+        // Устанавливаем SandboxState
+        Paloma::StateManager::Get().SwitchState(std::make_unique<Paloma::SandboxState>());
         
         setupInputHandlers();
-        
         pMtkView->release();
     }
     
@@ -75,7 +80,6 @@ public:
     
 private:
     NS::SharedPtr<NS::Window> _pWindow;
-    RendererInterface *_pRenderer = nullptr;
 };
 
 int main(int argc, char *argv[]) {

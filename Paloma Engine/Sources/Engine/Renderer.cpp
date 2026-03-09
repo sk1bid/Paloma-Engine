@@ -10,6 +10,7 @@
 #include "ImageBasedLight.hpp"
 #include "ShaderStructures.h"
 #include "Systems.hpp"
+#include "StateManager.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <chrono>
@@ -46,7 +47,7 @@ RendererInterface *CreateRenderer(MTL::Device *pDevice) {
 }
 
 Metal4Renderer::Metal4Renderer(MTL::Device *pDevice)
-    : _pDevice(NS::RetainPtr(pDevice)), _pScene(std::make_shared<Scene>()), _pPhysicsSystem(std::make_unique<Paloma::PhysicsSystem>()) {
+    : _pDevice(NS::RetainPtr(pDevice)), _pActiveScene(nullptr), _pPhysicsSystem(std::make_unique<Paloma::PhysicsSystem>()) {
   _pPhysicsSystem->Init();
 
   ImGui_ImplMetal4_Init(_pDevice.get());
@@ -191,109 +192,10 @@ Metal4Renderer::Metal4Renderer(MTL::Device *pDevice)
     NS::Error* pError = nullptr;
     _pLoadingPSO = NS::TransferPtr(_pDevice->newRenderPipelineState(pLoadingDesc.get(), &pError));
   }
-
-  dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0),
-                 ^{
-                   makeResources();
-                 });
 }
 
 Metal4Renderer::~Metal4Renderer() {
     ImGui_ImplMetal4_Shutdown();
-}
-
-void Metal4Renderer::makeResources() {
-  auto *pBundle = NS::Bundle::mainBundle();
-
-  auto getPath = [&](const char* name, const char* ext) -> std::string {
-      auto* pathNS = pBundle->pathForResource(NS::String::string(name, NS::UTF8StringEncoding),
-                                              NS::String::string(ext, NS::UTF8StringEncoding));
-      return pathNS ? pathNS->utf8String() : "";
-  };
-
-  std::string envPathStr = getPath("kloppenheim_06_4k", "hdr");
-  if (envPathStr.empty()) return;
-
-  _loadingProgress = 0.05f;
-  _pScene.reset(new Scene());
-  
-  auto loadModel = [&](const char* name, simd_float3 pos, simd_float3 scale, const char* prefix, float progBase) {
-      GLTFLoader::loadInto(_pScene.get(), getPath(name, "glb"), _pDevice.get(), pos, scale, prefix);
-      _loadingProgress = progBase;
-  };
-
-  loadModel("bird", simd_make_float3(-8, 0, 0), simd_make_float3(1, 1, 1), "Bird_", 0.2f);
-  loadModel("CesiumMan", simd_make_float3(-4, 0, 0), simd_make_float3(1, 1, 1), "Cesium_", 0.4f);
-  loadModel("ham", simd_make_float3(0, 0, 0), simd_make_float3(5, 5, 5), "Ham_", 0.6f);
-  loadModel("drummer", simd_make_float3(4, 0, 0), simd_make_float3(5, 5, 5), "Drummer_", 0.8f);
-  loadModel("DamagedHelmet", simd_make_float3(8, 0, 0), simd_make_float3(1, 1, 1), "Helmet_", 0.9f);
-
-  // Create triple-buffered skinning constants (initial capacity)
-  _skinningConfiguredCapacity = 4096; // Increased for many models
-  const size_t skinningBufferSize = _skinningConfiguredCapacity * sizeof(simd_float4x4);
-  for (int i = 0; i < kMaxFramesInFlight; i++) {
-    _pSkinningBuffers.push_back(NS::TransferPtr(_pDevice->newBuffer(
-        skinningBufferSize, MTL::ResourceStorageModeShared)));
-  }
-
-  Timer iblTimer;
-  ImageBasedLight::generateImageBasedLight(
-      envPathStr, _pDevice.get(),
-      [this, iblTimer](ImageBasedLight *pLight, NS::Error *pError) mutable {
-        if (pError) return;
-        
-        _pScene->pLightingEnvironment = pLight;
-        if (_pScene->pLightingEnvironment) _pScene->pLightingEnvironment->intensity = 3.0f;
-
-        _pScene->lights.push_back(Light());
-
-        // Настройка PSO и материалов для всех сущностей в объединенной сцене
-        auto view = _pScene->registry.view<MeshComponent>();
-        for (auto [entity, meshComp] : view.each()) {
-          auto &mesh = meshComp.mesh;
-          if (!mesh) continue;
-
-          if (_pScene->registry.all_of<SkeletonComponent>(entity)) {
-            auto &skel = _pScene->registry.get<SkeletonComponent>(entity);
-            buildJointMapping(mesh.get(), skel.pSkeleton);
-          }
-
-          for (auto &material : mesh->materials) {
-            material.pRenderPipelineState = makePipelineState(mesh.get(), &material);
-
-            MaterialConstants constants;
-            constants.opacityFactor = material.opacity.factor;
-            constants.baseColorFactor = {material.baseColor.factor.x, material.baseColor.factor.y, material.baseColor.factor.z, 1.0f};
-            constants.metallicFactor = material.metalness.factor;
-            constants.roughnessFactor = material.roughness.factor;
-            constants.emissiveFactor = material.emissive.factor;
-            constants.alphaCutoff = material.alphaThreshold;
-            constants.normalScale = material.normal.factor;
-            constants.occlusionStrength = material.occlusion.factor;
-            
-            MaterialArguments args;
-            args.constants = constants;
-            auto getID = [](const NS::SharedPtr<MTL::Texture> &t) { return t ? t->gpuResourceID() : MTL::ResourceID{0}; };
-            args.baseColorTexture = getID(material.baseColor.pTexture);
-            args.normalTexture = getID(material.normal.pTexture);
-            args.emissiveTexture = getID(material.emissive.pTexture);
-            args.roughnessTexture = getID(material.roughness.pTexture);
-            args.metalnessTexture = getID(material.metalness.pTexture);
-            args.occlusionTexture = getID(material.occlusion.pTexture);
-            args.opacityTexture = getID(material.opacity.pTexture);
-            
-            if (_pMaterialsBuffer) material.bufferView = _pMaterialsBuffer->copy(args);
-          }
-        }
-
-        _camera.position = {0, 2, 20}; // Further back to see all 5 models
-        _camera.nearZ = 0.01f;
-        _camera.farZ = 500.0f;
-        _flyCamera.lookAt({0, 0, 0});
-
-        makeSceneResourcesResident(_pScene.get());
-        _hasPreparedResources = true;
-      });
 }
 
 void Metal4Renderer::makeSceneResourcesResident(Scene *scene) {
@@ -371,7 +273,7 @@ Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial) {
   int occlusionUVSet = pMaterial->occlusion.mappingChannel;
   int opacityUVSet = pMaterial->opacity.mappingChannel;
 
-  bool useIBL = (_pScene->pLightingEnvironment != nullptr);
+  bool useIBL = (_pActiveScene->pLightingEnvironment != nullptr);
 
   uint32_t alphaMode = (uint32_t)pMaterial->alphaMode;
   NS::SharedPtr<MTL::FunctionConstantValues> functionConstants;
@@ -538,103 +440,37 @@ Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial) {
       renderPipelineDescriptor.get(), nullptr, &pError));
 }
 
-void Metal4Renderer::updateCamera(float deltaTime) {
-  InputManager& input = InputManager::shared();
-
-  // Состояние клавиш для разового нажатия
-  static bool spaceWasPressed = false;
-  static bool leftWasPressed = false;
-  static bool rightWasPressed = false;
-  
-  bool spaceIsPressed = input.isKeyPressed(49);
-  bool leftIsPressed = input.isKeyPressed(123);
-  bool rightIsPressed = input.isKeyPressed(124);
-
-  if (spaceIsPressed && !spaceWasPressed) {
-      _useSceneCamera = !_useSceneCamera;
-      std::cout << "Camera Mode: " << (_useSceneCamera ? "SCENE" : "FREE") << std::endl;
-  }
-  
-  if (_useSceneCamera && _pScene) {
-      auto cameraView = _pScene->registry.view<CameraComponent>();
-      int cameraCount = (int)cameraView.size();
-      
-      if (cameraCount > 0) {
-          if (leftIsPressed && !leftWasPressed) {
-              _currentSceneCameraIndex = (_currentSceneCameraIndex - 1 + cameraCount) % cameraCount;
-              std::cout << "Switched to Scene Camera Index: " << _currentSceneCameraIndex << std::endl;
-          }
-          if (rightIsPressed && !rightWasPressed) {
-              _currentSceneCameraIndex = (_currentSceneCameraIndex + 1) % cameraCount;
-              std::cout << "Switched to Scene Camera Index: " << _currentSceneCameraIndex << std::endl;
-          }
-      }
-  }
-
-  spaceWasPressed = spaceIsPressed;
-  leftWasPressed = leftIsPressed;
-  rightWasPressed = rightIsPressed;
-
-  // FlyCamera обновляется всегда, чтобы вы могли начать полет в любой момент
-  _flyCamera.update(deltaTime, input);
-  input.resetMouseDelta();
-
-  if (!_useSceneCamera) {
-      matrix_float4x4 viewMatrix = _flyCamera.viewMatrix();
-      matrix_float4x4 worldMatrix = simd_inverse(viewMatrix);
-      _camera.setTransform(worldMatrix);
-  }
-}
-
-void Metal4Renderer::updateScene(float deltaTime) {
-  if (!_pScene)
-    return;
-
-  // Обновляем физику
-  _pPhysicsSystem->Update(deltaTime, _pScene->registry);
-
-  // Обновляем новую систему анимации нод
-  updateUniversalAnimationSystem(_pScene.get(), deltaTime);
-
-  // Обновляем старую систему скелетной анимации
-  updateAnimationSystem(_pScene->registry, deltaTime);
-
-  // Обновляем мировые трансформации через ECS
-  if (_pScene->rootEntity != entt::null) {
-    updateWorldTransforms(_pScene->registry, _pScene->rootEntity);
-  }
-}
-
 void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   auto pPool = NS::TransferPtr(NS::AutoreleasePool::alloc()->init());
 
-  static int frame = 0;
-  if (frame++ % 60 == 0) {
-  }
+  const auto currentTime = CACurrentMediaTime();
+  if (_lastRenderTime == 0.0) _lastRenderTime = currentTime;
+  const auto deltaTime = std::min(currentTime - _lastRenderTime, 0.05);
+  // Мы не обновляем _lastRenderTime здесь, чтобы логика загрузки и основной отрисовки видела одинаковое время
+  
+  // -- State Manager Integration --
+  Paloma::StateManager::Get().Update((float)deltaTime);
 
   if (!_isTransitioning) {
     auto renderPassDescriptor = pView->currentMTL4RenderPassDescriptor();
     if (renderPassDescriptor) {
       renderLoadingScreen(renderPassDescriptor, pView);
     }
-    // Если круг заполнил экран и ресурсы готовы — включаем режим перехода
     if (_hasPreparedResources && _smoothProgress >= 1.0f) {
-        // Короткая пауза в 5 кадров
         static int holdFrames = 0;
         if (holdFrames++ > 5) {
             _isTransitioning = true;
             _transitionStartTime = (float)_time;
-            std::cout << "[Renderer] Starting Smooth Transition..." << std::endl;
         }
     }
     return;
   }
 
   if (!_iblReady) {
-    if (_pScene && _pScene->pLightingEnvironment &&
-        _pScene->pLightingEnvironment->readyEvent) {
+    if (_pActiveScene && _pActiveScene->pLightingEnvironment &&
+        _pActiveScene->pLightingEnvironment->readyEvent) {
 
-      if (_pScene->pLightingEnvironment->readyEvent->signaledValue() >= 1) {
+      if (_pActiveScene->pLightingEnvironment->readyEvent->signaledValue() >= 1) {
         _iblReady = true;
       } else {
         return;
@@ -646,14 +482,9 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
 
   auto renderPassDescriptor = pView->currentMTL4RenderPassDescriptor();
   if (!renderPassDescriptor) {
-
     return;
   }
   
-  const auto currentTime = CACurrentMediaTime();
-  if (_lastRenderTime == 0)
-    _lastRenderTime = currentTime;
-  const auto deltaTime = std::min(currentTime - _lastRenderTime, 0.05);
   _lastRenderTime = currentTime;
   _time += deltaTime;
 
@@ -674,7 +505,9 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   io.DeltaTime = (float)deltaTime > 0.0f ? (float)deltaTime : 1.0f/60.0f;
 
   ImGui::NewFrame();
-  drawEngineUI(pView, (float)deltaTime);
+  
+  // -- State UI --
+  Paloma::StateManager::Get().DrawUI();
 
   // Reversed-Z: clear depth to 0.0
   renderPassDescriptor->depthAttachment()->setClearDepth(0.0);
@@ -685,8 +518,8 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
 
   // 1. Calculate total joints needed this frame
   uint32_t totalNeededJoints = 0;
-  if (_pScene) {
-    auto animView = _pScene->registry.view<AnimatorComponent, SkeletonComponent, MeshComponent>();
+  if (_pActiveScene) {
+    auto animView = _pActiveScene->registry.view<AnimatorComponent, SkeletonComponent, MeshComponent>();
     for (auto [ent, animator, skeleton, mc] : animView.each()) {
       totalNeededJoints += (uint32_t)mc.mesh->jointRemapping.size();
     }
@@ -704,18 +537,18 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
       _pSkinningBuffers.push_back(NS::TransferPtr(_pDevice->newBuffer(newSize, MTL::ResourceStorageModeShared)));
     }
     // Update residency set since buffers changed
-    makeSceneResourcesResident(_pScene.get());
+    makeSceneResourcesResident(_pActiveScene);
   }
 
   // 3. Upload joint matrices
   uint32_t currentGlobalJointOffset = 0;
   _entityToJointOffset.clear();
 
-  if (_pScene && totalNeededJoints > 0) {
+  if (_pActiveScene && totalNeededJoints > 0) {
     auto skinBuffer = _pSkinningBuffers[_frameIndex % kMaxFramesInFlight].get();
     simd_float4x4 *gpuMatrices = (simd_float4x4 *)skinBuffer->contents();
 
-    auto animView = _pScene->registry.view<AnimatorComponent, SkeletonComponent, MeshComponent>();
+    auto animView = _pActiveScene->registry.view<AnimatorComponent, SkeletonComponent, MeshComponent>();
     for (auto [ent, animator, skeleton, mc] : animView.each()) {
       const auto &animatedMatrices = animator.player.getJointMatrices();
       Mesh *mesh = mc.mesh.get();
@@ -739,9 +572,6 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
     _pVertexArgumentTable->setAddress(skinBuffer->gpuAddress(), vertexBufferSkinning);
   }
 
-  updateScene(deltaTime);
-  updateCamera(deltaTime);
-
   matrix_float4x4 viewMatrix = _camera.viewMatrix();
   float fov = _camera.fieldOfViewDegrees;
   float nearZ = _camera.nearZ;
@@ -749,8 +579,8 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   simd_float3 cameraPos = _camera.position;
 
   // Пытаемся найти нужную камеру в ECS
-  if (_pScene && _useSceneCamera) {
-      auto cameraView = _pScene->registry.view<CameraComponent, WorldTransformComponent>();
+  if (_pActiveScene && _useSceneCamera) {
+      auto cameraView = _pActiveScene->registry.view<CameraComponent, WorldTransformComponent>();
       int counter = 0;
       for (auto entity : cameraView) {
           if (counter == _currentSceneCameraIndex) {
@@ -792,7 +622,7 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   commandEncoder->setArgumentTable(_pFragmentArgumentTable.get(),
                                    MTL::RenderStageFragment);
 
-  auto lightView = constantsBuffer->copy(_pScene->lights);
+  auto lightView = constantsBuffer->copy(_pActiveScene->lights);
   _pFragmentArgumentTable->setAddress(lightView.gpuAddress(),
                                       fragmentBufferLights);
 
@@ -815,18 +645,18 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   frameConstants.viewProjectionMatrix = viewProjectionMatrix;
   frameConstants.environmentRotation = matrix_identity_float3x3;
 
-  if (_pScene->pLightingEnvironment) {
+  if (_pActiveScene->pLightingEnvironment) {
     frameConstants.environmentIntensity =
-        _pScene->pLightingEnvironment->intensity;
+        _pActiveScene->pLightingEnvironment->intensity;
     frameConstants.specularEnvironmentMipCount =
-        (uint32_t)_pScene->pLightingEnvironment->specularMipLevelCount;
+        (uint32_t)_pActiveScene->pLightingEnvironment->specularMipLevelCount;
   } else {
     frameConstants.environmentIntensity = 1.0f;
     frameConstants.specularEnvironmentMipCount = 1;
   }
 
   frameConstants.cameraPosition = cameraPos;
-  frameConstants.activeLightCount = (uint32_t)_pScene->lights.size();
+  frameConstants.activeLightCount = (uint32_t)_pActiveScene->lights.size();
 
   auto frameView = constantsBuffer->copy(frameConstants);
 
@@ -839,7 +669,7 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   drawCalls.reserve(100);
 
   auto meshView =
-      _pScene->registry.view<MeshComponent, WorldTransformComponent, NameComponent>();
+      _pActiveScene->registry.view<MeshComponent, WorldTransformComponent, NameComponent>();
   
   for (auto [entity, meshComp, worldTransform, nameComp] : meshView.each()) {
     auto &mesh = meshComp.mesh;
@@ -880,7 +710,7 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
               return leftSort < rightSort;
             });
 
-  if (auto ibl = _pScene->pLightingEnvironment) {
+  if (auto ibl = _pActiveScene->pLightingEnvironment) {
     _pCommandQueue->wait(ibl->readyEvent.get(), 1);
 
     _pFragmentArgumentTable->setTexture(
@@ -1146,74 +976,4 @@ void Metal4Renderer::renderLoadingScreen(MTL4::RenderPassDescriptor *pDescriptor
     _pCommandQueue->signalDrawable(drawable);
     drawable->present();
     _frameIndex++;
-}
-
-void Metal4Renderer::drawEngineUI(MTK::View *pView, float deltaTime) {
-    ImGui::Begin("Paloma Engine Debug");
-
-    if (ImGui::CollapsingHeader("Performance", ImGuiTreeNodeFlags_DefaultOpen)) {
-        ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
-        ImGui::Text("Frame Time: %.3f ms", 1000.0f / ImGui::GetIO().Framerate);
-        ImGui::Text("Frame Index: %llu", _frameIndex);
-    }
-
-    if (ImGui::CollapsingHeader("Renderer Settings", ImGuiTreeNodeFlags_DefaultOpen)) {
-        ImGui::Checkbox("Use Scene Camera", &_useSceneCamera);
-        ImGui::Text("Sample Count: %d", _rasterSampleCount);
-    }
-
-    if (_pScene && ImGui::CollapsingHeader("Scene Hierarchy", ImGuiTreeNodeFlags_DefaultOpen)) {
-        static entt::entity selected = entt::null;
-
-        if (ImGui::BeginChild("Hierarchy", ImVec2(0, 200), true)) {
-            auto view = _pScene->registry.view<NameComponent>();
-            for (auto entity : view) {
-                auto &name = view.get<NameComponent>(entity).name;
-                bool isSelected = (selected == entity);
-                
-                // Используем указатель на энтити для гарантированной уникальности ID
-                ImGui::PushID((int)entity);
-                if (ImGui::Selectable(name.c_str(), isSelected)) {
-                    selected = entity;
-                }
-                ImGui::PopID();
-            }
-            ImGui::EndChild();
-        }
-
-        if (selected != entt::null && _pScene->registry.valid(selected)) {
-            ImGui::Separator();
-            ImGui::Text("Inspector");
-            
-            if (auto* nameComp = _pScene->registry.try_get<NameComponent>(selected)) {
-                ImGui::Text("Name: %s", nameComp->name.c_str());
-            }
-
-            if (auto* transform = _pScene->registry.try_get<TransformComponent>(selected)) {
-                float pos[3] = { transform->position.x, transform->position.y, transform->position.z };
-                if (ImGui::DragFloat3("Position", pos, 0.1f)) {
-                    transform->position = { pos[0], pos[1], pos[2] };
-                    transform->isDirty = true;
-                }
-
-                float sc[3] = { transform->scale.x, transform->scale.y, transform->scale.z };
-                if (ImGui::DragFloat3("Scale", sc, 0.1f)) {
-                    transform->scale = { sc[0], sc[1], sc[2] };
-                    transform->isDirty = true;
-                }
-            }
-
-            if (auto* animator = _pScene->registry.try_get<AnimatorComponent>(selected)) {
-                ImGui::Separator();
-                ImGui::Text("Animation");
-                if (animator->pAnimation) {
-                    const char* animName = animator->pAnimation->name();
-                    ImGui::Text("Current: %s", (animName && animName[0]) ? animName : "Default");
-                    ImGui::Text("Time: %.2f / %.2f", animator->player.getCurrentTime(), animator->player.getDuration());
-                }
-            }
-        }
-    }
-
-    ImGui::End();
 }

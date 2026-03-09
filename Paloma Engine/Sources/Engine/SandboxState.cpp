@@ -1,0 +1,267 @@
+//
+//  SandboxState.cpp
+//  Paloma Engine
+//
+//  Created by Gemini CLI on 08.03.2026.
+//
+
+#include "SandboxState.hpp"
+#include "Application.hpp"
+#include "GLTFLoader.hpp"
+#include "ImageBasedLight.hpp"
+#include "Systems.hpp"
+#include "InputManager.hpp"
+#include "imgui.h"
+#include "Foundation/Foundation.hpp"
+#include "Components.hpp"
+#include <iostream>
+#include <chrono>
+
+namespace Paloma {
+
+struct Timer {
+    std::chrono::high_resolution_clock::time_point start;
+    Timer() { start = std::chrono::high_resolution_clock::now(); }
+    double elapsedMs() {
+        auto now = std::chrono::high_resolution_clock::now();
+        return std::chrono::duration<double, std::milli>(now - start).count();
+    }
+};
+
+void SandboxState::OnEnter() {
+    _pScene = std::make_shared<Scene>();
+    _pPhysicsSystem = std::make_unique<PhysicsSystem>();
+    _pPhysicsSystem->Init();
+
+    // Синхронизируем со стейт-менеджером и рендерером
+    Application::Get().GetRenderer()->setScene(_pScene.get());
+    
+    loadModels();
+}
+
+void SandboxState::loadModels() {
+    auto* pRenderer = Application::Get().GetRenderer();
+    auto* pDevice = Application::Get().GetDevice();
+    auto* pBundle = NS::Bundle::mainBundle();
+
+    auto getPath = [&](const char* name, const char* ext) -> std::string {
+        auto* pathNS = pBundle->pathForResource(NS::String::string(name, NS::UTF8StringEncoding),
+                                                NS::String::string(ext, NS::UTF8StringEncoding));
+        return pathNS ? pathNS->utf8String() : "";
+    };
+
+    std::string envPathStr = getPath("kloppenheim_06_4k", "hdr");
+    if (envPathStr.empty()) return;
+
+    _loadingProgress = 0.05f;
+    pRenderer->setLoadingProgress(0.05f);
+
+    auto loadModel = [&](const char* name, simd_float3 pos, simd_float3 scale, const char* prefix, float progBase) {
+        GLTFLoader::loadInto(_pScene.get(), getPath(name, "glb"), pDevice, pos, scale, prefix);
+        _loadingProgress = progBase;
+        pRenderer->setLoadingProgress(progBase);
+    };
+
+    // Оригинальный список моделей
+    loadModel("bird", simd_make_float3(-8, 0, 0), simd_make_float3(1, 1, 1), "Bird_", 0.2f);
+    loadModel("CesiumMan", simd_make_float3(-4, 0, 0), simd_make_float3(1, 1, 1), "Cesium_", 0.4f);
+    loadModel("ham", simd_make_float3(0, 0, 0), simd_make_float3(5, 5, 5), "Ham_", 0.6f);
+    loadModel("drummer", simd_make_float3(4, 0, 0), simd_make_float3(5, 5, 5), "Drummer_", 0.8f);
+    loadModel("DamagedHelmet", simd_make_float3(8, 0, 0), simd_make_float3(1, 1, 1), "Helmet_", 0.9f);
+
+    Timer iblTimer;
+    ImageBasedLight::generateImageBasedLight(envPathStr, pDevice, [this, pRenderer, iblTimer](ImageBasedLight *pLight, NS::Error *pError) {
+        if (pError) return;
+        
+        _pScene->pLightingEnvironment = pLight;
+        if (_pScene->pLightingEnvironment) _pScene->pLightingEnvironment->intensity = 3.0f;
+        _pScene->lights.push_back(Light());
+
+        // PSO Setup
+        auto view = _pScene->registry.view<MeshComponent>();
+        for (auto [entity, meshComp] : view.each()) {
+            auto &mesh = meshComp.mesh;
+            if (!mesh) continue;
+
+            if (_pScene->registry.all_of<SkeletonComponent>(entity)) {
+                auto &skel = _pScene->registry.get<SkeletonComponent>(entity);
+                buildJointMapping(mesh.get(), skel.pSkeleton);
+            }
+
+            for (auto &material : mesh->materials) {
+                material.pRenderPipelineState = pRenderer->makePipelineState(mesh.get(), &material);
+                
+                MaterialArguments args;
+                args.constants.opacityFactor = material.opacity.factor;
+                args.constants.baseColorFactor = {material.baseColor.factor.x, material.baseColor.factor.y, material.baseColor.factor.z, 1.0f};
+                args.constants.metallicFactor = material.metalness.factor;
+                args.constants.roughnessFactor = material.roughness.factor;
+                args.constants.emissiveFactor = material.emissive.factor;
+                args.constants.alphaCutoff = material.alphaThreshold;
+                args.constants.normalScale = material.normal.factor;
+                args.constants.occlusionStrength = material.occlusion.factor;
+                
+                auto getID = [](const NS::SharedPtr<MTL::Texture> &t) { return t ? t->gpuResourceID() : MTL::ResourceID{0}; };
+                args.baseColorTexture = getID(material.baseColor.pTexture);
+                args.normalTexture = getID(material.normal.pTexture);
+                args.emissiveTexture = getID(material.emissive.pTexture);
+                args.roughnessTexture = getID(material.roughness.pTexture);
+                args.metalnessTexture = getID(material.metalness.pTexture);
+                args.occlusionTexture = getID(material.occlusion.pTexture);
+                args.opacityTexture = getID(material.opacity.pTexture);
+                
+                material.bufferView = pRenderer->getMaterialsBuffer()->copy(args);
+            }
+        }
+
+        // Оригинальная инициализация камеры
+        _camera.position = {0, 2, 20};
+        _camera.nearZ = 0.01f;
+        _camera.farZ = 500.0f;
+        _flyCamera.lookAt({0, 0, 0});
+
+        pRenderer->makeSceneResourcesResident(_pScene.get());
+        _hasPreparedResources = true;
+        pRenderer->setResourcesReady(true);
+        pRenderer->setLoadingProgress(1.0f);
+    });
+}
+
+void SandboxState::OnUpdate(float deltaTime) {
+    if (!_hasPreparedResources) return;
+
+    updateCameraLogic(deltaTime);
+
+    // Системы
+    _pPhysicsSystem->Update(deltaTime, _pScene->registry);
+    updateUniversalAnimationSystem(_pScene.get(), deltaTime);
+    updateAnimationSystem(_pScene->registry, deltaTime);
+
+    if (_pScene->rootEntity != entt::null) {
+        updateWorldTransforms(_pScene->registry, _pScene->rootEntity);
+    }
+    
+    // Синхронизируем камеру с рендерером
+    Application::Get().GetRenderer()->setCameraTransform(_camera.transform());
+}
+
+void SandboxState::updateCameraLogic(float deltaTime) {
+    InputManager& input = InputManager::shared();
+    static bool spaceWasPressed = false;
+    static bool leftWasPressed = false;
+    static bool rightWasPressed = false;
+    
+    bool spaceIsPressed = input.isKeyPressed(49);
+    bool leftIsPressed = input.isKeyPressed(123);
+    bool rightIsPressed = input.isKeyPressed(124);
+
+    if (spaceIsPressed && !spaceWasPressed) {
+        _useSceneCamera = !_useSceneCamera;
+    }
+    
+    if (_useSceneCamera && _pScene) {
+        auto cameraView = _pScene->registry.view<CameraComponent>();
+        int cameraCount = (int)cameraView.size();
+        if (cameraCount > 0) {
+            if (leftIsPressed && !leftWasPressed) _currentSceneCameraIndex = (_currentSceneCameraIndex - 1 + cameraCount) % cameraCount;
+            if (rightIsPressed && !rightWasPressed) _currentSceneCameraIndex = (_currentSceneCameraIndex + 1) % cameraCount;
+            
+            auto multiView = _pScene->registry.view<CameraComponent, WorldTransformComponent>();
+            int counter = 0;
+            for (auto entity : multiView) {
+                if (counter == _currentSceneCameraIndex) {
+                    auto &wt = multiView.get<WorldTransformComponent>(entity);
+                    _camera.setTransform(wt.world);
+                    break;
+                }
+                counter++;
+            }
+        }
+    }
+
+    spaceWasPressed = spaceIsPressed;
+    leftWasPressed = leftIsPressed;
+    rightWasPressed = rightIsPressed;
+
+    _flyCamera.update(deltaTime, input);
+    input.resetMouseDelta();
+
+    if (!_useSceneCamera) {
+        matrix_float4x4 viewMatrix = _flyCamera.viewMatrix();
+        _camera.setTransform(simd_inverse(viewMatrix));
+    }
+}
+
+void SandboxState::OnDrawUI() {
+    ImGui::Begin("Paloma Engine Debug");
+
+    if (ImGui::CollapsingHeader("Performance", ImGuiTreeNodeFlags_DefaultOpen)) {
+        ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
+        ImGui::Text("Frame Time: %.3f ms", 1000.0f / ImGui::GetIO().Framerate);
+    }
+
+    if (ImGui::CollapsingHeader("Renderer Settings", ImGuiTreeNodeFlags_DefaultOpen)) {
+        ImGui::Checkbox("Use Scene Camera", &_useSceneCamera);
+    }
+
+    if (_pScene && ImGui::CollapsingHeader("Scene Hierarchy", ImGuiTreeNodeFlags_DefaultOpen)) {
+        static entt::entity selected = entt::null;
+
+        if (ImGui::BeginChild("Hierarchy", ImVec2(0, 200), true)) {
+            auto view = _pScene->registry.view<NameComponent>();
+            for (auto entity : view) {
+                auto &name = view.get<NameComponent>(entity).name;
+                bool isSelected = (selected == entity);
+                ImGui::PushID((int)entity);
+                if (ImGui::Selectable(name.c_str(), isSelected)) selected = entity;
+                ImGui::PopID();
+            }
+            ImGui::EndChild();
+        }
+
+        if (selected != entt::null && _pScene->registry.valid(selected)) {
+            ImGui::Separator();
+            ImGui::Text("Inspector");
+            if (auto* nameComp = _pScene->registry.try_get<NameComponent>(selected)) ImGui::Text("Name: %s", nameComp->name.c_str());
+
+            if (auto* transform = _pScene->registry.try_get<TransformComponent>(selected)) {
+                float pos[3] = { transform->position.x, transform->position.y, transform->position.z };
+                if (ImGui::DragFloat3("Position", pos, 0.1f)) { transform->position = { pos[0], pos[1], pos[2] }; transform->isDirty = true; }
+                float sc[3] = { transform->scale.x, transform->scale.y, transform->scale.z };
+                if (ImGui::DragFloat3("Scale", sc, 0.1f)) { transform->scale = { sc[0], sc[1], sc[2] }; transform->isDirty = true; }
+            }
+
+            if (auto* animator = _pScene->registry.try_get<AnimatorComponent>(selected)) {
+                ImGui::Separator();
+                ImGui::Text("Animation");
+                if (animator->pAnimation) {
+                    ImGui::Text("Current: %s", animator->pAnimation->name());
+                    ImGui::Text("Time: %.2f / %.2f", animator->player.getCurrentTime(), animator->player.getDuration());
+                }
+            }
+        }
+    }
+    ImGui::End();
+}
+
+void SandboxState::OnResize(float width, float height) {}
+
+void SandboxState::OnExit() {
+    Application::Get().GetRenderer()->setScene(nullptr);
+}
+
+void SandboxState::buildJointMapping(Mesh *pMesh, const ozz::animation::Skeleton *pSkeleton) {
+    if (!pMesh || !pSkeleton) return;
+    pMesh->jointRemapping.clear();
+    pMesh->jointRemapping.resize(pMesh->jointNames.size(), -1);
+    for (size_t i = 0; i < pMesh->jointNames.size(); ++i) {
+        for (int j = 0; j < pSkeleton->num_joints(); ++j) {
+            if (pMesh->jointNames[i] == pSkeleton->joint_names()[j]) {
+                pMesh->jointRemapping[i] = j;
+                break;
+            }
+        }
+    }
+}
+
+} // namespace Paloma

@@ -42,11 +42,18 @@ public:
 
   virtual void configure(MTK::View *pView) override;
 
-private:
-  void makeResources();
+  // -- Public API for Game States --
+  void setScene(Scene* pScene) { _pActiveScene = pScene; }
   void makeSceneResourcesResident(Scene *scene);
-  NS::SharedPtr<MTL::RenderPipelineState>
-  makePipelineState(Mesh *pMesh, Material *pMaterial);
+  NS::SharedPtr<MTL::RenderPipelineState> makePipelineState(Mesh *pMesh, Material *pMaterial);
+  
+  MTL::Device* getDevice() const { return _pDevice.get(); }
+  RingBuffer* getMaterialsBuffer() const { return _pMaterialsBuffer; }
+  void setLoadingProgress(float progress) { _loadingProgress = progress; }
+  void setResourcesReady(bool ready) { _hasPreparedResources = ready; }
+  void setCameraTransform(const matrix_float4x4& transform) { _camera.setTransform(transform); }
+
+private:
   void updateCamera(float deltaTime);
   void updateScene(float deltaTime);
   void buildJointMapping(Mesh *pMesh, const ozz::animation::Skeleton *pSkeleton);
@@ -84,7 +91,7 @@ private:
   NS::SharedPtr<MTL::DepthStencilState> _pDepthStencilStates[4];
 
   static constexpr uint64_t kMaxFramesInFlight = 3;
-  std::shared_ptr<Scene> _pScene;
+  Scene* _pActiveScene = nullptr;
   PerspectiveCamera _camera;
   FlyCamera _flyCamera;
   RingBuffer *_pConstantBuffers[kMaxFramesInFlight];
