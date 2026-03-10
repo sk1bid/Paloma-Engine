@@ -27,15 +27,6 @@ struct Timer {
     }
 };
 
-struct DrawCall {
-  std::shared_ptr<Mesh> mesh;
-  const Submesh *submesh;
-  Material *material;
-  matrix_float4x4 modelTransform;
-  simd_float3 modelViewPosition;
-  entt::entity entity;
-};
-
 RendererInterface *CreateRenderer(MTL::Device *pDevice) {
   if (pDevice->supportsFamily(MTL::GPUFamilyMetal4)) {
 
@@ -516,60 +507,10 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
     _pFrameCompletionEvent->waitUntilSignaledValue(valueToWait, 8);
   }
 
-  // 1. Calculate total joints needed this frame
-  uint32_t totalNeededJoints = 0;
-  if (_pActiveScene) {
-    auto animView = _pActiveScene->registry.view<AnimatorComponent, SkeletonComponent, MeshComponent>();
-    for (auto [ent, animator, skeleton, mc] : animView.each()) {
-      totalNeededJoints += (uint32_t)mc.mesh->jointRemapping.size();
-    }
-  }
-
-  // 2. Grow buffers if necessary
-  if (totalNeededJoints > _skinningConfiguredCapacity) {
-    _skinningConfiguredCapacity = std::max(totalNeededJoints, (uint32_t)_skinningConfiguredCapacity * 2);
-    size_t newSize = _skinningConfiguredCapacity * sizeof(simd_float4x4);
-    
-    std::cout << "[Renderer] Growing skinning buffer to capacity: " << _skinningConfiguredCapacity << " (" << newSize / 1024 << " KB)" << std::endl;
-    
-    _pSkinningBuffers.clear();
-    for (int i = 0; i < kMaxFramesInFlight; i++) {
-      _pSkinningBuffers.push_back(NS::TransferPtr(_pDevice->newBuffer(newSize, MTL::ResourceStorageModeShared)));
-    }
-    // Update residency set since buffers changed
-    makeSceneResourcesResident(_pActiveScene);
-  }
-
-  // 3. Upload joint matrices
-  uint32_t currentGlobalJointOffset = 0;
-  _entityToJointOffset.clear();
-
-  if (_pActiveScene && totalNeededJoints > 0) {
-    auto skinBuffer = _pSkinningBuffers[_frameIndex % kMaxFramesInFlight].get();
-    simd_float4x4 *gpuMatrices = (simd_float4x4 *)skinBuffer->contents();
-
-    auto animView = _pActiveScene->registry.view<AnimatorComponent, SkeletonComponent, MeshComponent>();
-    for (auto [ent, animator, skeleton, mc] : animView.each()) {
-      const auto &animatedMatrices = animator.player.getJointMatrices();
-      Mesh *mesh = mc.mesh.get();
-
-      if (!mesh->jointRemapping.empty()) {
-        uint32_t meshJointCount = (uint32_t)mesh->jointRemapping.size();
-        _entityToJointOffset[ent] = currentGlobalJointOffset;
-
-        for (uint32_t i = 0; i < meshJointCount; i++) {
-          int ozzIdx = mesh->jointRemapping[i];
-          if (ozzIdx != -1) {
-            gpuMatrices[currentGlobalJointOffset + i] = simd_mul(
-                animatedMatrices[ozzIdx], mesh->inverseBindMatrices[i]);
-          } else {
-            gpuMatrices[currentGlobalJointOffset + i] = mesh->inverseBindMatrices[i];
-          }
-        }
-        currentGlobalJointOffset += meshJointCount;
-      }
-    }
-    _pVertexArgumentTable->setAddress(skinBuffer->gpuAddress(), vertexBufferSkinning);
+  // Устанавливаем буфер скиннинга в таблицу аргументов (если он есть)
+  if (!_pSkinningBuffers.empty()) {
+      auto skinBuffer = _pSkinningBuffers[_frameIndex % kMaxFramesInFlight].get();
+      _pVertexArgumentTable->setAddress(skinBuffer->gpuAddress(), vertexBufferSkinning);
   }
 
   matrix_float4x4 viewMatrix = _camera.viewMatrix();
@@ -626,18 +567,11 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   _pFragmentArgumentTable->setAddress(lightView.gpuAddress(),
                                       fragmentBufferLights);
 
+  // Расчет проекции с учетом текущего размера вьюпорта (Оригинальная логика)
   CGSize drawableSize = pView->drawableSize();
   float aspectRatio = (float)(drawableSize.width / drawableSize.height);
-  
-  // Создаем временную камеру для вычисления проекции (или вычисляем вручную)
-  PerspectiveCamera tempCam;
-  tempCam.fieldOfViewDegrees = fov;
-  tempCam.nearZ = nearZ;
-  tempCam.farZ = farZ;
-  matrix_float4x4 projectionMatrix = tempCam.projectionMatrix(aspectRatio);
-
-  matrix_float4x4 viewProjectionMatrix =
-      matrix_multiply(projectionMatrix, viewMatrix);
+  matrix_float4x4 projectionMatrix = _camera.projectionMatrix(aspectRatio);
+  matrix_float4x4 viewProjectionMatrix = simd_mul(projectionMatrix, viewMatrix);
 
   FrameConstants frameConstants;
   frameConstants.viewMatrix = viewMatrix;
@@ -665,132 +599,104 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   _pFragmentArgumentTable->setAddress(frameView.gpuAddress(),
                                       fragmentBufferFrameConstants);
 
-  std::vector<DrawCall> drawCalls;
-  drawCalls.reserve(100);
+  // --- Настройка IBL (Окружения) ---
+  if (auto ibl = _pActiveScene->pLightingEnvironment) {
+      // Ждем завершения генерации IBL на GPU
+      _pCommandQueue->wait(ibl->readyEvent.get(), 1);
 
-  auto meshView =
-      _pActiveScene->registry.view<MeshComponent, WorldTransformComponent, NameComponent>();
-  
-  for (auto [entity, meshComp, worldTransform, nameComp] : meshView.each()) {
-    auto &mesh = meshComp.mesh;
-    if (!mesh)
-      continue;
-      simd_float4 localPos = {worldTransform.world.columns[3].x,
-                            worldTransform.world.columns[3].y,
-                            worldTransform.world.columns[3].z, 1.0f};
-    simd_float4 modelViewPos4 = matrix_multiply(viewMatrix, localPos);
-    simd_float3 modelViewPos = {modelViewPos4.x, modelViewPos4.y,
-                                modelViewPos4.z};
-
-    for (auto &submesh : mesh->submeshes) {
-      if (submesh.materialIndex < mesh->materials.size()) {
-        Material *pMaterial = &mesh->materials[submesh.materialIndex];
-
-        DrawCall dc;
-        dc.mesh = mesh;
-        dc.submesh = &submesh;
-        dc.material = pMaterial;
-        dc.modelTransform = worldTransform.world;
-        dc.modelViewPosition = modelViewPos;
-        dc.entity = entity;
-
-        drawCalls.push_back(dc);
-      }
-    }
+      _pFragmentArgumentTable->setTexture(
+          ibl->diffuseCubeTexture->gpuResourceID(),
+          fragmentTextureDiffuseEnvironment);
+      _pFragmentArgumentTable->setTexture(
+          ibl->specularCubeTexture->gpuResourceID(),
+          fragmentTextureSpecularEnvironment);
+      _pFragmentArgumentTable->setTexture(
+          ibl->scaleAndBiasLookupTexture->gpuResourceID(),
+          fragmentTextureGGXLookup);
   }
 
-  std::sort(drawCalls.begin(), drawCalls.end(),
-            [](const DrawCall &a, const DrawCall &b) {
-              int leftSort = a.material->relativeSortOrder();
-              int rightSort = b.material->relativeSortOrder();
+  // Свет (Lights)
+  if (!_currentDrawList.GetLights().empty()) {
+      auto lightsView = _pConstantBuffers[_frameIndex % kMaxFramesInFlight]->copy(_currentDrawList.GetLights());
+      _pFragmentArgumentTable->setAddress(lightsView.gpuAddress(), fragmentBufferLights);
+  }
+
+  // В новой архитектуре мы не собираем DrawCall здесь, а используем _currentDrawList
+
+  // --- RENDERING ---
+  const auto& commands = _currentDrawList.GetCommands();
+  std::vector<RenderCommand> sortedCommands = commands;
+
+  // 1. Сортировка команд отрисовки (СТРОГО КАК В ОРИГИНАЛЕ)
+  std::sort(sortedCommands.begin(), sortedCommands.end(),
+            [](const RenderCommand &a, const RenderCommand &b) {
+              int leftSort = a.sortOrder;
+              int rightSort = b.sortOrder;
 
               if (leftSort > 0 && rightSort > 0) {
-                return a.modelViewPosition.z < b.modelViewPosition.z;
+                return a.viewDepth < b.viewDepth;
               }
               return leftSort < rightSort;
             });
 
-  if (auto ibl = _pActiveScene->pLightingEnvironment) {
-    _pCommandQueue->wait(ibl->readyEvent.get(), 1);
+  // Применяем таблицы один раз перед циклом (Bindless)
+  commandEncoder->setArgumentTable(_pVertexArgumentTable.get(), MTL::RenderStageVertex);
+  commandEncoder->setArgumentTable(_pFragmentArgumentTable.get(), MTL::RenderStageFragment);
 
-    _pFragmentArgumentTable->setTexture(
-        ibl->diffuseCubeTexture.get()->gpuResourceID(),
-        fragmentTextureDiffuseEnvironment);
-    _pFragmentArgumentTable->setTexture(
-        ibl->specularCubeTexture.get()->gpuResourceID(),
-        fragmentTextureSpecularEnvironment);
-    _pFragmentArgumentTable->setTexture(
-        ibl->scaleAndBiasLookupTexture.get()->gpuResourceID(),
-        fragmentTextureGGXLookup);
-  }
+  // 2. Отрисовка
+  for (const auto &cmd : sortedCommands) {
+    if (!cmd.pPSO) continue;
 
-  for (const auto &dc : drawCalls) {
-    commandEncoder->pushDebugGroup(
-        NS::String::string(dc.mesh->name.c_str(), NS::UTF8StringEncoding));
+    if (cmd.pMesh) {
+        commandEncoder->pushDebugGroup(NS::String::string(cmd.pMesh->name.c_str(), NS::UTF8StringEncoding));
+    }
 
-    if (dc.material->alphaMode == AlphaMode::Opaque) {
-      commandEncoder->setDepthStencilState(
-          _pDepthStencilStates[(int)AlphaMode::Opaque].get());
-    } else if (dc.material->alphaMode == AlphaMode::Mask) {
-      commandEncoder->setDepthStencilState(
-          _pDepthStencilStates[(int)AlphaMode::Mask].get());
+    commandEncoder->setRenderPipelineState(cmd.pPSO.get());
+    
+    // 1. Установка правильного DepthStencilState (Оригинальная логика из бэкапа)
+    if (cmd.alphaMode == (uint32_t)AlphaMode::Opaque) {
+      commandEncoder->setDepthStencilState(_pDepthStencilStates[(int)AlphaMode::Opaque].get());
+    } else if (cmd.alphaMode == (uint32_t)AlphaMode::Mask) {
+      commandEncoder->setDepthStencilState(_pDepthStencilStates[(int)AlphaMode::Mask].get());
     } else {
-      commandEncoder->setDepthStencilState(
-          _pDepthStencilStates[(int)AlphaMode::Blend].get());
+      commandEncoder->setDepthStencilState(_pDepthStencilStates[(int)AlphaMode::Blend].get());
     }
 
-    for (size_t i = 0; i < dc.mesh->vertexBuffers.size(); ++i) {
-      if (vertexBuffer0 + i < VertexBufferCount) {
-        _pVertexArgumentTable->setAddress(
-            dc.mesh->vertexBuffers[i].pBuffer->gpuAddress(), (uint32_t)(vertexBuffer0 + i));
-      }
+    // 2. Настройка всех вершинных буферов меша (Оригинальная логика)
+    if (cmd.pMesh) {
+        for (size_t i = 0; i < cmd.pMesh->vertexBuffers.size(); ++i) {
+            if (vertexBuffer0 + i < VertexBufferCount) {
+                _pVertexArgumentTable->setAddress(cmd.pMesh->vertexBuffers[i].pBuffer->gpuAddress(), (uint32_t)(vertexBuffer0 + i));
+            }
+        }
     }
 
-    // Instance Constants
+    // Instance Constants (Transform)
     InstanceConstants instanceConstants;
-    instanceConstants.modelMatrix = dc.modelTransform;
+    instanceConstants.modelMatrix = cmd.worldMatrix;
 
-    simd_float3x3 model3x3 = {simd_make_float3(dc.modelTransform.columns[0]),
-                              simd_make_float3(dc.modelTransform.columns[1]),
-                              simd_make_float3(dc.modelTransform.columns[2])};
-
+    simd_float3x3 model3x3 = {simd_make_float3(cmd.worldMatrix.columns[0]),
+                              simd_make_float3(cmd.worldMatrix.columns[1]),
+                              simd_make_float3(cmd.worldMatrix.columns[2])};
     instanceConstants.normalMatrix = simd_transpose(simd_inverse(model3x3));
-
-    // Look up the skinning offset for this entity
-    instanceConstants.skinningBufferOffset = 0;
-    if (_entityToJointOffset.count(dc.entity)) {
-      instanceConstants.skinningBufferOffset = _entityToJointOffset[dc.entity];
-    }
+    instanceConstants.skinningBufferOffset = cmd.skinningBufferOffset;
 
     auto instanceView = constantsBuffer->copy(instanceConstants);
-    _pVertexArgumentTable->setAddress(instanceView.gpuAddress(),
-                                      vertexBufferInstanceConstants);
-    _pFragmentArgumentTable->setAddress(instanceView.gpuAddress(),
-                                        fragmentBufferInstanceConstants);
+    _pVertexArgumentTable->setAddress(instanceView.gpuAddress(), vertexBufferInstanceConstants);
+    _pFragmentArgumentTable->setAddress(instanceView.gpuAddress(), fragmentBufferInstanceConstants);
 
-    if (dc.material->pRenderPipelineState) {
-      commandEncoder->setRenderPipelineState(
-          dc.material->pRenderPipelineState.get());
-    }
+    // Материал
+    _pFragmentArgumentTable->setAddress(cmd.materialBufferAddress, fragmentBufferMaterial);
 
-    if (dc.material->bufferView.pBuffer) {
-      _pFragmentArgumentTable->setAddress(dc.material->bufferView.gpuAddress(),
-                                          fragmentBufferMaterial);
-    }
-
-    if (!_pSkinningBuffers.empty()) {
-      auto skinBuffer =
-          _pSkinningBuffers[_frameIndex % kMaxFramesInFlight].get();
-      _pVertexArgumentTable->setAddress(skinBuffer->gpuAddress(),
-                                        vertexBufferSkinning);
-    }
-
+    // DRAW
     commandEncoder->drawIndexedPrimitives(
-        dc.submesh->primitiveType, dc.submesh->indexCount,
-        dc.submesh->indexType, dc.submesh->indexBuffer.gpuAddress(),
-        dc.submesh->indexBuffer.length);
+        cmd.primitiveType, cmd.indexCount,
+        cmd.indexType, cmd.indexBufferAddress,
+        cmd.indexOffset);
 
-    commandEncoder->popDebugGroup();
+    if (cmd.pMesh) {
+        commandEncoder->popDebugGroup();
+    }
   }
 
   // Рисуем белый оверлей поверх сцены, если идет переход
@@ -977,3 +883,30 @@ void Metal4Renderer::renderLoadingScreen(MTL4::RenderPassDescriptor *pDescriptor
     drawable->present();
     _frameIndex++;
 }
+
+void Metal4Renderer::submit(const Paloma::DrawList& drawList) {
+    _currentDrawList = drawList;
+}
+
+void* Metal4Renderer::lockSkinningBuffer(size_t totalNeededJoints) {
+    if (totalNeededJoints == 0) return nullptr;
+
+    if (totalNeededJoints > _skinningConfiguredCapacity) {
+        _skinningConfiguredCapacity = std::max((size_t)totalNeededJoints, (size_t)_skinningConfiguredCapacity * 2);
+        size_t newSize = _skinningConfiguredCapacity * sizeof(simd_float4x4);
+        
+        _pSkinningBuffers.clear();
+        for (int i = 0; i < kMaxFramesInFlight; i++) {
+            _pSkinningBuffers.push_back(NS::TransferPtr(_pDevice->newBuffer(newSize, MTL::ResourceStorageModeShared)));
+        }
+        if (_pActiveScene) makeSceneResourcesResident(_pActiveScene);
+    }
+
+    return _pSkinningBuffers[_frameIndex % kMaxFramesInFlight]->contents();
+}
+
+MTL::GPUAddress Metal4Renderer::getSkinningBufferAddress() const {
+    if (_pSkinningBuffers.empty()) return 0;
+    return _pSkinningBuffers[_frameIndex % kMaxFramesInFlight]->gpuAddress();
+}
+

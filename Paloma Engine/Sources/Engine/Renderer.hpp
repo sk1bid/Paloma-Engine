@@ -22,12 +22,18 @@
 #include "ozz/animation/runtime/skeleton.h"
 #include "ImGui_ImplMetal4.hpp"
 #include "PhysicsSystem.hpp"
+#include "DrawList.hpp"
 #include <map>
 
 class RendererInterface : public MTK::ViewDelegate {
 public:
   virtual ~RendererInterface() = default;
   virtual void configure(MTK::View *pView) = 0;
+  virtual void submit(const Paloma::DrawList& drawList) = 0;
+  
+  // -- Слой управления памятью для Систем (Middleware) --
+  virtual void* lockSkinningBuffer(size_t totalJoints) = 0;
+  virtual MTL::GPUAddress getSkinningBufferAddress() const = 0;
 };
 
 RendererInterface *CreateRenderer(MTL::Device *pDevice);
@@ -41,6 +47,11 @@ public:
   virtual void drawableSizeWillChange(MTK::View *pView, CGSize size) override;
 
   virtual void configure(MTK::View *pView) override;
+  virtual void submit(const Paloma::DrawList& drawList) override;
+
+  // -- Реализация управления памятью суставов --
+  virtual void* lockSkinningBuffer(size_t totalJoints) override;
+  virtual MTL::GPUAddress getSkinningBufferAddress() const override;
 
   // -- Public API for Game States --
   void setScene(Scene* pScene) { _pActiveScene = pScene; }
@@ -54,6 +65,7 @@ public:
   void setCameraTransform(const matrix_float4x4& transform) { _camera.setTransform(transform); }
 
 private:
+  Paloma::DrawList _currentDrawList;
   void updateCamera(float deltaTime);
   void updateScene(float deltaTime);
   void buildJointMapping(Mesh *pMesh, const ozz::animation::Skeleton *pSkeleton);
@@ -109,6 +121,5 @@ private:
   bool _iblReady = false;
   double _lastRenderTime = 0.0;
   double _time = 0.0;
-  std::map<entt::entity, uint32_t> _entityToJointOffset;
   std::unique_ptr<Paloma::PhysicsSystem> _pPhysicsSystem;
 };

@@ -132,7 +132,7 @@ void SandboxState::OnUpdate(float deltaTime) {
 
     updateCameraLogic(deltaTime);
 
-    // Системы
+    // 1. Системы логики и физики
     _pPhysicsSystem->Update(deltaTime, _pScene->registry);
     updateUniversalAnimationSystem(_pScene.get(), deltaTime);
     updateAnimationSystem(_pScene->registry, deltaTime);
@@ -141,8 +141,114 @@ void SandboxState::OnUpdate(float deltaTime) {
         updateWorldTransforms(_pScene->registry, _pScene->rootEntity);
     }
     
-    // Синхронизируем камеру с рендерером
-    Application::Get().GetRenderer()->setCameraTransform(_camera.transform());
+    // --- Формирование DrawList (Новая архитектура) ---
+    DrawList drawList;
+    auto* pRenderer = Application::Get().GetRenderer();
+
+    // 2. Рассчитываем суммарное количество суставов для скиннинга в этом кадре
+    size_t totalNeededJoints = 0;
+    auto animView = _pScene->registry.view<AnimatorComponent, SkeletonComponent, MeshComponent, WorldTransformComponent>();
+    for (auto [entity, animator, skeleton, meshComp, worldTrans] : animView.each()) {
+        if (!meshComp.mesh->jointRemapping.empty()) {
+            totalNeededJoints += meshComp.mesh->jointRemapping.size();
+        }
+    }
+
+    // 3. Получаем доступ к буферу скиннинга
+    simd_float4x4* gpuMatrices = (simd_float4x4*)pRenderer->lockSkinningBuffer(totalNeededJoints);
+    uint32_t currentGlobalJointOffset = 0;
+
+    // 4. Собираем меши для отрисовки
+    auto renderView = _pScene->registry.view<MeshComponent, WorldTransformComponent>();
+    matrix_float4x4 viewMatrix = _camera.viewMatrix();
+
+    for (auto [entity, meshComp, worldTrans] : renderView.each()) {
+        auto& mesh = meshComp.mesh;
+        if (!mesh) continue;
+
+        simd_float4 localPos = {worldTrans.world.columns[3].x,
+                               worldTrans.world.columns[3].y,
+                               worldTrans.world.columns[3].z, 1.0f};
+        simd_float4 modelViewPos4 = matrix_multiply(viewMatrix, localPos);
+        simd_float3 modelViewPos = {modelViewPos4.x, modelViewPos4.y, modelViewPos4.z};
+
+        bool hasSkinning = _pScene->registry.all_of<AnimatorComponent, SkeletonComponent>(entity);
+        uint32_t entityJointOffset = 0;
+
+        // Если у объекта есть анимация — рассчитываем её прямо сейчас
+        if (hasSkinning && !mesh->jointRemapping.empty() && gpuMatrices) {
+            auto& animator = _pScene->registry.get<AnimatorComponent>(entity);
+            const auto& animatedMatrices = animator.player.getJointMatrices();
+            
+            entityJointOffset = currentGlobalJointOffset;
+            for (uint32_t i = 0; i < mesh->jointRemapping.size(); i++) {
+                int ozzIdx = mesh->jointRemapping[i];
+                if (ozzIdx != -1) {
+                    gpuMatrices[entityJointOffset + i] = simd_mul(animatedMatrices[ozzIdx], mesh->inverseBindMatrices[i]);
+                } else {
+                    gpuMatrices[entityJointOffset + i] = mesh->inverseBindMatrices[i];
+                }
+            }
+            currentGlobalJointOffset += (uint32_t)mesh->jointRemapping.size();
+        }
+
+        for (const auto& submesh : mesh->submeshes) {
+            RenderCommand cmd;
+            cmd.pMesh = mesh.get();
+            cmd.pPSO = mesh->materials[submesh.materialIndex].pRenderPipelineState;
+            
+            cmd.vertexBufferAddress = mesh->vertexBuffers[0].pBuffer->gpuAddress();
+            cmd.indexBufferAddress = submesh.indexBuffer.pBuffer->gpuAddress();
+            cmd.materialBufferAddress = mesh->materials[submesh.materialIndex].bufferView.gpuAddress();
+            
+            cmd.indexCount = (uint32_t)submesh.indexCount;
+            cmd.indexOffset = (uint32_t)submesh.indexBuffer.offset;
+            cmd.indexType = submesh.indexType;
+            cmd.primitiveType = submesh.primitiveType;
+            
+            // Данные для сортировки
+            cmd.sortOrder = mesh->materials[submesh.materialIndex].relativeSortOrder();
+            cmd.alphaMode = (uint32_t)mesh->materials[submesh.materialIndex].alphaMode;
+            cmd.viewDepth = modelViewPos.z;
+
+            cmd.worldMatrix = worldTrans.world;
+            cmd.hasSkinning = hasSkinning;
+            cmd.skinningBufferOffset = entityJointOffset;
+            
+            drawList.AddCommand(cmd);
+        }
+    }
+
+    // 5. Собираем свет
+    for (const auto& light : _pScene->lights) {
+        drawList.AddLight(light);
+    }
+
+    // 6. Синхронизируем камеру (с поддержкой камер из ECS, как в оригинале)
+    matrix_float4x4 finalViewMatrix = _camera.viewMatrix();
+    float finalFov = _camera.fieldOfViewDegrees;
+    float finalNear = _camera.nearZ;
+    float finalFar = _camera.farZ;
+
+    if (_pScene && _useSceneCamera) {
+        auto cameraView = _pScene->registry.view<CameraComponent, WorldTransformComponent>();
+        int counter = 0;
+        for (auto entity : cameraView) {
+            if (counter == _currentSceneCameraIndex) {
+                auto &cc = cameraView.get<CameraComponent>(entity);
+                auto &wt = cameraView.get<WorldTransformComponent>(entity);
+                finalViewMatrix = simd_inverse(wt.world);
+                finalFov = cc.fov;
+                finalNear = cc.nearZ;
+                finalFar = cc.farZ;
+                break;
+            }
+            counter++;
+        }
+    }
+
+    pRenderer->submit(drawList);
+    pRenderer->setCameraTransform(simd_inverse(finalViewMatrix)); // Обновляем позицию для FlyCamera
 }
 
 void SandboxState::updateCameraLogic(float deltaTime) {
