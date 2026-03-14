@@ -14,6 +14,7 @@
 #include "imgui.h"
 #include "Foundation/Foundation.hpp"
 #include "Components.hpp"
+#include "ResourceManager.hpp"
 #include <iostream>
 #include <chrono>
 
@@ -80,16 +81,16 @@ void SandboxState::loadModels() {
         // PSO Setup
         auto view = _pScene->registry.view<MeshComponent>();
         for (auto [entity, meshComp] : view.each()) {
-            auto &mesh = meshComp.mesh;
-            if (!mesh) continue;
+            auto* pMesh = ResourceManager::Get().GetMesh(meshComp.mesh);
+            if (!pMesh) continue;
 
             if (_pScene->registry.all_of<SkeletonComponent>(entity)) {
                 auto &skel = _pScene->registry.get<SkeletonComponent>(entity);
-                buildJointMapping(mesh.get(), skel.pSkeleton);
+                buildJointMapping(pMesh, skel.pSkeleton);
             }
 
-            for (auto &material : mesh->materials) {
-                material.pRenderPipelineState = pRenderer->makePipelineState(mesh.get(), &material);
+            for (auto &material : pMesh->materials) {
+                material.pRenderPipelineState = pRenderer->makePipelineState(pMesh, &material);
                 
                 MaterialArguments args;
                 args.constants.opacityFactor = material.opacity.factor;
@@ -101,14 +102,17 @@ void SandboxState::loadModels() {
                 args.constants.normalScale = material.normal.factor;
                 args.constants.occlusionStrength = material.occlusion.factor;
                 
-                auto getID = [](const NS::SharedPtr<MTL::Texture> &t) { return t ? t->gpuResourceID() : MTL::ResourceID{0}; };
-                args.baseColorTexture = getID(material.baseColor.pTexture);
-                args.normalTexture = getID(material.normal.pTexture);
-                args.emissiveTexture = getID(material.emissive.pTexture);
-                args.roughnessTexture = getID(material.roughness.pTexture);
-                args.metalnessTexture = getID(material.metalness.pTexture);
-                args.occlusionTexture = getID(material.occlusion.pTexture);
-                args.opacityTexture = getID(material.opacity.pTexture);
+                auto getID = [](Paloma::TextureHandle h) { 
+                    auto tex = Paloma::ResourceManager::Get().GetTexture(h);
+                    return tex ? tex->gpuResourceID() : MTL::ResourceID{0}; 
+                };
+                args.baseColorTexture = getID(material.baseColor.texture);
+                args.normalTexture = getID(material.normal.texture);
+                args.emissiveTexture = getID(material.emissive.texture);
+                args.roughnessTexture = getID(material.roughness.texture);
+                args.metalnessTexture = getID(material.metalness.texture);
+                args.occlusionTexture = getID(material.occlusion.texture);
+                args.opacityTexture = getID(material.opacity.texture);
                 
                 material.bufferView = pRenderer->getMaterialsBuffer()->copy(args);
             }
@@ -120,7 +124,6 @@ void SandboxState::loadModels() {
         _camera.farZ = 500.0f;
         _flyCamera.lookAt({0, 0, 0});
 
-        pRenderer->makeSceneResourcesResident(_pScene.get());
         _hasPreparedResources = true;
         pRenderer->setResourcesReady(true);
         pRenderer->setLoadingProgress(1.0f);
@@ -149,8 +152,9 @@ void SandboxState::OnUpdate(float deltaTime) {
     size_t totalNeededJoints = 0;
     auto animView = _pScene->registry.view<AnimatorComponent, SkeletonComponent, MeshComponent, WorldTransformComponent>();
     for (auto [entity, animator, skeleton, meshComp, worldTrans] : animView.each()) {
-        if (!meshComp.mesh->jointRemapping.empty()) {
-            totalNeededJoints += meshComp.mesh->jointRemapping.size();
+        auto* mesh = ResourceManager::Get().GetMesh(meshComp.mesh);
+        if (mesh && !mesh->jointRemapping.empty()) {
+            totalNeededJoints += mesh->jointRemapping.size();
         }
     }
 
@@ -163,7 +167,7 @@ void SandboxState::OnUpdate(float deltaTime) {
     matrix_float4x4 viewMatrix = _camera.viewMatrix();
 
     for (auto [entity, meshComp, worldTrans] : renderView.each()) {
-        auto& mesh = meshComp.mesh;
+        auto* mesh = ResourceManager::Get().GetMesh(meshComp.mesh);
         if (!mesh) continue;
 
         simd_float4 localPos = {worldTrans.world.columns[3].x,
@@ -194,7 +198,7 @@ void SandboxState::OnUpdate(float deltaTime) {
 
         for (const auto& submesh : mesh->submeshes) {
             RenderCommand cmd;
-            cmd.pMesh = mesh.get();
+            cmd.pMesh = mesh;
             cmd.pPSO = mesh->materials[submesh.materialIndex].pRenderPipelineState;
             
             cmd.vertexBufferAddress = mesh->vertexBuffers[0].pBuffer->gpuAddress();

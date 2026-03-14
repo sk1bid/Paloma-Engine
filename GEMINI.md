@@ -4,42 +4,42 @@ Paloma Engine is a lightweight, high-performance 3D graphics engine built for ma
 
 ## Latest Achievements & Status
 
-- **Ultra-Fast Loading:** Replaced `tinygltf` with **`cgltf`**. glTF parsing time reduced from ~2.4s to **~14ms** (approx. 170x speedup).
-- **Advanced Skinning:** Implemented a **dynamic auto-growing skinning buffer** in the Renderer. Initial capacity is 1024 joints, doubling as needed (verified with complex skeletons like Hummingbird with 200 joints).
-- **Correct Animation:** Refactored `OzzRuntimeBuilder` to use `cgltf` pointers. Achieved **100% bone matching** (200 of 200) for skeletal assets.
-- **Optimized Textures:** Switched to **`MTKTextureLoader`** for loading raw image bytes directly from glTF buffers, significantly improving load times and Metal compatibility.
+- **Architecture V2 Phase 1 (Completed):** Successfully isolated the Renderer from ECS logic.
+    - **Data Bridge:** Implemented `DrawList` and `RenderCommand` structures.
+    - **Decoupling:** `Metal4Renderer` is now an execution backend, independent of `entt::registry` or `Scene`.
+    - **Modern Metal 4:** Uses `MTL::GPUAddress` for all buffers (vertices, indices, constants) and `MTL::ResourceID` for textures (Bindless).
+- **Ultra-Fast Loading:** Uses **`cgltf`** for ~14ms glTF parsing and **`MTKTextureLoader`** for optimized texture creation.
+- **Advanced Skinning:** Global auto-growing skinning buffer in the Renderer (1024+ joints). Verified with 200-joint skeletons.
+- **Correct Animation:** 100% bone matching using `cgltf` pointer-based hierarchy and **ozz-animation**.
 
 ## Core Renderer Features
 
-- **Metal 4 (GPU Family 4):** Residency sets, argument tables, and GPU-driven command buffers. 
-- **Metal 4 Standards (WWDC 2025):** 
-    - **Explicit Synchronization:** All resources are `untracked` by default. Manual barriers/fences are required.
-    - **Reusable Command Buffers:** `MTL4CommandBuffer` are decoupled from queues and can be reused after execution.
-    - **Argument Tables:** Used for bindless resource management instead of individual `setBuffer/setTexture`.
-    - **Residency Sets:** Applied at the `MTL4CommandQueue` level for massive CPU overhead reduction.
+- **Metal 4 (GPU Family 4):** Residency sets, argument tables, and reusable command buffers.
+- **Explicit Synchronization:** Manual barriers/fences; resources are `untracked` by default.
+- **Bindless Rendering:** All resources accessed via indices/addresses in global Argument Tables.
 - **PBR & IBL:** Physically Based Rendering with Environment lighting (Reversed-Z depth).
-- **Animation System:** Powered by **ozz-animation** (Offline to Runtime conversion).
-- **ECS Architecture:** Efficient entity management using **EnTT**.
+- **Correct Transparency:** Sorts objects by AlphaMode (Opaque -> Mask -> Blend) and uses Back-to-Front depth sorting for blending.
 
-## Directory Structure & Critical Headers
+## Directory Structure & Critical Files
 
-- `Paloma Engine/Sources/ShaderStructures.h`: **Source of Truth** for data layout (C++/Metal).
-- `Paloma Engine/Libs/metalcpp/`: Metal-cpp headers (`Metal/`, `Foundation/`, `AppKit/`).
-- `Paloma Engine/Libs/cgltf.h`: Primary glTF parser.
-- `Paloma Engine/Sources/Engine/Renderer.hpp`: Metal 4 pipeline implementation.
-- `Paloma Engine/Sources/Utility/BufferUtilites.hpp`: GPU memory & RingBuffer management.
+- `PALOMA_V2_ROADMAP.md`: **Project Roadmap** (Phases 1-5).
+- `Paloma Engine/Sources/ShaderStructures.h`: **Source of Truth** for C++/Metal data layout.
+- `Paloma Engine/Sources/Engine/DrawList.hpp`: Container for frame render commands.
+- `Paloma Engine/Sources/Engine/Renderer.hpp`: Metal 4 backend execution logic.
+- `Paloma Engine/Sources/Engine/SandboxState.cpp`: Main game loop and render command generator.
+- `Paloma Engine/Sources/Utility/BufferUtilites.hpp`: RingBuffer and GPU memory management.
 
 ## Development Conventions
 
-- **Language:** C++20/23 (gnu++23).
-- **Memory:** Strict `metal-cpp` reference counting (`NS::SharedPtr`, `NS::RetainPtr`). 
+- **Language:** C++23 (gnu++23). 
+- **Namespaces:** Project is migrating to `namespace Paloma`. 
+- **Memory:** Strict `metal-cpp` reference counting (`NS::SharedPtr`, `NS::TransferPtr`).
 - **Metal 4 Workflow:**
-    - Always add new resources to `_pResidencySet`.
-    - Use `MTL::ResourceID` for bindless textures in `MaterialArguments`.
-    - Command allocators must be reset per-frame (`kMaxFramesInFlight = 3`).
-- **Assets:** Scaling for small models (like the bird) is handled at the SceneRoot level (default 10.0x for visibility).
-- **Hierarchy:** Uses a pointer-based hierarchy in `cgltf` for stable node mapping.
+    - Register all resources in `_pResidencySet`.
+    - Prefer `MTL::GPUAddress` for buffers in `RenderCommand`.
+    - Use `MTL::ResourceID` for textures in `MaterialArguments`.
 
 ## Known Issues & Next Steps
-- **Validation:** "Ozz: Raw animation validation failed!" occurs but animations render correctly. Needs investigation of sampler data.
-- **Optimization:** Further render loop state sorting and Frustum Culling.
+- **Current Goal:** Start **Phase 2: ResourceManager**. Replace raw Metal pointers in ECS components with type-safe `Handles`.
+- **Validation:** "Ozz: Raw animation validation failed!" (non-critical, animations render correctly).
+- **Missing Features:** Dynamic shadows (CSM), Audio system (miniaudio), and High-level Entity API.

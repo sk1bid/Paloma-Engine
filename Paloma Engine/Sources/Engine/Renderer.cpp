@@ -11,6 +11,7 @@
 #include "ShaderStructures.h"
 #include "Systems.hpp"
 #include "StateManager.hpp"
+#include "ResourceManager.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <chrono>
@@ -247,13 +248,13 @@ Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial) {
   bool hasTexCoords0 = pMesh->vertexFormat.hasTexCoords0();
   bool hasTexCoords1 = pMesh->vertexFormat.hasTexCoords1();
   bool hasVertexColors = pMesh->vertexFormat.hasColors();
-  bool hasBaseColorTexture = (pMaterial->baseColor.pTexture.get() != nullptr);
-  bool hasEmissiveTexture = (pMaterial->emissive.pTexture.get() != nullptr);
-  bool hasNormalTexture = (pMaterial->normal.pTexture.get() != nullptr);
-  bool hasMetalnessTexture = (pMaterial->metalness.pTexture.get() != nullptr);
-  bool hasRoughnessTexture = (pMaterial->roughness.pTexture.get() != nullptr);
-  bool hasOcclusionTexture = (pMaterial->occlusion.pTexture.get() != nullptr);
-  bool hasOpacityTexture = (pMaterial->opacity.pTexture.get() != nullptr);
+  bool hasBaseColorTexture = pMaterial->baseColor.texture.IsValid();
+  bool hasEmissiveTexture = pMaterial->emissive.texture.IsValid();
+  bool hasNormalTexture = pMaterial->normal.texture.IsValid();
+  bool hasMetalnessTexture = pMaterial->metalness.texture.IsValid();
+  bool hasRoughnessTexture = pMaterial->roughness.texture.IsValid();
+  bool hasOcclusionTexture = pMaterial->occlusion.texture.IsValid();
+  bool hasOpacityTexture = pMaterial->opacity.texture.IsValid();
   bool hasSkinning = pMesh->vertexFormat.hasSkinning();
 
   int baseColorUVSet = pMaterial->baseColor.mappingChannel;

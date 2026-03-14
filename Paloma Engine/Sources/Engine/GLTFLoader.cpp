@@ -12,6 +12,7 @@
 #include "Material.hpp"
 #include "Mesh.hpp"
 #include "Scene.hpp"
+#include "ResourceManager.hpp"
 #include "cgltf.h"
 #include <iostream>
 #include <set>
@@ -46,8 +47,8 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
     return scene;
 }
 
-void GLTFLoader::loadInto(Scene *scene, const std::string &path, MTL::Device *pDevice, simd_float3 offset, simd_float3 scale, const std::string& namePrefix) {
-    if (path.empty()) return;
+Paloma::MeshHandle GLTFLoader::loadInto(Scene *scene, const std::string &path, MTL::Device *pDevice, simd_float3 offset, simd_float3 scale, const std::string& namePrefix) {
+    if (path.empty()) return Paloma::MeshHandle{0};
     
     Timer totalTimer;
     std::stringstream log;
@@ -60,14 +61,14 @@ void GLTFLoader::loadInto(Scene *scene, const std::string &path, MTL::Device *pD
     cgltf_result result = cgltf_parse_file(&options, path.c_str(), &data);
     if (result != cgltf_result_success) {
         std::cerr << "cgltf parse error: " << result << " for path: " << path << std::endl;
-        return;
+        return Paloma::MeshHandle{0};
     }
 
     result = cgltf_load_buffers(&options, data, path.c_str());
     if (result != cgltf_result_success) {
         std::cerr << "cgltf buffer load error: " << result << std::endl;
         cgltf_free(data);
-        return;
+        return Paloma::MeshHandle{0};
     }
     log << "  - cgltf parsing & buffer load: " << parseTimer.elapsedMs() << "ms\n";
 
@@ -87,31 +88,23 @@ void GLTFLoader::loadInto(Scene *scene, const std::string &path, MTL::Device *pD
 
     // Load textures
     Timer textureTimer;
-    std::vector<NS::SharedPtr<MTL::Texture>> textures;
+    std::vector<Paloma::TextureHandle> textures;
     textures.reserve(data->textures_count);
-    auto textureLoader = NS::TransferPtr(MTK::TextureLoader::alloc()->init(pDevice));
 
     for (size_t i = 0; i < data->textures_count; ++i) {
         const auto& gltfTex = data->textures[i];
         const auto* image = gltfTex.image;
-        if (!image || !image->buffer_view) { textures.push_back(nullptr); continue; }
+        if (!image || !image->buffer_view) { textures.push_back(Paloma::TextureHandle{0}); continue; }
+        
         const uint8_t* imageData = (const uint8_t*)image->buffer_view->buffer->data + image->buffer_view->offset;
         size_t imageSize = image->buffer_view->size;
-        auto pData = NS::Data::dataWithBytes(imageData, (NS::UInteger)imageSize);
         bool isLinear = linearTextures.count(&gltfTex) > 0;
 
-        NS::Object* keys[2]; NS::Object* values[2]; int optCount = 0;
-        keys[optCount] = MTK::TextureLoaderOptionSRGB; values[optCount] = NS::Number::number(!isLinear); optCount++;
-        keys[optCount] = MTK::TextureLoaderOptionGenerateMipmaps; values[optCount] = NS::Number::number(true); optCount++;
-        auto pOptions = NS::Dictionary::dictionary((const NS::Object**)values, (const NS::Object**)keys, (NS::UInteger)optCount);
-
-        NS::Error* pError = nullptr;
-        auto tex = NS::TransferPtr(textureLoader->newTexture(pData, pOptions, &pError));
-
-        if (tex) { scene->resources.push_back(tex); textures.push_back(tex); }
-        else textures.push_back(nullptr);
+        // Используем ResourceManager для загрузки и регистрации (Metal 4 Residency)
+        auto handle = Paloma::ResourceManager::Get().LoadTextureFromMemory(imageData, imageSize, !isLinear);
+        textures.push_back(handle);
     }
-    log << "  - Texture creation: " << textureTimer.elapsedMs() << "ms\n";
+    log << "  - Texture creation (via ResourceManager): " << textureTimer.elapsedMs() << "ms\n";
 
     // Load materials
     Timer materialTimer;
@@ -125,14 +118,14 @@ void GLTFLoader::loadInto(Scene *scene, const std::string &path, MTL::Device *pD
             const auto& pbr = gltfMat.pbr_metallic_roughness;
             mat.baseColor.factor = {pbr.base_color_factor[0], pbr.base_color_factor[1], pbr.base_color_factor[2]};
             mat.metalness.factor = pbr.metallic_factor; mat.roughness.factor = pbr.roughness_factor;
-            if (pbr.base_color_texture.texture) { int idx = (int)cgltf_texture_index(data, pbr.base_color_texture.texture); if (idx >= 0) mat.baseColor.pTexture = textures[idx]; }
-            if (pbr.metallic_roughness_texture.texture) { int idx = (int)cgltf_texture_index(data, pbr.metallic_roughness_texture.texture); if (idx >= 0) { mat.metalness.pTexture = textures[idx]; mat.roughness.pTexture = textures[idx]; } }
+            if (pbr.base_color_texture.texture) { int idx = (int)cgltf_texture_index(data, pbr.base_color_texture.texture); if (idx >= 0) mat.baseColor.texture = textures[idx]; }
+            if (pbr.metallic_roughness_texture.texture) { int idx = (int)cgltf_texture_index(data, pbr.metallic_roughness_texture.texture); if (idx >= 0) { mat.metalness.texture = textures[idx]; mat.roughness.texture = textures[idx]; } }
         }
 
-        if (gltfMat.normal_texture.texture) { int idx = (int)cgltf_texture_index(data, gltfMat.normal_texture.texture); if (idx >= 0) { mat.normal.pTexture = textures[idx]; mat.normal.factor = gltfMat.normal_texture.scale; } }
+        if (gltfMat.normal_texture.texture) { int idx = (int)cgltf_texture_index(data, gltfMat.normal_texture.texture); if (idx >= 0) { mat.normal.texture = textures[idx]; mat.normal.factor = gltfMat.normal_texture.scale; } }
         mat.emissive.factor = {gltfMat.emissive_factor[0], gltfMat.emissive_factor[1], gltfMat.emissive_factor[2]};
-        if (gltfMat.emissive_texture.texture) { int idx = (int)cgltf_texture_index(data, gltfMat.emissive_texture.texture); if (idx >= 0) mat.emissive.pTexture = textures[idx]; }
-        if (gltfMat.occlusion_texture.texture) { int idx = (int)cgltf_texture_index(data, gltfMat.occlusion_texture.texture); if (idx >= 0) { mat.occlusion.pTexture = textures[idx]; mat.occlusion.factor = gltfMat.occlusion_texture.scale; } }
+        if (gltfMat.emissive_texture.texture) { int idx = (int)cgltf_texture_index(data, gltfMat.emissive_texture.texture); if (idx >= 0) mat.emissive.texture = textures[idx]; }
+        if (gltfMat.occlusion_texture.texture) { int idx = (int)cgltf_texture_index(data, gltfMat.occlusion_texture.texture); if (idx >= 0) { mat.occlusion.texture = textures[idx]; mat.occlusion.factor = gltfMat.occlusion_texture.scale; } }
         if (gltfMat.alpha_mode == cgltf_alpha_mode_mask) { mat.alphaMode = AlphaMode::Mask; mat.alphaThreshold = gltfMat.alpha_cutoff; }
         else if (gltfMat.alpha_mode == cgltf_alpha_mode_blend) mat.alphaMode = AlphaMode::Blend;
         materials.push_back(mat);
@@ -142,7 +135,7 @@ void GLTFLoader::loadInto(Scene *scene, const std::string &path, MTL::Device *pD
     // Load meshes
     Timer meshTimer;
     Material defaultMat; defaultMat.baseColor.factor = {0.8f, 0.8f, 0.8f}; defaultMat.metalness.factor = 0.0f; defaultMat.roughness.factor = 0.5f;
-    std::vector<std::shared_ptr<Mesh>> meshes;
+    std::vector<Paloma::MeshHandle> meshes;
     for (size_t i = 0; i < data->meshes_count; ++i) {
         const auto& gltfMesh = data->meshes[i];
         auto mesh = std::make_shared<Mesh>();
@@ -186,7 +179,7 @@ void GLTFLoader::loadInto(Scene *scene, const std::string &path, MTL::Device *pD
                 if (weightsAcc) cgltf_accessor_read_float(weightsAcc, v, (float*)(vPtr + 64), 4);
             }
 
-            scene->resources.push_back(NS::RetainPtr(vertexBuffer));
+            // Буферы теперь регистрируются в ResourceManager через RegisterMesh
             mesh->vertexBuffers.push_back({vertexBuffer, 0, bufferSize});
 
             if (primitive.indices) {
@@ -198,7 +191,7 @@ void GLTFLoader::loadInto(Scene *scene, const std::string &path, MTL::Device *pD
                     if (primitive.indices->component_type == cgltf_component_type_r_16u) ((uint16_t*)indexBuffer->contents())[idx] = (uint16_t)val;
                     else ((uint32_t*)indexBuffer->contents())[idx] = val;
                 }
-                scene->resources.push_back(NS::RetainPtr(indexBuffer));
+                
                 MTL::IndexType indexType = (primitive.indices->component_type == cgltf_component_type_r_16u) ? MTL::IndexTypeUInt16 : MTL::IndexTypeUInt32;
 
                 int localMatIndex = -1;
@@ -218,9 +211,12 @@ void GLTFLoader::loadInto(Scene *scene, const std::string &path, MTL::Device *pD
                 mesh->submeshes.push_back(Submesh(MTL::PrimitiveTypeTriangle, {indexBuffer, 0, idxSize}, indexType, (uint32_t)idxCount, localMatIndex));
             }
         }
-        meshes.push_back(mesh);
+        
+        // Регистрируем меш и получаем хендл
+        auto handle = Paloma::ResourceManager::Get().RegisterMesh(mesh);
+        meshes.push_back(handle);
     }
-    log << "  - Meshes processed: " << meshTimer.elapsedMs() << "ms\n";
+    log << "  - Meshes processed (and registered): " << meshTimer.elapsedMs() << "ms\n";
 
     // Load Ozz skins & animations
     Timer animTimer;
@@ -312,8 +308,9 @@ void GLTFLoader::loadInto(Scene *scene, const std::string &path, MTL::Device *pD
         if (node.mesh) {
             int idx = (int)cgltf_mesh_index(data, node.mesh);
             if (idx >= 0 && (size_t)idx < meshes.size()) {
-                auto mesh = meshes[idx];
-                registry.emplace<MeshComponent>(entity, MeshComponent{mesh});
+                auto meshHandle = meshes[idx];
+                auto* mesh = Paloma::ResourceManager::Get().GetMesh(meshHandle);
+                registry.emplace<MeshComponent>(entity, MeshComponent{meshHandle});
                 if (node.skin) {
                     int skinIdx = (int)cgltf_skin_index(data, node.skin);
                     if (skinIdx < (int)ozzSkinDatas.size()) {
@@ -409,4 +406,7 @@ void GLTFLoader::loadInto(Scene *scene, const std::string &path, MTL::Device *pD
     std::cout << log.str();
 
     cgltf_free(data);
+
+    if (!meshes.empty()) return meshes[0];
+    return Paloma::MeshHandle{0};
 }

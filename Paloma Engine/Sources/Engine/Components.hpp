@@ -12,6 +12,7 @@
 #include <Metal/Metal.hpp>
 
 #include "OzzPlayer.hpp"
+#include "Handle.hpp"
 
 class Mesh;
 
@@ -61,7 +62,7 @@ struct HierarchyComponent {
 };
 
 struct MeshComponent {
-    std::shared_ptr<Mesh> mesh;
+    Paloma::MeshHandle mesh;
 };
 
 struct CameraComponent {

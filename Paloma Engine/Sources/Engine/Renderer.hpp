@@ -34,6 +34,8 @@ public:
   // -- Слой управления памятью для Систем (Middleware) --
   virtual void* lockSkinningBuffer(size_t totalJoints) = 0;
   virtual MTL::GPUAddress getSkinningBufferAddress() const = 0;
+  virtual MTL::ResidencySet* getResidencySet() const = 0;
+  virtual Scene* getActiveScene() const = 0;
 };
 
 RendererInterface *CreateRenderer(MTL::Device *pDevice);
@@ -52,6 +54,8 @@ public:
   // -- Реализация управления памятью суставов --
   virtual void* lockSkinningBuffer(size_t totalJoints) override;
   virtual MTL::GPUAddress getSkinningBufferAddress() const override;
+  virtual MTL::ResidencySet* getResidencySet() const override { return _pResidencySet.get(); }
+  virtual Scene* getActiveScene() const override { return _pActiveScene; }
 
   // -- Public API for Game States --
   void setScene(Scene* pScene) { _pActiveScene = pScene; }
