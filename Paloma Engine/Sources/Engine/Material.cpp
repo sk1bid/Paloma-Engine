@@ -6,3 +6,4 @@
 //
 
 #include "Material.hpp"
+#include "ozz/animation/runtime/skeleton.h"

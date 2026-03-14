@@ -6,20 +6,35 @@
 //
 
 #pragma once
+#include "Animation.hpp"
+#include "ShaderStructures.h"
+#include "Skeleton.hpp"
+#include "Components.hpp"
 #include <Metal/Metal.hpp>
-#include <ModelIO/ModelIO.hpp>
-#include <map>
+#include <entt.hpp>
+#include <ozz/animation/runtime/skeleton.h>
+#include <ozz/animation/runtime/animation.h>
+#include <ozz/base/memory/unique_ptr.h>
+#include <memory>
 #include <string>
 #include <vector>
-// #include "Entity.hpp"
-#include "ImageBasedLight.hpp"
-#include "ShaderStructures.h"
 
-class Entity;
+class ImageBasedLight;
+
 class Scene {
 public:
-public:
-  static Scene *load(const std::string &path, MTL::Device *pDevice);
+  entt::registry registry;
+  entt::entity rootEntity = entt::null;
+  entt::entity activeCamera = entt::null;
+
+  std::vector<NS::SharedPtr<MTL::Resource>> resources;
+  std::vector<Light> lights;
+  ImageBasedLight *pLightingEnvironment = nullptr;
+
+  std::vector<ozz::unique_ptr<ozz::animation::Skeleton>> ozzSkeletons;
+  std::vector<ozz::unique_ptr<ozz::animation::Animation>> ozzAnimations;
+  std::vector<AnimationResource> animations;
+
   const std::vector<NS::SharedPtr<MTL::Resource>> &getResources() const {
     return resources;
   }
@@ -27,15 +42,5 @@ public:
     return pLightingEnvironment;
   }
 
-private:
-  friend class Metal4Renderer;
-  std::shared_ptr<Entity> rootEntity;
-
-  std::vector<Light> lights;
-
-  ImageBasedLight *pLightingEnvironment = nullptr;
-
-  std::vector<NS::SharedPtr<MTL::Resource>> resources;
-
-  Scene() = default;
+  static Scene *load(const std::string &path, MTL::Device *pDevice);
 };

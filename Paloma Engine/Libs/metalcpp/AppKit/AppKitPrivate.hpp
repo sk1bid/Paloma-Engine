@@ -45,8 +45,9 @@
 #define  _APPKIT_PRIVATE_OBJC_LOOKUP_CLASS( symbol  )   objc_lookUpClass( # symbol ) 
 #endif // __OBJC__
 
-#define _APPKIT_PRIVATE_DEF_CLS( symbol )				void*				   s_k ## symbol 	_NS_PRIVATE_VISIBILITY = _NS_PRIVATE_OBJC_LOOKUP_CLASS( symbol );
-#define _APPKIT_PRIVATE_DEF_SEL( accessor, symbol )	 SEL					 s_k ## accessor	_NS_PRIVATE_VISIBILITY = sel_registerName( symbol );
+#define _APPKIT_PRIVATE_DEF_CLS( symbol )				void*				   s_k ## symbol 	_APPKIT_PRIVATE_VISIBILITY = _APPKIT_PRIVATE_OBJC_LOOKUP_CLASS( symbol );
+#define _APPKIT_PRIVATE_DEF_SEL( accessor, symbol )	 SEL					 s_k ## accessor	_APPKIT_PRIVATE_VISIBILITY = sel_registerName( symbol );
+
 #define _APPKIT_PRIVATE_DEF_CONST( type, symbol )	   _NS_EXTERN type const   NS ## symbol   _NS_PRIVATE_IMPORT; \
 													type const			  NS::symbol	 = ( nullptr != &NS ## symbol ) ? NS ## symbol : nullptr;
 
@@ -151,6 +152,9 @@ _APPKIT_PRIVATE_DEF_SEL( setSubmenu_,
 
 _APPKIT_PRIVATE_DEF_SEL( setTitle_,
 						"setTitle:" );
+
+_APPKIT_PRIVATE_DEF_SEL( bounds,
+                        "bounds" );
 
 _APPKIT_PRIVATE_DEF_SEL( layer_,
                          "layer");

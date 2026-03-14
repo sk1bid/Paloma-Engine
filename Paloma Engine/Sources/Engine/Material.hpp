@@ -9,6 +9,7 @@
 #include <Metal/Metal.hpp>
 #include <simd/simd.h>
 #include "BufferUtilites.hpp"
+#include "Handle.hpp"
 
 enum class AlphaMode : uint32_t {
     Opaque = 0,
@@ -17,13 +18,13 @@ enum class AlphaMode : uint32_t {
 };
 
 struct ScalarProperty {
-    NS::SharedPtr<MTL::Texture> pTexture;
+    Paloma::TextureHandle texture;
     float factor = 1.0f;
     int mappingChannel = 0;
 };
 
 struct ColorProperty {
-    NS::SharedPtr<MTL::Texture> pTexture;
+    Paloma::TextureHandle texture;
     simd_float3 factor = { 0, 0, 0 };
     int mappingChannel = 0;
 };

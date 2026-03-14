@@ -1,3 +1,4 @@
+#pragma once
 //
 //  FlyCamera.hpp
 //  Paloma Engine

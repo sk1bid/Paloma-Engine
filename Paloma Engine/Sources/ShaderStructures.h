@@ -18,7 +18,35 @@
 #include <simd/simd.h>
 
 #ifndef __METAL__
-#import <Metal/MTLTypes.hpp> // For MTLResourceID
+#include "Metal/Metal.hpp"
+#include <vector>
+#endif
+
+#ifndef __METAL__
+// Структура для передачи команды отрисовки от систем движка к рендереру.
+// Доступна только в C++ коде.
+struct RenderCommand {
+    NS::SharedPtr<MTL::RenderPipelineState> pPSO; 
+    class Mesh* pMesh = nullptr; 
+
+    MTL::GPUAddress vertexBufferAddress;
+    MTL::GPUAddress indexBufferAddress;
+    MTL::GPUAddress materialBufferAddress; 
+    
+    uint32_t indexCount;
+    uint32_t indexOffset; // Смещение внутри буфера индексов (в байтах)
+    MTL::IndexType indexType;
+    MTL::PrimitiveType primitiveType;
+
+    // Свойства для сортировки
+    int sortOrder; // relativeSortOrder (-1, 0, 1)
+    uint32_t alphaMode; // Enum AlphaMode (0, 1, 2)
+    float viewDepth; 
+
+    simd_float4x4 worldMatrix;
+    uint32_t skinningBufferOffset = 0;
+    bool hasSkinning = false;
+};
 #endif
 
 typedef struct {
@@ -35,6 +63,9 @@ typedef struct {
 typedef struct {
   simd_float4x4 modelMatrix;
   simd_float3x3 normalMatrix;
+  unsigned int skinningBufferOffset; // Index of the first matrix in the global
+                                     // skinning buffer
+  unsigned int _padding[3];
 } InstanceConstants;
 
 typedef struct {
@@ -80,6 +111,14 @@ typedef struct {
 #endif
 } MaterialArguments;
 
+#define MAX_JOINTS 256
+
+typedef struct {
+  simd_float4x4 jointMatrices[MAX_JOINTS];
+  unsigned int jointCount;
+  unsigned int _padding[3];
+} SkinningConstants;
+
 enum {
   vertexBuffer0,
   vertexBuffer1,
@@ -87,6 +126,8 @@ enum {
   vertexBuffer3,
   vertexBufferFrameConstants,
   vertexBufferInstanceConstants,
+  vertexBufferSkinning,
+  vertexBuffer4,
 
   VertexBufferCount // Keep last
 };

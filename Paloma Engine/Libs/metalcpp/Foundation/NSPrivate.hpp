@@ -109,6 +109,7 @@ namespace Private
         _NS_PRIVATE_DEF_CLS(NSString);
         _NS_PRIVATE_DEF_CLS(NSURL);
         _NS_PRIVATE_DEF_CLS(NSValue);
+        _NS_PRIVATE_DEF_CLS(NSData);
 
     } // Class
 } // Private
@@ -524,6 +525,32 @@ namespace Private
             "wait");
         _NS_PRIVATE_DEF_SEL(waitUntilDate_,
             "waitUntilDate:");
+        _NS_PRIVATE_DEF_SEL(bytes,
+            "bytes");
+        _NS_PRIVATE_DEF_SEL(data,
+            "data");
+        _NS_PRIVATE_DEF_SEL(dataWithBytes_length_,
+            "dataWithBytes:length:");
+        _NS_PRIVATE_DEF_SEL(dataWithBytesNoCopy_length_freeWhenDone_,
+            "dataWithBytesNoCopy:length:freeWhenDone:");
+        _NS_PRIVATE_DEF_SEL(dataWithContentsOfFile_,
+            "dataWithContentsOfFile:");
+        _NS_PRIVATE_DEF_SEL(dataWithContentsOfURL_,
+            "dataWithContentsOfURL:");
+        _NS_PRIVATE_DEF_SEL(initWithBytes_length_,
+            "initWithBytes:length:");
+        _NS_PRIVATE_DEF_SEL(initWithData_,
+            "initWithData:");
+        _NS_PRIVATE_DEF_SEL(getBytes_length_,
+            "getBytes:length:");
+        _NS_PRIVATE_DEF_SEL(isEqualToData_,
+            "isEqualToData:");
+        _NS_PRIVATE_DEF_SEL(subdataWithRange_,
+            "subdataWithRange:");
+        _NS_PRIVATE_DEF_SEL(writeToFile_atomically_,
+            "writeToFile:atomically:");
+        _NS_PRIVATE_DEF_SEL(writeToFile_options_error_,
+            "writeToFile:options:error:");
     } // Class
 } // Private
 } // MTL

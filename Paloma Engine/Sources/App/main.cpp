@@ -8,6 +8,7 @@
 #include <cassert>
 
 #define NS_PRIVATE_IMPLEMENTATION
+#define APPKIT_PRIVATE_IMPLEMENTATION
 #define MTL_PRIVATE_IMPLEMENTATION
 #define MTK_PRIVATE_IMPLEMENTATION
 #define MTLFX_PRIVATE_IMPLEMENTATION
@@ -19,19 +20,29 @@
 #include "Metal/Metal.hpp"
 #include "MetalFX/MetalFX.hpp"
 #include "MetalKit/MetalKit.hpp"
-#include "ModelIO/ModelIO.hpp"
 #include "QuartzCore/QuartzCore.hpp"
 
 #include "Renderer.hpp"
+#include "Application.hpp"
+#include "StateManager.hpp"
+#include "SandboxState.hpp"
+#include "imgui.h"
 
 extern "C" void setupInputHandlers();
 
 class MyAppDelegate : public NS::ApplicationDelegate {
 public:
-    virtual ~MyAppDelegate() override { delete _pRenderer; }
+    virtual ~MyAppDelegate() override { 
+        ImGui::DestroyContext();
+        Paloma::Application::Get().Shutdown();
+    }
     
     virtual void
     applicationDidFinishLaunching(NS::Notification *pNotification) override {
+        IMGUI_CHECKVERSION();
+        ImGui::CreateContext();
+        ImGui::StyleColorsDark();
+
         CGRect frame = {{100, 100}, {1024, 768}};
         
         auto pDevice = NS::TransferPtr(MTL::CreateSystemDefaultDevice());
@@ -42,21 +53,23 @@ public:
                                                              NS::WindowStyleMaskResizable,
                                                              NS::BackingStoreBuffered, false));
         
-        _pRenderer = CreateRenderer(pDevice.get());
+        // Инициализируем приложение
+        Paloma::Application::Get().Init(pDevice.get());
+        auto* pRenderer = Paloma::Application::Get().GetRenderer();
         
         auto pMtkView = MTK::View::alloc()->init(frame, pDevice.get());
-        pMtkView->setDelegate(_pRenderer);
+        pMtkView->setDelegate(pRenderer);
         
-        _pRenderer->configure(pMtkView);
+        pRenderer->configure(pMtkView);
         
         _pWindow->setContentView(pMtkView);
-        _pWindow->setTitle(
-                           NS::String::string("Paloma Engine", NS::UTF8StringEncoding));
+        _pWindow->setTitle(NS::String::string("Paloma Engine", NS::UTF8StringEncoding));
         _pWindow->makeKeyAndOrderFront(nullptr);
         
+        // Устанавливаем SandboxState
+        Paloma::StateManager::Get().SwitchState(std::make_unique<Paloma::SandboxState>());
         
         setupInputHandlers();
-        
         pMtkView->release();
     }
     
@@ -67,7 +80,6 @@ public:
     
 private:
     NS::SharedPtr<NS::Window> _pWindow;
-    RendererInterface *_pRenderer = nullptr;
 };
 
 int main(int argc, char *argv[]) {

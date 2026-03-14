@@ -4,6 +4,6 @@
 
 #pragma once
 
-#include "MTKModel.hpp"
+//#include "MTKModel.hpp"
 #include "MTKTextureLoader.hpp"
 #include "MTKView.hpp"
