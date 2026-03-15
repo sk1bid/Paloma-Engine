@@ -71,6 +71,11 @@ public:
         overrideComp.materials[submeshIndex] = mat;
     }
 
+    // --- Физика (Jolt) ---
+
+    void AddPhysicsBox(simd_float3 halfExtents, JPH::EMotionType motionType = JPH::EMotionType::Dynamic, float restitution = 0.0f, float friction = 0.2f);
+    void AddPhysicsSphere(float radius, JPH::EMotionType motionType = JPH::EMotionType::Dynamic, float restitution = 0.0f, float friction = 0.2f);
+
     // --- Утилиты ---
 
     bool IsValid() const { 

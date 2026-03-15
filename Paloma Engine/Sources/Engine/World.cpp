@@ -125,11 +125,16 @@ Entity World::CreateLight(float intensity) {
 }
 
 void World::Update(float deltaTime) {
-    // Запускаем все системы движка по порядку
+    // 1. Обновляем физику (если она инициализирована)
+    if (_pPhysicsSystem) {
+        _pPhysicsSystem->Update(deltaTime, _registry);
+    }
+
+    // 2. Запускаем все системы анимации движка по порядку
     updateUniversalAnimationSystem(_registry, deltaTime);
     updateAnimationSystem(_registry, deltaTime);
 
-    // Обновляем иерархию трансформаций для всех корневых объектов (без родителя)
+    // 3. Обновляем иерархию трансформаций для всех корневых объектов (без родителя)
     auto view = _registry.view<HierarchyComponent>();
     for (auto entity : view) {
         auto& hierarchy = view.get<HierarchyComponent>(entity);

@@ -34,9 +34,6 @@ struct Timer {
 };
 
 void SandboxState::OnEnter() {
-    _pPhysicsSystem = std::make_unique<PhysicsSystem>();
-    _pPhysicsSystem->Init();
-
     loadModels();
 }
 
@@ -69,17 +66,34 @@ void SandboxState::loadModels() {
     World::Get().Spawn(getPath("DamagedHelmet", "glb"), simd_make_float3(8, 0, 0), simd_make_float3(1, 1, 1), "Helmet_");
     _loadingProgress = 0.9f; pRenderer->setLoadingProgress(0.9f);
 
-    // Тест процедурных примитивов
+    // Тест процедурных примитивов и ФИЗИКИ
     auto redHandle = ResourceManager::Get().CreateMaterialPBR({1.0f, 0.1f, 0.1f}, 0.8f, 0.0f, "RedPlastic");
     auto blueHandle = ResourceManager::Get().CreateMaterialPBR({0.1f, 0.3f, 1.0f}, 0.1f, 0.8f, "BlueMetal");
+    auto floorHandle = ResourceManager::Get().CreateMaterialPBR({0.1f, 0.5f, 0.2f}, 0.9f, 0.0f, "GreenFloor");
 
-    auto cube = World::Get().SpawnCube(simd_make_float3(-4, 5, -2), simd_make_float3(1.5f, 1.5f, 1.5f), "TestCube");
+    // Создаем пол (статичный куб)
+    auto floor = World::Get().SpawnCube(simd_make_float3(0, -2, 0), simd_make_float3(20, 1, 20), "Floor");
+    floor.SetMaterial(floorHandle);
+    floor.AddPhysicsBox(simd_make_float3(10, 0.5f, 10), JPH::EMotionType::Static);
+
+    // Создаем склон (горку)
+    auto ramp = World::Get().SpawnCube(simd_make_float3(0, 5, 0), simd_make_float3(10, 1, 10), "Ramp");
+    ramp.SetMaterial(floorHandle);
+    // Наклоняем горку по оси Z
+    ramp.SetRotation(simd_quaternion(M_PI_4 / 2.0f, simd_make_float3(0, 0, 1))); // Наклон ~22.5 градуса
+    ramp.AddPhysicsBox(simd_make_float3(5, 0.5f, 5), JPH::EMotionType::Static);
+
+    // Создаем падающий куб (будет падать на склон)
+    auto cube = World::Get().SpawnCube(simd_make_float3(2, 15, 0), simd_make_float3(1.5f, 1.5f, 1.5f), "FallingCube");
     cube.SetMaterial(redHandle);
+    cube.AddPhysicsBox(simd_make_float3(0.75f, 0.75f, 0.75f), JPH::EMotionType::Dynamic, 0.6f, 0.5f);
 
-    auto sphere = World::Get().SpawnSphere(simd_make_float3(4, 5, -2), 1.0f, "TestSphere");
+    // Создаем падающую сферу (будет скатываться)
+    auto sphere = World::Get().SpawnSphere(simd_make_float3(4, 20, 0), 1.0f, "FallingSphere");
     sphere.SetMaterial(blueHandle);
+    sphere.AddPhysicsSphere(1.0f, JPH::EMotionType::Dynamic, 0.8f, 0.2f);
 
-    // 3. Настройка камер и финализация (временно имитируем готовность после запуска асинхронных задач)
+    // 3. Настройка камер и финализация
     _camera.position = {0, 2, 20};
     _camera.nearZ = 0.01f;
     _camera.farZ = 500.0f;
@@ -96,9 +110,8 @@ void SandboxState::OnUpdate(float deltaTime) {
     // 1. Обновляем логику камер (переключение, полет)
     updateCameraLogic(deltaTime);
 
-    // 2. Обновляем игровой мир и системы
+    // 2. Обновляем игровой мир (анимации, физика, трансформации)
     World::Get().Update(deltaTime);
-    _pPhysicsSystem->Update(deltaTime, World::Get().GetRegistry());
 
     // 3. Настройка активной камеры
     if (!_useSceneCamera) {

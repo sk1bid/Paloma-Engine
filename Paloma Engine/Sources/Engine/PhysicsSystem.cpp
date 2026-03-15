@@ -92,7 +92,7 @@ void PhysicsSystem::Update(float deltaTime, entt::registry& registry) {
     }
 }
 
-JPH::BodyID PhysicsSystem::CreateBox(const simd_float3& position, const simd_float3& halfExtent, JPH::EMotionType motionType) {
+JPH::BodyID PhysicsSystem::CreateBox(const simd_float3& position, simd_quatf rotation, const simd_float3& halfExtent, JPH::EMotionType motionType, float restitution, float friction) {
     JPH::BodyInterface& body_interface = mPhysicsSystem->GetBodyInterface();
     
     JPH::BoxShapeSettings shape_settings(JPH::Vec3(halfExtent.x, halfExtent.y, halfExtent.z));
@@ -100,13 +100,17 @@ JPH::BodyID PhysicsSystem::CreateBox(const simd_float3& position, const simd_flo
     JPH::ShapeRefC shape = shape_result.Get();
 
     JPH::ObjectLayer layer = (motionType == JPH::EMotionType::Static) ? Layers::NON_MOVING : Layers::MOVING;
-    JPH::BodyCreationSettings settings(shape, JPH::RVec3(position.x, position.y, position.z), JPH::Quat::sIdentity(), motionType, layer);
+    JPH::Quat jphRot(rotation.vector.x, rotation.vector.y, rotation.vector.z, rotation.vector.w);
+    JPH::BodyCreationSettings settings(shape, JPH::RVec3(position.x, position.y, position.z), jphRot, motionType, layer);
+    
+    settings.mRestitution = restitution; 
+    settings.mFriction = friction;
     
     JPH::BodyID body_id = body_interface.CreateAndAddBody(settings, JPH::EActivation::Activate);
     return body_id;
 }
 
-JPH::BodyID PhysicsSystem::CreateSphere(const simd_float3& position, float radius, JPH::EMotionType motionType) {
+JPH::BodyID PhysicsSystem::CreateSphere(const simd_float3& position, simd_quatf rotation, float radius, JPH::EMotionType motionType, float restitution, float friction) {
     JPH::BodyInterface& body_interface = mPhysicsSystem->GetBodyInterface();
     
     JPH::SphereShapeSettings shape_settings(radius);
@@ -114,7 +118,11 @@ JPH::BodyID PhysicsSystem::CreateSphere(const simd_float3& position, float radiu
     JPH::ShapeRefC shape = shape_result.Get();
 
     JPH::ObjectLayer layer = (motionType == JPH::EMotionType::Static) ? Layers::NON_MOVING : Layers::MOVING;
-    JPH::BodyCreationSettings settings(shape, JPH::RVec3(position.x, position.y, position.z), JPH::Quat::sIdentity(), motionType, layer);
+    JPH::Quat jphRot(rotation.vector.x, rotation.vector.y, rotation.vector.z, rotation.vector.w);
+    JPH::BodyCreationSettings settings(shape, JPH::RVec3(position.x, position.y, position.z), jphRot, motionType, layer);
+    
+    settings.mRestitution = restitution; 
+    settings.mFriction = friction;
     
     JPH::BodyID body_id = body_interface.CreateAndAddBody(settings, JPH::EActivation::Activate);
     return body_id;

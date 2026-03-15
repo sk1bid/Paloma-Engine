@@ -112,8 +112,8 @@ public:
 
     JPH::BodyInterface& GetBodyInterface() { return mPhysicsSystem->GetBodyInterface(); }
     
-    JPH::BodyID CreateBox(const simd_float3& position, const simd_float3& halfExtent, JPH::EMotionType motionType);
-    JPH::BodyID CreateSphere(const simd_float3& position, float radius, JPH::EMotionType motionType);
+    JPH::BodyID CreateBox(const simd_float3& position, simd_quatf rotation, const simd_float3& halfExtent, JPH::EMotionType motionType, float restitution = 0.0f, float friction = 0.2f);
+    JPH::BodyID CreateSphere(const simd_float3& position, simd_quatf rotation, float radius, JPH::EMotionType motionType, float restitution = 0.0f, float friction = 0.2f);
 
 private:
     JPH::TempAllocatorImpl* mTempAllocator = nullptr;

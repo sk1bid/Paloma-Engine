@@ -38,8 +38,6 @@ private:
     PerspectiveCamera _camera;
     FlyCamera _flyCamera;
     
-    std::unique_ptr<PhysicsSystem> _pPhysicsSystem;
-    
     std::atomic<float> _loadingProgress{0.0f};
     bool _hasPreparedResources = false;
     bool _useSceneCamera = false;

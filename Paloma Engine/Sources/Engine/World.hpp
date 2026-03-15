@@ -7,6 +7,7 @@
 #include "Handle.hpp"
 #include "DrawList.hpp"
 #include "Renderer.hpp"
+#include "PhysicsSystem.hpp"
 
 namespace Paloma {
 
@@ -68,6 +69,14 @@ public:
 
     entt::registry& GetRegistry() { return _registry; }
     bool IsDestroying() const { return _isDestroying; }
+    
+    PhysicsSystem& GetPhysics() { 
+        if (!_pPhysicsSystem) {
+            _pPhysicsSystem = std::make_unique<PhysicsSystem>();
+            _pPhysicsSystem->Init();
+        }
+        return *_pPhysicsSystem; 
+    }
 
 private:
     World() = default;
@@ -76,6 +85,7 @@ private:
     entt::registry _registry;
     CameraData _mainCamera;
     std::atomic<bool> _isDestroying{false};
+    std::unique_ptr<PhysicsSystem> _pPhysicsSystem;
 };
 
 } // namespace Paloma
