@@ -6,7 +6,6 @@
 //
 
 #include "Systems.hpp"
-#include "Scene.hpp"
 #include "AAPLMathUtilities.h"
 #include <algorithm>
 

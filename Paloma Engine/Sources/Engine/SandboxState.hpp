@@ -7,10 +7,11 @@
 
 #pragma once
 #include "GameState.hpp"
-#include "Scene.hpp"
 #include "Camera.hpp"
 #include "FlyCamera.hpp"
 #include "PhysicsSystem.hpp"
+#include "Mesh.hpp"
+#include <ozz/animation/runtime/skeleton.h>
 #include <memory>
 #include <atomic>
 
@@ -35,7 +36,7 @@ private:
     void updateCameraLogic(float deltaTime);
     void buildJointMapping(Mesh *pMesh, const ozz::animation::Skeleton *pSkeleton);
 
-    std::shared_ptr<Scene> _pScene;
+    entt::registry _registry;
     PerspectiveCamera _camera;
     FlyCamera _flyCamera;
     

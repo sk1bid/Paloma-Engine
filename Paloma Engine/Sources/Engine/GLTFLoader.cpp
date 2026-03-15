@@ -11,7 +11,6 @@
 #include "Components.hpp"
 #include "Material.hpp"
 #include "Mesh.hpp"
-#include "Scene.hpp"
 #include "ResourceManager.hpp"
 #include "cgltf.h"
 #include <iostream>
@@ -39,13 +38,6 @@ static simd_float4x4 toSimdMatrix(const cgltf_float m[16]) {
         }
     }
     return result;
-}
-
-Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
-    auto scene = new Scene();
-    loadInto(scene->registry, path, pDevice, {0,0,0}, {1,1,1}, "");
-    
-    return scene;
 }
 
 Paloma::MeshHandle GLTFLoader::loadInto(entt::registry &registry, const std::string &path, MTL::Device *pDevice, simd_float3 offset, simd_float3 scale, const std::string& namePrefix) {

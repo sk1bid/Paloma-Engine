@@ -89,6 +89,7 @@ struct SkeletonComponent {
 #include <ozz/animation/runtime/animation.h>
 #include <ozz/base/memory/unique_ptr.h>
 #include "Animation.hpp"
+#include "ShaderStructures.h"
 
 /**
  * @brief Глобальный контекст ресурсов сцены.
@@ -103,6 +104,9 @@ struct SceneResourceContext {
 struct SceneMetadata {
     entt::entity rootEntity = entt::null;
     entt::entity activeCamera = entt::null;
+    
+    std::vector<Light> lights;
+    Paloma::EnvironmentHandle environment;
 };
 
 struct AnimatorComponent {

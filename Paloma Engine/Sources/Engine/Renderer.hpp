@@ -17,7 +17,6 @@
 #include "MetalKit/MetalKit.hpp"
 #include "OzzLoader.hpp"
 #include "OzzPlayer.hpp"
-#include "Scene.hpp"
 #include "ozz/animation/runtime/animation.h"
 #include "ozz/animation/runtime/skeleton.h"
 #include "ImGui_ImplMetal4.hpp"
