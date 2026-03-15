@@ -28,6 +28,7 @@
 struct RenderCommand {
     NS::SharedPtr<MTL::RenderPipelineState> pPSO; 
     class Mesh* pMesh = nullptr; 
+    uint32_t materialIndex = 0;
 
     MTL::GPUAddress vertexBufferAddress;
     MTL::GPUAddress indexBufferAddress;

@@ -24,6 +24,7 @@
 #include "PhysicsSystem.hpp"
 #include "DrawList.hpp"
 #include <map>
+#include <unordered_map>
 
 class RendererInterface : public MTK::ViewDelegate {
 public:
@@ -59,8 +60,6 @@ public:
 
   // -- Public API for Game States --
   // TODO: [REMOVED] void setScene(Scene* pScene) { _pActiveScene = pScene; }
-  void makeSceneResourcesResident(Scene *scene);
-  NS::SharedPtr<MTL::RenderPipelineState> makePipelineState(Mesh *pMesh, Material *pMaterial);
   
   MTL::Device* getDevice() const { return _pDevice.get(); }
   RingBuffer* getMaterialsBuffer() const { return _pMaterialsBuffer; }
@@ -126,4 +125,7 @@ private:
   double _lastRenderTime = 0.0;
   double _time = 0.0;
   std::unique_ptr<Paloma::PhysicsSystem> _pPhysicsSystem;
+  
+  NS::SharedPtr<MTL::RenderPipelineState> makePipelineState(Mesh *pMesh, Material *pMaterial, bool useIBL);
+  std::unordered_map<uint64_t, NS::SharedPtr<MTL::RenderPipelineState>> _psoCache;
 };

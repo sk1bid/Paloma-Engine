@@ -101,7 +101,7 @@ void SandboxState::loadModels() {
             }
 
             for (auto &material : pMesh->materials) {
-                material.pRenderPipelineState = pRenderer->makePipelineState(pMesh, &material);
+                // pRenderPipelineState теперь собирается лениво в Renderer::drawInMTKView
                 
                 MaterialArguments args;
                 args.constants.opacityFactor = material.opacity.factor;
@@ -210,7 +210,7 @@ void SandboxState::OnUpdate(float deltaTime) {
         for (const auto& submesh : mesh->submeshes) {
             RenderCommand cmd;
             cmd.pMesh = mesh;
-            cmd.pPSO = mesh->materials[submesh.materialIndex].pRenderPipelineState;
+            cmd.materialIndex = submesh.materialIndex;
             
             cmd.vertexBufferAddress = mesh->vertexBuffers[0].pBuffer->gpuAddress();
             cmd.indexBufferAddress = submesh.indexBuffer.pBuffer->gpuAddress();

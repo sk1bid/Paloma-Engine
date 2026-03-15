@@ -187,58 +187,9 @@ Metal4Renderer::~Metal4Renderer() {
     ImGui_ImplMetal4_Shutdown();
 }
 
-void Metal4Renderer::makeSceneResourcesResident(Scene *scene) {
-  const auto &sceneResources = scene->getResources();
-  if (!sceneResources.empty()) {
-    std::vector<const MTL::Allocation *> allocations;
-    allocations.reserve(sceneResources.size());
-    for (const auto &res : sceneResources) {
-
-      allocations.push_back(
-          reinterpret_cast<const MTL::Allocation *>(res.get()));
-    }
-    _pResidencySet->addAllocations(allocations.data(), allocations.size());
-  }
-
-  std::vector<const MTL::Allocation *> constantAllocations;
-  constantAllocations.reserve(kMaxFramesInFlight);
-  for (int i = 0; i < kMaxFramesInFlight; ++i) {
-    if (_pConstantBuffers[i]) {
-      constantAllocations.push_back(reinterpret_cast<const MTL::Allocation *>(
-          _pConstantBuffers[i]->getBuffer()));
-    }
-  }
-  _pResidencySet->addAllocations(constantAllocations.data(),
-                                 constantAllocations.size());
-
-  if (_pMaterialsBuffer) {
-    _pResidencySet->addAllocation(reinterpret_cast<const MTL::Allocation *>(
-        _pMaterialsBuffer->getBuffer()));
-  }
-
-  for (auto &buffer : _pSkinningBuffers) {
-    if (buffer) {
-      _pResidencySet->addAllocation(
-          reinterpret_cast<const MTL::Allocation *>(buffer.get()));
-    }
-  }
-  if (auto *light = scene->getLightingEnvironment()) {
-    const MTL::Allocation *iblAllocations[3] = {
-        reinterpret_cast<const MTL::Allocation *>(
-            light->diffuseCubeTexture.get()),
-        reinterpret_cast<const MTL::Allocation *>(
-            light->specularCubeTexture.get()),
-        reinterpret_cast<const MTL::Allocation *>(
-            light->scaleAndBiasLookupTexture.get())};
-    _pResidencySet->addAllocations(iblAllocations, 3);
-  }
-
-  _pCommandQueue->addResidencySet(_pResidencySet.get());
-  _pResidencySet->commit();
-}
 
 NS::SharedPtr<MTL::RenderPipelineState>
-Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial) {
+Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial, bool useIBL) {
   // Используем vertexFormat вместо MDL::VertexDescriptor
   bool hasNormals = pMesh->vertexFormat.hasNormals();
   bool hasTangents = pMesh->vertexFormat.hasTangents();
@@ -261,8 +212,6 @@ Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial) {
   int roughnessUVSet = pMaterial->roughness.mappingChannel;
   int occlusionUVSet = pMaterial->occlusion.mappingChannel;
   int opacityUVSet = pMaterial->opacity.mappingChannel;
-
-  bool useIBL = true; // TODO: Temporary workaround until PSO cache is implemented
 
   uint32_t alphaMode = (uint32_t)pMaterial->alphaMode;
   NS::SharedPtr<MTL::FunctionConstantValues> functionConstants;
@@ -620,13 +569,59 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   commandEncoder->setArgumentTable(_pFragmentArgumentTable.get(), MTL::RenderStageFragment);
 
   // 2. Отрисовка
-  for (const auto &cmd : sortedCommands) {
+  for (auto &cmd : sortedCommands) {
+    if (!cmd.pMesh || cmd.materialIndex >= cmd.pMesh->materials.size()) continue;
+
+    // 2.1. Ленивая сборка PSO через кэш
+    Material* pMaterial = &cmd.pMesh->materials[cmd.materialIndex];
+    
+    // Генерируем максимально детализированный ключ для кэша
+    uint64_t h = 0;
+    // 1. Учитываем Vertex Layout (влияет на VertexDescriptor и специализацию шейдеров)
+    auto addOffsetToHash = [&](uint32_t offset, int bitPos) {
+        if (offset != UINT32_MAX) {
+            h |= (1ull << bitPos);
+            h ^= ((uint64_t)(offset & 0xFF) << (bitPos + 1));
+        }
+    };
+    
+    h ^= (uint64_t)cmd.pMesh->vertexFormat.stride;
+    addOffsetToHash(cmd.pMesh->vertexFormat.positionOffset, 8);
+    addOffsetToHash(cmd.pMesh->vertexFormat.normalOffset, 12);
+    addOffsetToHash(cmd.pMesh->vertexFormat.tangentOffset, 16);
+    addOffsetToHash(cmd.pMesh->vertexFormat.texCoord0Offset, 20);
+    addOffsetToHash(cmd.pMesh->vertexFormat.texCoord1Offset, 24);
+    addOffsetToHash(cmd.pMesh->vertexFormat.colorsOffset, 28);
+    addOffsetToHash(cmd.pMesh->vertexFormat.jointsOffset, 32);
+
+    // 2. Учитываем свойства материала (наличие текстур и их UV каналы)
+    auto addMapToHash = [&](const auto& map, int bitPos) {
+        if (map.texture.IsValid()) {
+            h |= (1ull << bitPos);
+            h |= ((uint64_t)(map.mappingChannel & 0x3) << (bitPos + 1)); 
+        }
+    };
+    addMapToHash(pMaterial->baseColor, 36);
+    addMapToHash(pMaterial->normal, 39);
+    addMapToHash(pMaterial->roughness, 42);
+    addMapToHash(pMaterial->metalness, 45);
+    addMapToHash(pMaterial->emissive, 48);
+    addMapToHash(pMaterial->occlusion, 51);
+    addMapToHash(pMaterial->opacity, 54);
+
+    h |= ((uint64_t)((uint32_t)pMaterial->alphaMode & 0x3) << 57);
+    if (envData.isValid) h |= (1ull << 60);
+
+    uint64_t hashKey = h;
+
+    if (_psoCache.find(hashKey) == _psoCache.end()) {
+        _psoCache[hashKey] = makePipelineState(cmd.pMesh, pMaterial, envData.isValid);
+    }
+    cmd.pPSO = _psoCache[hashKey];
+
     if (!cmd.pPSO) continue;
 
-    if (cmd.pMesh) {
-        commandEncoder->pushDebugGroup(NS::String::string(cmd.pMesh->name.c_str(), NS::UTF8StringEncoding));
-    }
-
+    commandEncoder->pushDebugGroup(NS::String::string(cmd.pMesh->name.c_str(), NS::UTF8StringEncoding));
     commandEncoder->setRenderPipelineState(cmd.pPSO.get());
     
     // 1. Установка правильного DepthStencilState (Оригинальная логика из бэкапа)
