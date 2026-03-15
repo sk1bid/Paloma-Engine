@@ -17,6 +17,7 @@
 #include "ResourceManager.hpp"
 #include "Mesh.hpp"
 #include "Material.hpp"
+#include "World.hpp"
 #include <iostream>
 #include <chrono>
 
@@ -40,7 +41,6 @@ void SandboxState::OnEnter() {
 
 void SandboxState::loadModels() {
     auto* pRenderer = Application::Get().GetRenderer();
-    auto* pDevice = Application::Get().GetDevice();
     auto* pBundle = NS::Bundle::mainBundle();
 
     auto getPath = [&](const char* name, const char* ext) -> std::string {
@@ -49,92 +49,34 @@ void SandboxState::loadModels() {
         return pathNS ? pathNS->utf8String() : "";
     };
 
-    std::string envPathStr = getPath("kloppenheim_06_4k", "hdr");
-    if (envPathStr.empty()) return;
+    // 1. Устанавливаем окружение (как в Raylib)
+    World::Get().SetEnvironment(getPath("kloppenheim_06_4k", "hdr"));
 
-    _loadingProgress = 0.05f;
-    pRenderer->setLoadingProgress(0.05f);
+    // 2. Спавним модели с правильными координатами и масштабом (один-в-один как в бэкапе)
+    World::Get().Spawn(getPath("bird", "glb"), simd_make_float3(-8, 0, 0), simd_make_float3(1, 1, 1), "Bird_");
+    _loadingProgress = 0.2f; pRenderer->setLoadingProgress(0.2f);
 
-    auto loadModel = [&](const char* name, simd_float3 pos, simd_float3 scale, const char* prefix, float progBase) {
-        ResourceManager::Get().LoadMesh(_registry, getPath(name, "glb"), pos, scale, prefix);
-        _loadingProgress = progBase;
-        pRenderer->setLoadingProgress(progBase);
-    };
+    World::Get().Spawn(getPath("CesiumMan", "glb"), simd_make_float3(-4, 0, 0), simd_make_float3(1, 1, 1), "Cesium_");
+    _loadingProgress = 0.4f; pRenderer->setLoadingProgress(0.4f);
 
-    // Оригинальный список моделей
-    loadModel("bird", simd_make_float3(-8, 0, 0), simd_make_float3(1, 1, 1), "Bird_", 0.2f);
-    loadModel("CesiumMan", simd_make_float3(-4, 0, 0), simd_make_float3(1, 1, 1), "Cesium_", 0.4f);
-    loadModel("ham", simd_make_float3(0, 0, 0), simd_make_float3(5, 5, 5), "Ham_", 0.6f);
-    loadModel("drummer", simd_make_float3(4, 0, 0), simd_make_float3(5, 5, 5), "Drummer_", 0.8f);
-    loadModel("DamagedHelmet", simd_make_float3(8, 0, 0), simd_make_float3(1, 1, 1), "Helmet_", 0.9f);
+    World::Get().Spawn(getPath("ham", "glb"), simd_make_float3(0, 0, 0), simd_make_float3(5, 5, 5), "Ham_");
+    _loadingProgress = 0.6f; pRenderer->setLoadingProgress(0.6f);
 
-    ResourceManager::Get().LoadEnvironment(envPathStr, [this, pRenderer](EnvironmentHandle envHandle) {
-        auto* pLight = ResourceManager::Get().GetEnvironment(envHandle);
-        if (!pLight) return;
-        
-        // Получаем метаданные из реестра
-        auto& meta = _registry.ctx().get<SceneMetadata>();
-        meta.environment = envHandle;
-        
-        // Настраиваем интенсивность в объекте IBL
-        pLight->intensity = 3.0f;
-        
-        // Добавляем свет в метаданные
-        meta.lights.push_back(Light());
+    World::Get().Spawn(getPath("drummer", "glb"), simd_make_float3(4, 0, 0), simd_make_float3(5, 5, 5), "Drummer_");
+    _loadingProgress = 0.8f; pRenderer->setLoadingProgress(0.8f);
 
-        // PSO Setup
-        auto view = _registry.view<MeshComponent>();
-        for (auto [entity, meshComp] : view.each()) {
-            auto* pMesh = ResourceManager::Get().GetMesh(meshComp.mesh);
-            if (!pMesh) continue;
+    World::Get().Spawn(getPath("DamagedHelmet", "glb"), simd_make_float3(8, 0, 0), simd_make_float3(1, 1, 1), "Helmet_");
+    _loadingProgress = 0.9f; pRenderer->setLoadingProgress(0.9f);
 
-            if (_registry.all_of<SkeletonComponent>(entity)) {
-                auto &skel = _registry.get<SkeletonComponent>(entity);
-                buildJointMapping(pMesh, skel.pSkeleton);
-            }
+    // 3. Настройка камер и финализация (временно имитируем готовность после запуска асинхронных задач)
+    _camera.position = {0, 2, 20};
+    _camera.nearZ = 0.01f;
+    _camera.farZ = 500.0f;
+    _flyCamera.lookAt({0, 0, 0});
 
-            for (auto &matHandle : pMesh->materials) {
-                auto* material = ResourceManager::Get().GetMaterial(matHandle);
-                if (!material) continue;
-
-                // pRenderPipelineState теперь собирается лениво в Renderer::drawInMTKView
-                
-                MaterialArguments args;
-                args.constants.opacityFactor = material->opacity.factor;
-                args.constants.baseColorFactor = {material->baseColor.factor.x, material->baseColor.factor.y, material->baseColor.factor.z, 1.0f};
-                args.constants.metallicFactor = material->metalness.factor;
-                args.constants.roughnessFactor = material->roughness.factor;
-                args.constants.emissiveFactor = material->emissive.factor;
-                args.constants.alphaCutoff = material->alphaThreshold;
-                args.constants.normalScale = material->normal.factor;
-                args.constants.occlusionStrength = material->occlusion.factor;
-                
-                auto getID = [](Paloma::TextureHandle h) { 
-                    auto tex = Paloma::ResourceManager::Get().GetTexture(h);
-                    return tex ? tex->gpuResourceID() : MTL::ResourceID{0}; 
-                };
-                args.baseColorTexture = getID(material->baseColor.texture);
-                args.normalTexture = getID(material->normal.texture);
-                args.emissiveTexture = getID(material->emissive.texture);
-                args.roughnessTexture = getID(material->roughness.texture);
-                args.metalnessTexture = getID(material->metalness.texture);
-                args.occlusionTexture = getID(material->occlusion.texture);
-                args.opacityTexture = getID(material->opacity.texture);
-                
-                material->bufferView = pRenderer->getMaterialsBuffer()->copy(args);
-            }
-        }
-
-        // Оригинальная инициализация камеры
-        _camera.position = {0, 2, 20};
-        _camera.nearZ = 0.01f;
-        _camera.farZ = 500.0f;
-        _flyCamera.lookAt({0, 0, 0});
-
-        _hasPreparedResources = true;
-        pRenderer->setResourcesReady(true);
-        pRenderer->setLoadingProgress(1.0f);
-    });
+    _hasPreparedResources = true;
+    pRenderer->setResourcesReady(true);
+    pRenderer->setLoadingProgress(1.0f);
 }
 
 void SandboxState::OnUpdate(float deltaTime) {
@@ -142,25 +84,18 @@ void SandboxState::OnUpdate(float deltaTime) {
 
     updateCameraLogic(deltaTime);
 
-    // 1. Системы логики и физики
-    _pPhysicsSystem->Update(deltaTime, _registry);
-    updateUniversalAnimationSystem(_registry, deltaTime);
-    updateAnimationSystem(_registry, deltaTime);
-
-    if (_registry.ctx().contains<SceneMetadata>()) {
-        auto& meta = _registry.ctx().get<SceneMetadata>();
-        if (meta.rootEntity != entt::null) {
-            updateWorldTransforms(_registry, meta.rootEntity);
-        }
-    }
+    // 1. Обновляем игровой мир и системы
+    World::Get().Update(deltaTime);
+    _pPhysicsSystem->Update(deltaTime, World::Get().GetRegistry());
     
     // --- Формирование DrawList (Новая архитектура) ---
     DrawList drawList;
     auto* pRenderer = Application::Get().GetRenderer();
+    auto& registry = World::Get().GetRegistry();
 
     // 2. Рассчитываем суммарное количество суставов для скиннинга в этом кадре
     size_t totalNeededJoints = 0;
-    auto animView = _registry.view<AnimatorComponent, SkeletonComponent, MeshComponent, WorldTransformComponent>();
+    auto animView = registry.view<AnimatorComponent, SkeletonComponent, MeshComponent, WorldTransformComponent>();
     for (auto [entity, animator, skeleton, meshComp, worldTrans] : animView.each()) {
         auto* mesh = ResourceManager::Get().GetMesh(meshComp.mesh);
         if (mesh && !mesh->jointRemapping.empty()) {
@@ -173,7 +108,7 @@ void SandboxState::OnUpdate(float deltaTime) {
     uint32_t currentGlobalJointOffset = 0;
 
     // 4. Собираем меши для отрисовки
-    auto renderView = _registry.view<MeshComponent, WorldTransformComponent>();
+    auto renderView = World::Get().GetRegistry().view<MeshComponent, WorldTransformComponent>();
     matrix_float4x4 viewMatrix = _camera.viewMatrix();
 
     for (auto [entity, meshComp, worldTrans] : renderView.each()) {
@@ -186,12 +121,12 @@ void SandboxState::OnUpdate(float deltaTime) {
         simd_float4 modelViewPos4 = matrix_multiply(viewMatrix, localPos);
         simd_float3 modelViewPos = {modelViewPos4.x, modelViewPos4.y, modelViewPos4.z};
 
-        bool hasSkinning = _registry.all_of<AnimatorComponent, SkeletonComponent>(entity);
+        bool hasSkinning = World::Get().GetRegistry().all_of<AnimatorComponent, SkeletonComponent>(entity) && !mesh->jointRemapping.empty();
         uint32_t entityJointOffset = 0;
 
         // Если у объекта есть анимация — рассчитываем её прямо сейчас
         if (hasSkinning && !mesh->jointRemapping.empty() && gpuMatrices) {
-            auto& animator = _registry.get<AnimatorComponent>(entity);
+            auto& animator = World::Get().GetRegistry().get<AnimatorComponent>(entity);
             const auto& animatedMatrices = animator.player.getJointMatrices();
             
             entityJointOffset = currentGlobalJointOffset;
@@ -239,7 +174,7 @@ void SandboxState::OnUpdate(float deltaTime) {
     }
 
     // 5. Собираем свет из метаданных ECS
-    auto& meta = _registry.ctx().get<SceneMetadata>();
+    auto& meta = World::Get().GetRegistry().ctx().get<SceneMetadata>();
     for (const auto& light : meta.lights) {
         drawList.AddLight(light);
     }
@@ -252,7 +187,7 @@ void SandboxState::OnUpdate(float deltaTime) {
     simd_float3 finalCameraPos = _camera.position;
 
     if (_useSceneCamera) {
-        auto cameraView = _registry.view<CameraComponent, WorldTransformComponent>();
+        auto cameraView = World::Get().GetRegistry().view<CameraComponent, WorldTransformComponent>();
         int counter = 0;
         for (auto entity : cameraView) {
             if (counter == _currentSceneCameraIndex) {
@@ -311,13 +246,13 @@ void SandboxState::updateCameraLogic(float deltaTime) {
     }
     
     if (_useSceneCamera) {
-        auto cameraView = _registry.view<CameraComponent>();
+        auto cameraView = World::Get().GetRegistry().view<CameraComponent>();
         int cameraCount = (int)cameraView.size();
         if (cameraCount > 0) {
             if (leftIsPressed && !leftWasPressed) _currentSceneCameraIndex = (_currentSceneCameraIndex - 1 + cameraCount) % cameraCount;
             if (rightIsPressed && !rightWasPressed) _currentSceneCameraIndex = (_currentSceneCameraIndex + 1) % cameraCount;
             
-            auto multiView = _registry.view<CameraComponent, WorldTransformComponent>();
+            auto multiView = World::Get().GetRegistry().view<CameraComponent, WorldTransformComponent>();
             int counter = 0;
             for (auto entity : multiView) {
                 if (counter == _currentSceneCameraIndex) {
@@ -359,7 +294,7 @@ void SandboxState::OnDrawUI() {
         static entt::entity selected = entt::null;
 
         if (ImGui::BeginChild("Hierarchy", ImVec2(0, 200), true)) {
-            auto view = _registry.view<NameComponent>();
+            auto view = World::Get().GetRegistry().view<NameComponent>();
             for (auto entity : view) {
                 auto &name = view.get<NameComponent>(entity).name;
                 bool isSelected = (selected == entity);
@@ -370,19 +305,19 @@ void SandboxState::OnDrawUI() {
             ImGui::EndChild();
         }
 
-        if (selected != entt::null && _registry.valid(selected)) {
+        if (selected != entt::null && World::Get().GetRegistry().valid(selected)) {
             ImGui::Separator();
             ImGui::Text("Inspector");
-            if (auto* nameComp = _registry.try_get<NameComponent>(selected)) ImGui::Text("Name: %s", nameComp->name.c_str());
+            if (auto* nameComp = World::Get().GetRegistry().try_get<NameComponent>(selected)) ImGui::Text("Name: %s", nameComp->name.c_str());
 
-            if (auto* transform = _registry.try_get<TransformComponent>(selected)) {
+            if (auto* transform = World::Get().GetRegistry().try_get<TransformComponent>(selected)) {
                 float pos[3] = { transform->position.x, transform->position.y, transform->position.z };
                 if (ImGui::DragFloat3("Position", pos, 0.1f)) { transform->position = { pos[0], pos[1], pos[2] }; transform->isDirty = true; }
                 float sc[3] = { transform->scale.x, transform->scale.y, transform->scale.z };
                 if (ImGui::DragFloat3("Scale", sc, 0.1f)) { transform->scale = { sc[0], sc[1], sc[2] }; transform->isDirty = true; }
             }
 
-            if (auto* animator = _registry.try_get<AnimatorComponent>(selected)) {
+            if (auto* animator = World::Get().GetRegistry().try_get<AnimatorComponent>(selected)) {
                 ImGui::Separator();
                 ImGui::Text("Animation");
                 if (animator->pAnimation) {

@@ -189,7 +189,7 @@ Metal4Renderer::~Metal4Renderer() {
 
 
 NS::SharedPtr<MTL::RenderPipelineState>
-Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial, bool useIBL) {
+Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial, bool useIBL, bool hasSkinning) {
   // Используем vertexFormat вместо MDL::VertexDescriptor
   bool hasNormals = pMesh->vertexFormat.hasNormals();
   bool hasTangents = pMesh->vertexFormat.hasTangents();
@@ -203,7 +203,7 @@ Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial, bool useIBL)
   bool hasRoughnessTexture = pMaterial->roughness.texture.IsValid();
   bool hasOcclusionTexture = pMaterial->occlusion.texture.IsValid();
   bool hasOpacityTexture = pMaterial->opacity.texture.IsValid();
-  bool hasSkinning = pMesh->vertexFormat.hasSkinning();
+  // bool hasSkinning теперь передается как аргумент!
 
   int baseColorUVSet = pMaterial->baseColor.mappingChannel;
   int emissiveUVSet = pMaterial->emissive.mappingChannel;
@@ -389,6 +389,12 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   // -- State Manager Integration --
   Paloma::StateManager::Get().Update((float)deltaTime);
 
+  // Устанавливаем актуальный буфер скиннинга в таблицу аргументов
+  if (!_pSkinningBuffers.empty()) {
+      auto skinBuffer = _pSkinningBuffers[_frameIndex % kMaxFramesInFlight].get();
+      _pVertexArgumentTable->setAddress(skinBuffer->gpuAddress(), vertexBufferSkinning);
+  }
+
   if (!_isTransitioning) {
     auto renderPassDescriptor = pView->currentMTL4RenderPassDescriptor();
     if (renderPassDescriptor) {
@@ -453,17 +459,8 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
     _pFrameCompletionEvent->waitUntilSignaledValue(valueToWait, 8);
   }
 
-  // Устанавливаем буфер скиннинга в таблицу аргументов (если он есть)
-  if (!_pSkinningBuffers.empty()) {
-      auto skinBuffer = _pSkinningBuffers[_frameIndex % kMaxFramesInFlight].get();
-      _pVertexArgumentTable->setAddress(skinBuffer->gpuAddress(), vertexBufferSkinning);
-  }
-
   const auto& camData = _currentDrawList.GetCameraData();
   matrix_float4x4 viewMatrix = camData.viewMatrix;
-  float fov = camData.fov;
-  float nearZ = camData.nearZ;
-  float farZ = camData.farZ;
   simd_float3 cameraPos = camData.position;
 
   const auto frameIdx = _frameIndex % kMaxFramesInFlight;
@@ -584,7 +581,7 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
     key.hasTexCoords0 = cmd.pMesh->vertexFormat.hasTexCoords0();
     key.hasTexCoords1 = cmd.pMesh->vertexFormat.hasTexCoords1();
     key.hasColors = cmd.pMesh->vertexFormat.hasColors();
-    key.hasSkinning = cmd.pMesh->vertexFormat.hasSkinning();
+    key.hasSkinning = cmd.hasSkinning; // Используем динамический флаг из команды!
 
     key.hasBaseColorMap = pMaterial->baseColor.texture.IsValid();
     key.hasNormalMap = pMaterial->normal.texture.IsValid();
@@ -606,7 +603,7 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
     key.useIBL = envData.isValid;
 
     if (_psoCache.find(key) == _psoCache.end()) {
-        _psoCache[key] = makePipelineState(cmd.pMesh, pMaterial, envData.isValid);
+        _psoCache[key] = makePipelineState(cmd.pMesh, pMaterial, envData.isValid, cmd.hasSkinning);
     }
     cmd.pPSO = _psoCache[key];
     if (!cmd.pPSO) continue;

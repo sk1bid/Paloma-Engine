@@ -164,6 +164,34 @@ MaterialHandle ResourceManager::CreateMaterial(const std::string& name) {
 MaterialHandle ResourceManager::RegisterMaterial(std::shared_ptr<Material> material) {
     if (!material) return MaterialHandle{0};
     
+    // Автоматическая генерация GPU буфера для материала (Мясо из SandboxState)
+    auto* pRenderer = Application::Get().GetRenderer();
+    if (pRenderer && pRenderer->getMaterialsBuffer()) {
+        MaterialArguments args;
+        args.constants.opacityFactor = material->opacity.factor;
+        args.constants.baseColorFactor = {material->baseColor.factor.x, material->baseColor.factor.y, material->baseColor.factor.z, 1.0f};
+        args.constants.metallicFactor = material->metalness.factor;
+        args.constants.roughnessFactor = material->roughness.factor;
+        args.constants.emissiveFactor = material->emissive.factor;
+        args.constants.alphaCutoff = material->alphaThreshold;
+        args.constants.normalScale = material->normal.factor;
+        args.constants.occlusionStrength = material->occlusion.factor;
+        
+        auto getID = [this](Paloma::TextureHandle h) { 
+            auto tex = this->GetTexture(h);
+            return tex ? tex->gpuResourceID() : MTL::ResourceID{0}; 
+        };
+        args.baseColorTexture = getID(material->baseColor.texture);
+        args.normalTexture = getID(material->normal.texture);
+        args.emissiveTexture = getID(material->emissive.texture);
+        args.roughnessTexture = getID(material->roughness.texture);
+        args.metalnessTexture = getID(material->metalness.texture);
+        args.occlusionTexture = getID(material->occlusion.texture);
+        args.opacityTexture = getID(material->opacity.texture);
+        
+        material->bufferView = pRenderer->getMaterialsBuffer()->copy(args);
+    }
+
     uint32_t id = _nextMaterialId++;
     _materials.push_back(material);
     return MaterialHandle{id};

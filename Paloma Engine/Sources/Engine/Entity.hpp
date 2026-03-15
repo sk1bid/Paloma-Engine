@@ -1,0 +1,77 @@
+#pragma once
+#include <entt.hpp>
+#include <simd/simd.h>
+#include "Components.hpp"
+
+namespace Paloma {
+
+/**
+ * @brief Entity — удобная обертка над entt::entity.
+ * Позволяет управлять компонентами и трансформациями в объектно-ориентированном стиле.
+ */
+class Entity {
+public:
+    Entity() = default;
+    Entity(entt::entity handle, entt::registry* registry)
+        : _entityHandle(handle), _registry(registry) {}
+
+    // --- Управление компонентами ---
+    
+    template <typename T, typename... Args>
+    T& Add(Args&&... args) {
+        return _registry->emplace<T>(_entityHandle, std::forward<Args>(args)...);
+    }
+
+    template <typename T>
+    T& Get() {
+        return _registry->get<T>(_entityHandle);
+    }
+
+    template <typename T>
+    bool Has() {
+        return _registry->all_of<T>(_entityHandle);
+    }
+
+    template <typename T>
+    void Remove() {
+        _registry->remove<T>(_entityHandle);
+    }
+
+    // --- Быстрый доступ к Трансформации (Raylib style) ---
+
+    void SetPosition(simd_float3 pos) {
+        if (auto* tc = _registry->try_get<TransformComponent>(_entityHandle)) {
+            tc->position = pos;
+            tc->isDirty = true;
+        }
+    }
+
+    void SetScale(simd_float3 scale) {
+        if (auto* tc = _registry->try_get<TransformComponent>(_entityHandle)) {
+            tc->scale = scale;
+            tc->isDirty = true;
+        }
+    }
+
+    void SetRotation(simd_quatf rot) {
+        if (auto* tc = _registry->try_get<TransformComponent>(_entityHandle)) {
+            tc->rotation = rot;
+            tc->isDirty = true;
+        }
+    }
+
+    // --- Утилиты ---
+
+    bool IsValid() const { 
+        return _entityHandle != entt::null && _registry != nullptr && _registry->valid(_entityHandle); 
+    }
+
+    operator entt::entity() const { return _entityHandle; }
+    operator uint32_t() const { return (uint32_t)_entityHandle; }
+
+private:
+    entt::entity _entityHandle{ entt::null };
+    entt::registry* _registry{ nullptr };
+};
+
+} // namespace Paloma

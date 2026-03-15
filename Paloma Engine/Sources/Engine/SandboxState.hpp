@@ -36,7 +36,6 @@ private:
     void updateCameraLogic(float deltaTime);
     void buildJointMapping(Mesh *pMesh, const ozz::animation::Skeleton *pSkeleton);
 
-    entt::registry _registry;
     PerspectiveCamera _camera;
     FlyCamera _flyCamera;
     
