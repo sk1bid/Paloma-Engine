@@ -48,6 +48,7 @@ public:
     MeshHandle    RegisterMesh(std::shared_ptr<Mesh> mesh);
     
     MaterialHandle CreateMaterial(const std::string& name);
+    MaterialHandle RegisterMaterial(std::shared_ptr<Material> material);
 
     // --- Доступ к данным (для использования в Рендерере) ---
     

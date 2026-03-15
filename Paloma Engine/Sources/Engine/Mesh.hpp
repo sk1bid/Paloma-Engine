@@ -44,7 +44,7 @@ public:
   NS::UInteger vertexCount = 0;
   VertexFormat vertexFormat;
   std::vector<Submesh> submeshes;
-  std::vector<Material> materials;
+  std::vector<Paloma::MaterialHandle> materials;
   std::vector<simd_float4x4> inverseBindMatrices;
   std::vector<std::string> jointNames;
   std::vector<int>

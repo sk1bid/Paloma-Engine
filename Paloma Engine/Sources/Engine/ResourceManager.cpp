@@ -156,8 +156,17 @@ MeshHandle ResourceManager::RegisterMesh(std::shared_ptr<Mesh> mesh) {
 }
 
 MaterialHandle ResourceManager::CreateMaterial(const std::string& name) {
-    // В будущем здесь будет создание нового материала
-    return MaterialHandle{0};
+    auto mat = std::make_shared<Material>();
+    if (!name.empty()) mat->name = NS::RetainPtr(NS::String::string(name.c_str(), NS::UTF8StringEncoding));
+    return RegisterMaterial(mat);
+}
+
+MaterialHandle ResourceManager::RegisterMaterial(std::shared_ptr<Material> material) {
+    if (!material) return MaterialHandle{0};
+    
+    uint32_t id = _nextMaterialId++;
+    _materials.push_back(material);
+    return MaterialHandle{id};
 }
 
 NS::SharedPtr<MTL::Texture> ResourceManager::GetTexture(TextureHandle handle) {

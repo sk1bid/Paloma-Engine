@@ -573,7 +573,9 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
     if (!cmd.pMesh || cmd.materialIndex >= cmd.pMesh->materials.size()) continue;
 
     // 2.1. Ленивая сборка PSO через новый ShaderKey
-    Material* pMaterial = &cmd.pMesh->materials[cmd.materialIndex];
+    auto matHandle = cmd.pMesh->materials[cmd.materialIndex];
+    Material* pMaterial = Paloma::ResourceManager::Get().GetMaterial(matHandle);
+    if (!pMaterial) continue;
 
     Paloma::PipelineStateKey key = {}; // Обнуляем для корректного memcmp
     key.stride = cmd.pMesh->vertexFormat.stride;

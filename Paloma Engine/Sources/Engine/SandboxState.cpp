@@ -100,32 +100,35 @@ void SandboxState::loadModels() {
                 buildJointMapping(pMesh, skel.pSkeleton);
             }
 
-            for (auto &material : pMesh->materials) {
+            for (auto &matHandle : pMesh->materials) {
+                auto* material = ResourceManager::Get().GetMaterial(matHandle);
+                if (!material) continue;
+
                 // pRenderPipelineState теперь собирается лениво в Renderer::drawInMTKView
                 
                 MaterialArguments args;
-                args.constants.opacityFactor = material.opacity.factor;
-                args.constants.baseColorFactor = {material.baseColor.factor.x, material.baseColor.factor.y, material.baseColor.factor.z, 1.0f};
-                args.constants.metallicFactor = material.metalness.factor;
-                args.constants.roughnessFactor = material.roughness.factor;
-                args.constants.emissiveFactor = material.emissive.factor;
-                args.constants.alphaCutoff = material.alphaThreshold;
-                args.constants.normalScale = material.normal.factor;
-                args.constants.occlusionStrength = material.occlusion.factor;
+                args.constants.opacityFactor = material->opacity.factor;
+                args.constants.baseColorFactor = {material->baseColor.factor.x, material->baseColor.factor.y, material->baseColor.factor.z, 1.0f};
+                args.constants.metallicFactor = material->metalness.factor;
+                args.constants.roughnessFactor = material->roughness.factor;
+                args.constants.emissiveFactor = material->emissive.factor;
+                args.constants.alphaCutoff = material->alphaThreshold;
+                args.constants.normalScale = material->normal.factor;
+                args.constants.occlusionStrength = material->occlusion.factor;
                 
                 auto getID = [](Paloma::TextureHandle h) { 
                     auto tex = Paloma::ResourceManager::Get().GetTexture(h);
                     return tex ? tex->gpuResourceID() : MTL::ResourceID{0}; 
                 };
-                args.baseColorTexture = getID(material.baseColor.texture);
-                args.normalTexture = getID(material.normal.texture);
-                args.emissiveTexture = getID(material.emissive.texture);
-                args.roughnessTexture = getID(material.roughness.texture);
-                args.metalnessTexture = getID(material.metalness.texture);
-                args.occlusionTexture = getID(material.occlusion.texture);
-                args.opacityTexture = getID(material.opacity.texture);
+                args.baseColorTexture = getID(material->baseColor.texture);
+                args.normalTexture = getID(material->normal.texture);
+                args.emissiveTexture = getID(material->emissive.texture);
+                args.roughnessTexture = getID(material->roughness.texture);
+                args.metalnessTexture = getID(material->metalness.texture);
+                args.occlusionTexture = getID(material->occlusion.texture);
+                args.opacityTexture = getID(material->opacity.texture);
                 
-                material.bufferView = pRenderer->getMaterialsBuffer()->copy(args);
+                material->bufferView = pRenderer->getMaterialsBuffer()->copy(args);
             }
         }
 
@@ -217,16 +220,21 @@ void SandboxState::OnUpdate(float deltaTime) {
             
             cmd.vertexBufferAddress = mesh->vertexBuffers[0].pBuffer->gpuAddress();
             cmd.indexBufferAddress = submesh.indexBuffer.pBuffer->gpuAddress();
-            cmd.materialBufferAddress = mesh->materials[submesh.materialIndex].bufferView.gpuAddress();
+            
+            auto matHandle = mesh->materials[submesh.materialIndex];
+            auto* pMaterial = ResourceManager::Get().GetMaterial(matHandle);
+            if (pMaterial) {
+                cmd.materialBufferAddress = pMaterial->bufferView.gpuAddress();
+                // Данные для сортировки
+                cmd.sortOrder = pMaterial->relativeSortOrder();
+                cmd.alphaMode = (uint32_t)pMaterial->alphaMode;
+            }
             
             cmd.indexCount = (uint32_t)submesh.indexCount;
             cmd.indexOffset = (uint32_t)submesh.indexBuffer.offset;
             cmd.indexType = submesh.indexType;
             cmd.primitiveType = submesh.primitiveType;
             
-            // Данные для сортировки
-            cmd.sortOrder = mesh->materials[submesh.materialIndex].relativeSortOrder();
-            cmd.alphaMode = (uint32_t)mesh->materials[submesh.materialIndex].alphaMode;
             cmd.viewDepth = modelViewPos.z;
 
             cmd.worldMatrix = worldTrans.world;

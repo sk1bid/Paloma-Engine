@@ -75,6 +75,11 @@ Paloma::MeshHandle GLTFLoader::loadInto(entt::registry &registry, const std::str
         return Paloma::MeshHandle{0};
     }
 
+    // Вычисляем базовый путь для загрузки внешних ресурсов
+    std::string basePath = "";
+    size_t lastSlash = path.find_last_of("/\\");
+    if (lastSlash != std::string::npos) basePath = path.substr(0, lastSlash + 1);
+
     result = cgltf_load_buffers(&options, data, path.c_str());
     if (result != cgltf_result_success) {
         std::cerr << "cgltf buffer load error: " << result << std::endl;
@@ -103,42 +108,54 @@ Paloma::MeshHandle GLTFLoader::loadInto(entt::registry &registry, const std::str
     for (size_t i = 0; i < data->textures_count; ++i) {
         const auto& gltfTex = data->textures[i];
         const auto* image = gltfTex.image;
-        if (!image || !image->buffer_view) { textures.push_back(Paloma::TextureHandle{0}); continue; }
-        
-        const uint8_t* imageData = (const uint8_t*)image->buffer_view->buffer->data + image->buffer_view->offset;
-        size_t imageSize = image->buffer_view->size;
-        bool isLinear = linearTextures.count(&gltfTex) > 0;
+        if (!image) { textures.push_back(Paloma::TextureHandle{0}); continue; }
 
-        // Используем ResourceManager для загрузки и регистрации (Metal 4 Residency)
-        auto handle = Paloma::ResourceManager::Get().LoadTextureFromMemory(imageData, imageSize, !isLinear);
+        bool isLinear = linearTextures.count(&gltfTex) > 0;
+        Paloma::TextureHandle handle{0};
+
+        if (image->buffer_view) {
+            // Случай А: Встроенная текстура (embedded)
+            const uint8_t* imageData = (const uint8_t*)image->buffer_view->buffer->data + image->buffer_view->offset;
+            size_t imageSize = image->buffer_view->size;
+            
+            // Используем URI как ключ кэша, если он есть
+            std::string cacheKey = image->uri ? image->uri : "";
+            handle = Paloma::ResourceManager::Get().LoadTextureFromMemory(imageData, imageSize, !isLinear, cacheKey);
+        } else if (image->uri) {
+            // Случай Б: Внешняя текстура (файл рядом)
+            std::string fullPath = basePath + image->uri;
+            handle = Paloma::ResourceManager::Get().LoadTexture(fullPath, !isLinear);
+        }
+
         textures.push_back(handle);
     }
     log << "  - Texture creation (via ResourceManager): " << textureTimer.elapsedMs() << "ms\n";
 
     // Load materials
     Timer materialTimer;
-    std::vector<Material> materials;
+    std::vector<Paloma::MaterialHandle> materials;
     for (size_t i = 0; i < data->materials_count; i++) {
-        const auto &gltfMat = data->materials[i];
-        Material mat;
-        if (gltfMat.name) mat.name = NS::RetainPtr(NS::String::string(gltfMat.name, NS::UTF8StringEncoding));
+    	const auto &gltfMat = data->materials[i];
+		auto mat = std::make_shared<Material>();
+		if (gltfMat.name) mat->name = NS::RetainPtr(NS::String::string(gltfMat.name, NS::UTF8StringEncoding));
 
-        if (gltfMat.has_pbr_metallic_roughness) {
-            const auto& pbr = gltfMat.pbr_metallic_roughness;
-            mat.baseColor.factor = {pbr.base_color_factor[0], pbr.base_color_factor[1], pbr.base_color_factor[2]};
-            mat.metalness.factor = pbr.metallic_factor; mat.roughness.factor = pbr.roughness_factor;
-            if (pbr.base_color_texture.texture) { int idx = (int)cgltf_texture_index(data, pbr.base_color_texture.texture); if (idx >= 0) mat.baseColor.texture = textures[idx]; }
-            if (pbr.metallic_roughness_texture.texture) { int idx = (int)cgltf_texture_index(data, pbr.metallic_roughness_texture.texture); if (idx >= 0) { mat.metalness.texture = textures[idx]; mat.roughness.texture = textures[idx]; } }
-        }
+		if (gltfMat.has_pbr_metallic_roughness) {
+			const auto& pbr = gltfMat.pbr_metallic_roughness;
+			mat->baseColor.factor = {pbr.base_color_factor[0], pbr.base_color_factor[1], pbr.base_color_factor[2]};
+			mat->metalness.factor = pbr.metallic_factor; mat->roughness.factor = pbr.roughness_factor;
+			if (pbr.base_color_texture.texture) { int idx = (int)cgltf_texture_index(data, pbr.base_color_texture.texture); if (idx >= 0) mat->baseColor.texture = textures[idx]; }
+			if (pbr.metallic_roughness_texture.texture) { int idx = (int)cgltf_texture_index(data, pbr.metallic_roughness_texture.texture); if (idx >= 0) { mat->metalness.texture = textures[idx]; mat->roughness.texture = textures[idx]; } }
+		}
 
-        if (gltfMat.normal_texture.texture) { int idx = (int)cgltf_texture_index(data, gltfMat.normal_texture.texture); if (idx >= 0) { mat.normal.texture = textures[idx]; mat.normal.factor = gltfMat.normal_texture.scale; } }
-        mat.emissive.factor = {gltfMat.emissive_factor[0], gltfMat.emissive_factor[1], gltfMat.emissive_factor[2]};
-        if (gltfMat.emissive_texture.texture) { int idx = (int)cgltf_texture_index(data, gltfMat.emissive_texture.texture); if (idx >= 0) mat.emissive.texture = textures[idx]; }
-        if (gltfMat.occlusion_texture.texture) { int idx = (int)cgltf_texture_index(data, gltfMat.occlusion_texture.texture); if (idx >= 0) { mat.occlusion.texture = textures[idx]; mat.occlusion.factor = gltfMat.occlusion_texture.scale; } }
-        if (gltfMat.alpha_mode == cgltf_alpha_mode_mask) { mat.alphaMode = AlphaMode::Mask; mat.alphaThreshold = gltfMat.alpha_cutoff; }
-        else if (gltfMat.alpha_mode == cgltf_alpha_mode_blend) mat.alphaMode = AlphaMode::Blend;
-        materials.push_back(mat);
-    }
+		if (gltfMat.normal_texture.texture) { int idx = (int)cgltf_texture_index(data, gltfMat.normal_texture.texture); if (idx >= 0) { mat->normal.texture = textures[idx]; mat->normal.factor = gltfMat.normal_texture.scale; } }
+		mat->emissive.factor = {gltfMat.emissive_factor[0], gltfMat.emissive_factor[1], gltfMat.emissive_factor[2]};
+		if (gltfMat.emissive_texture.texture) { int idx = (int)cgltf_texture_index(data, gltfMat.emissive_texture.texture); if (idx >= 0) mat->emissive.texture = textures[idx]; }
+		if (gltfMat.occlusion_texture.texture) { int idx = (int)cgltf_texture_index(data, gltfMat.occlusion_texture.texture); if (idx >= 0) { mat->occlusion.texture = textures[idx]; mat->occlusion.factor = gltfMat.occlusion_texture.scale; } }
+		if (gltfMat.alpha_mode == cgltf_alpha_mode_mask) { mat->alphaMode = AlphaMode::Mask; mat->alphaThreshold = gltfMat.alpha_cutoff; }
+		else if (gltfMat.alpha_mode == cgltf_alpha_mode_blend) mat->alphaMode = AlphaMode::Blend;
+		
+		materials.push_back(Paloma::ResourceManager::Get().RegisterMaterial(mat));
+	}
     log << "  - Materials processing: " << materialTimer.elapsedMs() << "ms\n";
 
     // Load meshes
@@ -209,14 +226,17 @@ Paloma::MeshHandle GLTFLoader::loadInto(entt::registry &registry, const std::str
                     else {
                         localMatIndex = (int)mesh->materials.size();
                         matMap[primitive.material] = localMatIndex;
-                        int globalIdx = (int)cgltf_material_index(data, primitive.material);
-                        if (globalIdx < (int)materials.size()) mesh->materials.push_back(materials[globalIdx]);
-                        else mesh->materials.push_back(defaultMat);
-                    }
-                } else {
-                    localMatIndex = (int)mesh->materials.size();
-                    mesh->materials.push_back(defaultMat);
-                }
+						int globalIdx = (int)cgltf_material_index(data, primitive.material);
+						if (globalIdx >= 0 && globalIdx < (int)materials.size()) {
+							mesh->materials.push_back(materials[globalIdx]);
+						} else {
+							mesh->materials.push_back(Paloma::ResourceManager::Get().RegisterMaterial(std::make_shared<Material>(defaultMat)));
+						}
+					}
+				} else {
+					localMatIndex = (int)mesh->materials.size();
+					mesh->materials.push_back(Paloma::ResourceManager::Get().RegisterMaterial(std::make_shared<Material>(defaultMat)));
+				}
                 mesh->submeshes.push_back(Submesh(MTL::PrimitiveTypeTriangle, {indexBuffer, 0, idxSize}, indexType, (uint32_t)idxCount, localMatIndex));
             }
         }
