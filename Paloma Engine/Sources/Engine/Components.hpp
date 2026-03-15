@@ -85,6 +85,26 @@ struct SkeletonComponent {
     NS::SharedPtr<MTL::Buffer> jointBuffer;
 };
 
+#include <ozz/animation/runtime/skeleton.h>
+#include <ozz/animation/runtime/animation.h>
+#include <ozz/base/memory/unique_ptr.h>
+#include "Animation.hpp"
+
+/**
+ * @brief Глобальный контекст ресурсов сцены.
+ * Хранит тяжелые данные (скелеты, анимации), которые используются компонентами.
+ */
+struct SceneResourceContext {
+    std::vector<std::shared_ptr<ozz::animation::Skeleton>> ozzSkeletons;
+    std::vector<std::shared_ptr<ozz::animation::Animation>> ozzAnimations;
+    std::vector<AnimationResource> animations; 
+};
+
+struct SceneMetadata {
+    entt::entity rootEntity = entt::null;
+    entt::entity activeCamera = entt::null;
+};
+
 struct AnimatorComponent {
     OzzPlayer player;
     const ozz::animation::Animation* pAnimation = nullptr;

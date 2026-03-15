@@ -55,7 +55,7 @@ void SandboxState::loadModels() {
     pRenderer->setLoadingProgress(0.05f);
 
     auto loadModel = [&](const char* name, simd_float3 pos, simd_float3 scale, const char* prefix, float progBase) {
-        GLTFLoader::loadInto(_pScene.get(), getPath(name, "glb"), pDevice, pos, scale, prefix);
+        GLTFLoader::loadInto(_pScene->registry, getPath(name, "glb"), pDevice, pos, scale, prefix);
         _loadingProgress = progBase;
         pRenderer->setLoadingProgress(progBase);
     };
@@ -148,11 +148,14 @@ void SandboxState::OnUpdate(float deltaTime) {
 
     // 1. Системы логики и физики
     _pPhysicsSystem->Update(deltaTime, _pScene->registry);
-    updateUniversalAnimationSystem(_pScene.get(), deltaTime);
+    updateUniversalAnimationSystem(_pScene->registry, deltaTime);
     updateAnimationSystem(_pScene->registry, deltaTime);
 
-    if (_pScene->rootEntity != entt::null) {
-        updateWorldTransforms(_pScene->registry, _pScene->rootEntity);
+    if (_pScene->registry.ctx().contains<SceneMetadata>()) {
+        auto& meta = _pScene->registry.ctx().get<SceneMetadata>();
+        if (meta.rootEntity != entt::null) {
+            updateWorldTransforms(_pScene->registry, meta.rootEntity);
+        }
     }
     
     // --- Формирование DrawList (Новая архитектура) ---

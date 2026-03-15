@@ -43,12 +43,29 @@ static simd_float4x4 toSimdMatrix(const cgltf_float m[16]) {
 
 Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
     auto scene = new Scene();
-    loadInto(scene, path, pDevice, {0,0,0}, {1,1,1}, "");
+    loadInto(scene->registry, path, pDevice, {0,0,0}, {1,1,1}, "");
+    
+    // Синхронизируем старые поля Scene для обратной совместимости (временно)
+    if (scene->registry.ctx().contains<SceneMetadata>()) {
+        auto& meta = scene->registry.ctx().get<SceneMetadata>();
+        scene->rootEntity = meta.rootEntity;
+    }
+    
     return scene;
 }
 
-Paloma::MeshHandle GLTFLoader::loadInto(Scene *scene, const std::string &path, MTL::Device *pDevice, simd_float3 offset, simd_float3 scale, const std::string& namePrefix) {
+Paloma::MeshHandle GLTFLoader::loadInto(entt::registry &registry, const std::string &path, MTL::Device *pDevice, simd_float3 offset, simd_float3 scale, const std::string& namePrefix) {
     if (path.empty()) return Paloma::MeshHandle{0};
+    
+    if (!registry.ctx().contains<SceneResourceContext>()) {
+        registry.ctx().emplace<SceneResourceContext>();
+    }
+    auto& ctx = registry.ctx().get<SceneResourceContext>();
+
+    if (!registry.ctx().contains<SceneMetadata>()) {
+        registry.ctx().emplace<SceneMetadata>();
+    }
+    auto& meta = registry.ctx().get<SceneMetadata>();
     
     Timer totalTimer;
     std::stringstream log;
@@ -71,8 +88,6 @@ Paloma::MeshHandle GLTFLoader::loadInto(Scene *scene, const std::string &path, M
         return Paloma::MeshHandle{0};
     }
     log << "  - cgltf parsing & buffer load: " << parseTimer.elapsedMs() << "ms\n";
-
-    auto &registry = scene->registry;
 
     // Determine linear vs sRGB textures
     std::set<const cgltf_texture*> linearTextures;
@@ -233,7 +248,7 @@ Paloma::MeshHandle GLTFLoader::loadInto(Scene *scene, const std::string &path, M
     }
 
     // Load Universal Node Animations (TRS)
-    size_t animBaseIndex = scene->animations.size();
+    size_t animBaseIndex = ctx.animations.size();
     for (size_t i = 0; i < data->animations_count; ++i) {
         const auto& gltfAnim = data->animations[i];
         AnimationResource anim;
@@ -263,7 +278,7 @@ Paloma::MeshHandle GLTFLoader::loadInto(Scene *scene, const std::string &path, M
             channel.samplerIndex = (int)cgltf_animation_sampler_index(&gltfAnim, gltfChannel.sampler);
             anim.channels.push_back(channel);
         }
-        scene->animations.push_back(anim);
+        ctx.animations.push_back(anim);
     }
 
     // Model Root Entity
@@ -274,17 +289,17 @@ Paloma::MeshHandle GLTFLoader::loadInto(Scene *scene, const std::string &path, M
     registry.emplace<WorldTransformComponent>(modelRoot);
     registry.emplace<HierarchyComponent>(modelRoot);
     
-    if (scene->rootEntity == entt::null) {
-        scene->rootEntity = registry.create();
-        registry.emplace<NameComponent>(scene->rootEntity, NameComponent{"SceneRoot"});
-        registry.emplace<TransformComponent>(scene->rootEntity, TransformComponent{});
-        registry.emplace<WorldTransformComponent>(scene->rootEntity);
-        registry.emplace<HierarchyComponent>(scene->rootEntity);
+    if (meta.rootEntity == entt::null) {
+        meta.rootEntity = registry.create();
+        registry.emplace<NameComponent>(meta.rootEntity, NameComponent{"SceneRoot"});
+        registry.emplace<TransformComponent>(meta.rootEntity, TransformComponent{});
+        registry.emplace<WorldTransformComponent>(meta.rootEntity);
+        registry.emplace<HierarchyComponent>(meta.rootEntity);
     }
     
-    auto& globalRootHierarchy = registry.get<HierarchyComponent>(scene->rootEntity);
+    auto& globalRootHierarchy = registry.get<HierarchyComponent>(meta.rootEntity);
     globalRootHierarchy.children.push_back(modelRoot);
-    registry.get<HierarchyComponent>(modelRoot).parent = scene->rootEntity;
+    registry.get<HierarchyComponent>(modelRoot).parent = meta.rootEntity;
 
     std::map<const cgltf_node*, entt::entity> nodeMap;
     for (size_t i = 0; i < data->nodes_count; ++i) {
@@ -350,8 +365,11 @@ Paloma::MeshHandle GLTFLoader::loadInto(Scene *scene, const std::string &path, M
 
     for (auto &sd : ozzSkinDatas) {
         if (sd.skeleton) {
-            scene->ozzSkeletons.push_back(std::move(sd.skeleton));
-            for (auto &anim : sd.animations) scene->ozzAnimations.push_back(std::move(anim));
+            // Передаем владение в shared_ptr (автоматически)
+            ctx.ozzSkeletons.push_back(std::move(sd.skeleton));
+            for (auto &anim : sd.animations) {
+                ctx.ozzAnimations.push_back(std::move(anim));
+            }
         }
     }
 
@@ -379,7 +397,7 @@ Paloma::MeshHandle GLTFLoader::loadInto(Scene *scene, const std::string &path, M
     // Finalize Universal Animations
     for (size_t i = 0; i < data->animations_count; ++i) {
         const auto& gltfAnim = data->animations[i];
-        auto &sceneAnim = scene->animations[animBaseIndex + i];
+        auto &sceneAnim = ctx.animations[animBaseIndex + i];
         for (size_t cIdx = 0; cIdx < gltfAnim.channels_count; ++cIdx) {
             const auto& gltfChannel = gltfAnim.channels[cIdx];
             if (!gltfChannel.target_node) continue;

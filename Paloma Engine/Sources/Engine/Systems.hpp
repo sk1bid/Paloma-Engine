@@ -72,4 +72,4 @@ inline void destroyRecursive(entt::registry &registry, entt::entity entity) {
 }
 
 void updateAnimationSystem(entt::registry &registry, float deltaTime);
-void updateUniversalAnimationSystem(class Scene* pScene, float deltaTime);
+void updateUniversalAnimationSystem(entt::registry& registry, float deltaTime);

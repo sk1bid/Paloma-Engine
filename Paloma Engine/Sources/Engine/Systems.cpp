@@ -28,18 +28,18 @@ static int findKeyframeIndex(const std::vector<float>& timestamps, float time) {
 }
 
 // Универсальная система анимации нод (движение камер, мешей, света)
-void updateUniversalAnimationSystem(Scene* pScene, float deltaTime) {
-    if (!pScene) return;
-    auto& registry = pScene->registry;
+void updateUniversalAnimationSystem(entt::registry& registry, float deltaTime) {
+    if (!registry.ctx().contains<SceneResourceContext>()) return;
+    auto& ctx = registry.ctx().get<SceneResourceContext>();
     
     auto playerView = registry.view<AnimationPlayerComponent>();
     for (auto playerEntity : playerView) {
         auto& player = playerView.get<AnimationPlayerComponent>(playerEntity);
-        if (!player.isPlaying || player.animationIndex >= pScene->animations.size()) {
+        if (!player.isPlaying || player.animationIndex >= ctx.animations.size()) {
             continue;
         }
         
-        const auto& anim = pScene->animations[player.animationIndex];
+        const auto& anim = ctx.animations[player.animationIndex];
         player.currentTime += deltaTime * player.speed;
         
         // Зацикливание или остановка в конце
