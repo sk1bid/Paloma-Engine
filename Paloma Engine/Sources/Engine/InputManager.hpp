@@ -12,8 +12,14 @@ class InputManager {
 public:
     static InputManager& shared();
     
-    // Keyboard state (updated per frame)
-    bool isKeyPressed(uint16_t keyCode) const;
+    /**
+     * @brief Обновляет состояние ввода. Должна вызываться один раз в начале кадра.
+     */
+    void update();
+    
+    // Keyboard state
+    bool isKeyDown(uint16_t keyCode) const;
+    bool isKeyPressed(uint16_t keyCode) const; // Только что нажата в этом кадре
     
     // Mouse delta (reset each frame)
     simd_float2 getMouseDelta() const;
@@ -26,5 +32,6 @@ public:
     
 private:
     std::unordered_set<uint16_t> _pressedKeys;
+    std::unordered_set<uint16_t> _previousKeys;
     simd_float2 _mouseDelta = {0, 0};
 };

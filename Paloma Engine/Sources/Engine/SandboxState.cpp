@@ -18,6 +18,7 @@
 #include "Mesh.hpp"
 #include "Material.hpp"
 #include "World.hpp"
+#include "Input.hpp"
 #include <iostream>
 #include <chrono>
 
@@ -82,175 +83,45 @@ void SandboxState::loadModels() {
 void SandboxState::OnUpdate(float deltaTime) {
     if (!_hasPreparedResources) return;
 
+    // 1. Обновляем логику камер (переключение, полет)
     updateCameraLogic(deltaTime);
 
-    // 1. Обновляем игровой мир и системы
+    // 2. Обновляем игровой мир и системы
     World::Get().Update(deltaTime);
     _pPhysicsSystem->Update(deltaTime, World::Get().GetRegistry());
-    
-    // --- Формирование DrawList (Новая архитектура) ---
-    DrawList drawList;
-    auto* pRenderer = Application::Get().GetRenderer();
-    auto& registry = World::Get().GetRegistry();
 
-    // 2. Рассчитываем суммарное количество суставов для скиннинга в этом кадре
-    size_t totalNeededJoints = 0;
-    auto animView = registry.view<AnimatorComponent, SkeletonComponent, MeshComponent, WorldTransformComponent>();
-    for (auto [entity, animator, skeleton, meshComp, worldTrans] : animView.each()) {
-        auto* mesh = ResourceManager::Get().GetMesh(meshComp.mesh);
-        if (mesh && !mesh->jointRemapping.empty()) {
-            totalNeededJoints += mesh->jointRemapping.size();
-        }
+    // 3. Настройка активной камеры
+    if (!_useSceneCamera) {
+        // Используем FlyCamera (ручной режим)
+        CameraData camData;
+        camData.viewMatrix = _camera.viewMatrix();
+        camData.position = _camera.position;
+        camData.fov = _camera.fieldOfViewDegrees;
+        camData.nearZ = _camera.nearZ;
+        camData.farZ = _camera.farZ;
+        World::Get().SetMainCamera(camData);
+    } else {
+        // Сбрасываем ручную настройку, чтобы World нашел камеру в ECS автоматически
+        World::Get().SetMainCamera(CameraData());
     }
 
-    // 3. Получаем доступ к буферу скиннинга
-    simd_float4x4* gpuMatrices = (simd_float4x4*)pRenderer->lockSkinningBuffer(totalNeededJoints);
-    uint32_t currentGlobalJointOffset = 0;
-
-    // 4. Собираем меши для отрисовки
-    auto renderView = World::Get().GetRegistry().view<MeshComponent, WorldTransformComponent>();
-    matrix_float4x4 viewMatrix = _camera.viewMatrix();
-
-    for (auto [entity, meshComp, worldTrans] : renderView.each()) {
-        auto* mesh = ResourceManager::Get().GetMesh(meshComp.mesh);
-        if (!mesh) continue;
-
-        simd_float4 localPos = {worldTrans.world.columns[3].x,
-                               worldTrans.world.columns[3].y,
-                               worldTrans.world.columns[3].z, 1.0f};
-        simd_float4 modelViewPos4 = matrix_multiply(viewMatrix, localPos);
-        simd_float3 modelViewPos = {modelViewPos4.x, modelViewPos4.y, modelViewPos4.z};
-
-        bool hasSkinning = World::Get().GetRegistry().all_of<AnimatorComponent, SkeletonComponent>(entity) && !mesh->jointRemapping.empty();
-        uint32_t entityJointOffset = 0;
-
-        // Если у объекта есть анимация — рассчитываем её прямо сейчас
-        if (hasSkinning && !mesh->jointRemapping.empty() && gpuMatrices) {
-            auto& animator = World::Get().GetRegistry().get<AnimatorComponent>(entity);
-            const auto& animatedMatrices = animator.player.getJointMatrices();
-            
-            entityJointOffset = currentGlobalJointOffset;
-            for (uint32_t i = 0; i < mesh->jointRemapping.size(); i++) {
-                int ozzIdx = mesh->jointRemapping[i];
-                if (ozzIdx != -1) {
-                    gpuMatrices[entityJointOffset + i] = simd_mul(animatedMatrices[ozzIdx], mesh->inverseBindMatrices[i]);
-                } else {
-                    gpuMatrices[entityJointOffset + i] = mesh->inverseBindMatrices[i];
-                }
-            }
-            currentGlobalJointOffset += (uint32_t)mesh->jointRemapping.size();
-        }
-
-        for (const auto& submesh : mesh->submeshes) {
-            RenderCommand cmd;
-            cmd.pMesh = mesh;
-            cmd.materialIndex = submesh.materialIndex;
-            
-            cmd.vertexBufferAddress = mesh->vertexBuffers[0].pBuffer->gpuAddress();
-            cmd.indexBufferAddress = submesh.indexBuffer.pBuffer->gpuAddress();
-            
-            auto matHandle = mesh->materials[submesh.materialIndex];
-            auto* pMaterial = ResourceManager::Get().GetMaterial(matHandle);
-            if (pMaterial) {
-                cmd.materialBufferAddress = pMaterial->bufferView.gpuAddress();
-                // Данные для сортировки
-                cmd.sortOrder = pMaterial->relativeSortOrder();
-                cmd.alphaMode = (uint32_t)pMaterial->alphaMode;
-            }
-            
-            cmd.indexCount = (uint32_t)submesh.indexCount;
-            cmd.indexOffset = (uint32_t)submesh.indexBuffer.offset;
-            cmd.indexType = submesh.indexType;
-            cmd.primitiveType = submesh.primitiveType;
-            
-            cmd.viewDepth = modelViewPos.z;
-
-            cmd.worldMatrix = worldTrans.world;
-            cmd.hasSkinning = hasSkinning;
-            cmd.skinningBufferOffset = entityJointOffset;
-            
-            drawList.AddCommand(cmd);
-        }
-    }
-
-    // 5. Собираем свет из метаданных ECS
-    auto& meta = World::Get().GetRegistry().ctx().get<SceneMetadata>();
-    for (const auto& light : meta.lights) {
-        drawList.AddLight(light);
-    }
-
-    // 6. Синхронизируем камеру (с поддержкой камер из ECS, как в оригинале)
-    matrix_float4x4 finalViewMatrix = _camera.viewMatrix();
-    float finalFov = _camera.fieldOfViewDegrees;
-    float finalNear = _camera.nearZ;
-    float finalFar = _camera.farZ;
-    simd_float3 finalCameraPos = _camera.position;
-
-    if (_useSceneCamera) {
-        auto cameraView = World::Get().GetRegistry().view<CameraComponent, WorldTransformComponent>();
-        int counter = 0;
-        for (auto entity : cameraView) {
-            if (counter == _currentSceneCameraIndex) {
-                auto &cc = cameraView.get<CameraComponent>(entity);
-                auto &wt = cameraView.get<WorldTransformComponent>(entity);
-                finalViewMatrix = simd_inverse(wt.world);
-                finalFov = cc.fov;
-                finalNear = cc.nearZ;
-                finalFar = cc.farZ;
-                finalCameraPos = { wt.world.columns[3].x, wt.world.columns[3].y, wt.world.columns[3].z };
-                break;
-            }
-            counter++;
-        }
-    }
-    
-    // --- Настройка IBL (Окружения) ---
-    CameraData camData;
-    camData.viewMatrix = finalViewMatrix;
-    camData.position = finalCameraPos;
-    camData.fov = finalFov;
-    camData.nearZ = finalNear;
-    camData.farZ = finalFar;
-    drawList.SetCameraData(camData);
-
-    if (meta.environment.IsValid()) {
-        auto* ibl = ResourceManager::Get().GetEnvironment(meta.environment);
-        if (ibl) {
-            EnvironmentData envData;
-            envData.isValid = true;
-            envData.diffuseTexture = ibl->diffuseCubeTexture->gpuResourceID();
-            envData.specularTexture = ibl->specularCubeTexture->gpuResourceID();
-            envData.lookupTexture = ibl->scaleAndBiasLookupTexture->gpuResourceID();
-            envData.intensity = ibl->intensity;
-            envData.specularMipLevelCount = ibl->specularMipLevelCount;
-            envData.readyEvent = ibl->readyEvent.get();
-            drawList.SetEnvironmentData(envData);
-        }
-    }
-
-    pRenderer->submit(drawList);
+    // 4. Отрисовка всего мира одним вызовом
+    World::Get().Render(Application::Get().GetRenderer());
 }
 
 void SandboxState::updateCameraLogic(float deltaTime) {
-    InputManager& input = InputManager::shared();
-    static bool spaceWasPressed = false;
-    static bool leftWasPressed = false;
-    static bool rightWasPressed = false;
-    
-    bool spaceIsPressed = input.isKeyPressed(49);
-    bool leftIsPressed = input.isKeyPressed(123);
-    bool rightIsPressed = input.isKeyPressed(124);
-
-    if (spaceIsPressed && !spaceWasPressed) {
+    // 1. Переключение камер (Space)
+    if (Input::IsKeyPressed(Key::Space)) {
         _useSceneCamera = !_useSceneCamera;
     }
     
+    // 2. Управление камерами из ECS (Left/Right)
     if (_useSceneCamera) {
         auto cameraView = World::Get().GetRegistry().view<CameraComponent>();
         int cameraCount = (int)cameraView.size();
         if (cameraCount > 0) {
-            if (leftIsPressed && !leftWasPressed) _currentSceneCameraIndex = (_currentSceneCameraIndex - 1 + cameraCount) % cameraCount;
-            if (rightIsPressed && !rightWasPressed) _currentSceneCameraIndex = (_currentSceneCameraIndex + 1) % cameraCount;
+            if (Input::IsKeyPressed(Key::Left)) _currentSceneCameraIndex = (_currentSceneCameraIndex - 1 + cameraCount) % cameraCount;
+            if (Input::IsKeyPressed(Key::Right)) _currentSceneCameraIndex = (_currentSceneCameraIndex + 1) % cameraCount;
             
             auto multiView = World::Get().GetRegistry().view<CameraComponent, WorldTransformComponent>();
             int counter = 0;
@@ -265,12 +136,9 @@ void SandboxState::updateCameraLogic(float deltaTime) {
         }
     }
 
-    spaceWasPressed = spaceIsPressed;
-    leftWasPressed = leftIsPressed;
-    rightWasPressed = rightIsPressed;
-
-    _flyCamera.update(deltaTime, input);
-    input.resetMouseDelta();
+    // 3. Обновление FlyCamera
+    _flyCamera.update(deltaTime, InputManager::shared());
+    Input::ResetMouseDelta();
 
     if (!_useSceneCamera) {
         matrix_float4x4 viewMatrix = _flyCamera.viewMatrix();
@@ -333,20 +201,11 @@ void SandboxState::OnDrawUI() {
 void SandboxState::OnResize(float width, float height) {}
 
 void SandboxState::OnExit() {
-}
-
-void SandboxState::buildJointMapping(Mesh *pMesh, const ozz::animation::Skeleton *pSkeleton) {
-    if (!pMesh || !pSkeleton) return;
-    pMesh->jointRemapping.clear();
-    pMesh->jointRemapping.resize(pMesh->jointNames.size(), -1);
-    for (size_t i = 0; i < pMesh->jointNames.size(); ++i) {
-        for (int j = 0; j < pSkeleton->num_joints(); ++j) {
-            if (pMesh->jointNames[i] == pSkeleton->joint_names()[j]) {
-                pMesh->jointRemapping[i] = j;
-                break;
-            }
-        }
-    }
+    // 1. Говорим рендереру и миру остановиться
+    _hasPreparedResources = false;
+    
+    // Мы намеренно НЕ вызываем World::Get().Clear() при выходе из приложения.
+    // ОС сама освободит всю память мгновенно. Это предотвращает краш в EnTT fast_mod.
 }
 
 } // namespace Paloma

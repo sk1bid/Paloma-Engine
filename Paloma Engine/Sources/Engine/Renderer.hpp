@@ -62,7 +62,29 @@ struct PipelineStateKey {
     bool useIBL = false;
 
     bool operator==(const PipelineStateKey& other) const {
-        return memcmp(this, &other, sizeof(PipelineStateKey)) == 0;
+        return stride == other.stride &&
+               hasNormals == other.hasNormals &&
+               hasTangents == other.hasTangents &&
+               hasTexCoords0 == other.hasTexCoords0 &&
+               hasTexCoords1 == other.hasTexCoords1 &&
+               hasColors == other.hasColors &&
+               hasSkinning == other.hasSkinning &&
+               hasBaseColorMap == other.hasBaseColorMap &&
+               hasNormalMap == other.hasNormalMap &&
+               hasRoughnessMap == other.hasRoughnessMap &&
+               hasMetalnessMap == other.hasMetalnessMap &&
+               hasEmissiveMap == other.hasEmissiveMap &&
+               hasOcclusionMap == other.hasOcclusionMap &&
+               hasOpacityMap == other.hasOpacityMap &&
+               baseColorUV == other.baseColorUV &&
+               normalUV == other.normalUV &&
+               roughnessUV == other.roughnessUV &&
+               metalnessUV == other.metalnessUV &&
+               emissiveUV == other.emissiveUV &&
+               occlusionUV == other.occlusionUV &&
+               opacityUV == other.opacityUV &&
+               alphaMode == other.alphaMode &&
+               useIBL == other.useIBL;
     }
 };
 
@@ -73,12 +95,26 @@ namespace std {
     template <>
     struct hash<Paloma::PipelineStateKey> {
         size_t operator()(const Paloma::PipelineStateKey& k) const {
-            // Быстрый хэш через XOR кусков структуры
-            const uint64_t* p = reinterpret_cast<const uint64_t*>(&k);
             size_t h = 0;
-            for (size_t i = 0; i < sizeof(Paloma::PipelineStateKey) / sizeof(uint64_t); ++i) {
-                h ^= p[i] + 0x9e3779b9 + (h << 6) + (h >> 2);
-            }
+            auto hash_combine = [&](auto val) {
+                h ^= std::hash<decltype(val)>{}(val) + 0x9e3779b9 + (h << 6) + (h >> 2);
+            };
+            hash_combine(k.stride);
+            hash_combine(k.hasNormals);
+            hash_combine(k.hasTangents);
+            hash_combine(k.hasTexCoords0);
+            hash_combine(k.hasTexCoords1);
+            hash_combine(k.hasColors);
+            hash_combine(k.hasSkinning);
+            hash_combine(k.hasBaseColorMap);
+            hash_combine(k.hasNormalMap);
+            hash_combine(k.hasRoughnessMap);
+            hash_combine(k.hasMetalnessMap);
+            hash_combine(k.hasEmissiveMap);
+            hash_combine(k.hasOcclusionMap);
+            hash_combine(k.hasOpacityMap);
+            hash_combine(k.alphaMode);
+            hash_combine(k.useIBL);
             return h;
         }
     };

@@ -15,7 +15,7 @@
 // Рекурсивно обновляет WorldTransformComponent для entity и всех его потомков
 inline void updateWorldTransforms(entt::registry &registry,
                                   entt::entity entity) {
-  if (entity == entt::null)
+  if (entity == entt::null || !registry.valid(entity))
     return;
 
   auto *transform = registry.try_get<TransformComponent>(entity);
@@ -51,10 +51,11 @@ inline void updateWorldTransforms(entt::registry &registry,
   // Рекурсивно обновляем потомков
   if (hierarchy) {
     for (auto child : hierarchy->children) {
-      updateWorldTransforms(registry, child);
+      if (registry.valid(child)) {
+        updateWorldTransforms(registry, child);
+      }
     }
-  }
-}
+  }}
 
 // Рекурсивно удаляет entity и всех его потомков
 inline void destroyRecursive(entt::registry &registry, entt::entity entity) {

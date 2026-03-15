@@ -26,6 +26,7 @@
 #include "Application.hpp"
 #include "StateManager.hpp"
 #include "SandboxState.hpp"
+#include "VCState.hpp"
 #include "imgui.h"
 
 extern "C" void setupInputHandlers();
@@ -66,8 +67,8 @@ public:
         _pWindow->setTitle(NS::String::string("Paloma Engine", NS::UTF8StringEncoding));
         _pWindow->makeKeyAndOrderFront(nullptr);
         
-        // Устанавливаем SandboxState
-        Paloma::StateManager::Get().SwitchState(std::make_unique<Paloma::SandboxState>());
+        // Устанавливаем VCState
+        Paloma::StateManager::Get().SwitchState(std::make_unique<Paloma::VCState>());
         
         setupInputHandlers();
         pMtkView->release();

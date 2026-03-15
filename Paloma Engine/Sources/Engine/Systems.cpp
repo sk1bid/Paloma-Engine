@@ -50,16 +50,16 @@ void updateUniversalAnimationSystem(entt::registry& registry, float deltaTime) {
         
         // Применяем изменения ко всем каналам текущего клипа
         for (const auto& channel : anim.channels) {
-            if (channel.targetEntity == entt::null || channel.samplerIndex >= anim.samplers.size()) {
+            if (channel.targetEntity == entt::null || channel.samplerIndex < 0 || (size_t)channel.samplerIndex >= anim.samplers.size()) {
                 continue;
             }
             
             const auto& sampler = anim.samplers[channel.samplerIndex];
-            if (sampler.inputTimes.size() < 2) continue;
+            if (sampler.inputTimes.size() < 2 || sampler.outputValues.size() < sampler.inputTimes.size()) continue;
             
             int idx0 = findKeyframeIndex(sampler.inputTimes, player.currentTime);
             int idx1 = std::min(idx0 + 1, (int)sampler.inputTimes.size() - 1);
-            if (idx0 < 0) continue;
+            if (idx0 < 0 || (size_t)idx1 >= sampler.outputValues.size()) continue;
             
             float t0 = sampler.inputTimes[idx0];
             float t1 = sampler.inputTimes[idx1];

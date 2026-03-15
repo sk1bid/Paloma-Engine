@@ -13,8 +13,18 @@ InputManager& InputManager::shared() {
     return instance;
 }
 
-bool InputManager::isKeyPressed(uint16_t keyCode) const {
+void InputManager::update() {
+    _previousKeys = _pressedKeys;
+}
+
+bool InputManager::isKeyDown(uint16_t keyCode) const {
     return _pressedKeys.find(keyCode) != _pressedKeys.end();
+}
+
+bool InputManager::isKeyPressed(uint16_t keyCode) const {
+    bool isDown = _pressedKeys.find(keyCode) != _pressedKeys.end();
+    bool wasDown = _previousKeys.find(keyCode) != _previousKeys.end();
+    return isDown && !wasDown;
 }
 
 simd_float2 InputManager::getMouseDelta() const {

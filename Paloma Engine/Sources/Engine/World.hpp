@@ -5,6 +5,8 @@
 #include <memory>
 #include "Entity.hpp"
 #include "Handle.hpp"
+#include "DrawList.hpp"
+#include "Renderer.hpp"
 
 namespace Paloma {
 
@@ -43,18 +45,27 @@ public:
      */
     Entity CreateLight(float intensity = 1.0f);
 
+    /**
+     * @brief Устанавливает данные камеры для текущего кадра отрисовки.
+     */
+    void SetMainCamera(const CameraData& cameraData);
+
     // --- Системные методы ---
     
     void Update(float deltaTime);
+    void Render(class RendererInterface* pRenderer);
     void Clear();
 
     entt::registry& GetRegistry() { return _registry; }
+    bool IsDestroying() const { return _isDestroying; }
 
 private:
     World() = default;
     ~World() = default;
 
     entt::registry _registry;
+    CameraData _mainCamera;
+    std::atomic<bool> _isDestroying{false};
 };
 
 } // namespace Paloma

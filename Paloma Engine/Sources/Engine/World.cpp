@@ -1,4 +1,6 @@
 #include "World.hpp"
+#include "Renderer.hpp"
+#include "DrawList.hpp"
 #include "ResourceManager.hpp"
 #include "GLTFLoader.hpp"
 #include "Mesh.hpp"
@@ -106,14 +108,199 @@ void World::Update(float deltaTime) {
     }
 }
 
+void World::SetMainCamera(const CameraData& cameraData) {
+    _mainCamera = cameraData;
+}
+
+void World::Render(RendererInterface* pRenderer) {
+    if (!pRenderer || _isDestroying) return;
+
+    // 1. Формирование DrawList
+    DrawList drawList;
+    
+    // --- ДИАГНОСТИКА ХОСТА ---
+    static int frameCounter = 0;
+    bool shouldLog = (frameCounter % 60 == 0); // Логаем раз в секунду
+    if (shouldLog) {
+        std::cout << "[World::Render] Frame: " << frameCounter 
+                  << " | Total Entities: " << _registry.storage<entt::entity>().size() << std::endl;
+    }
+
+    // 2. Определяем камеру (автоматический поиск, если не задана вручную)
+    CameraData activeCamera = _mainCamera;
+    
+    // Если в _mainCamera дефолтные значения, пробуем найти камеру в реестре
+    if (activeCamera.viewMatrix.columns[0].x == 1.0f && activeCamera.viewMatrix.columns[1].y == 1.0f && 
+        activeCamera.viewMatrix.columns[3].w == 1.0f && activeCamera.viewMatrix.columns[3].x == 0.0f) 
+    {
+        auto cameraView = _registry.view<CameraComponent, WorldTransformComponent>();
+        if (cameraView.begin() != cameraView.end()) {
+            auto entity = *cameraView.begin();
+            auto& cc = cameraView.get<CameraComponent>(entity);
+            auto& wt = cameraView.get<WorldTransformComponent>(entity);
+            activeCamera.viewMatrix = simd_inverse(wt.world);
+            activeCamera.position = { wt.world.columns[3].x, wt.world.columns[3].y, wt.world.columns[3].z };
+            activeCamera.fov = cc.fov;
+            activeCamera.nearZ = cc.nearZ;
+            activeCamera.farZ = cc.farZ;
+        }
+    }
+
+    // 3. Рассчитываем суммарное количество суставов для скиннинга в этом кадре
+    size_t totalNeededJoints = 0;
+    auto animView = _registry.view<AnimatorComponent, SkeletonComponent, MeshComponent, WorldTransformComponent>();
+    for (auto [entity, animator, skeleton, meshComp, worldTrans] : animView.each()) {
+        auto* mesh = ResourceManager::Get().GetMesh(meshComp.mesh);
+        if (mesh && !mesh->jointRemapping.empty()) {
+            totalNeededJoints += mesh->jointRemapping.size();
+        }
+    }
+
+    // 4. Получаем доступ к буферу скиннинга
+    simd_float4x4* gpuMatrices = (simd_float4x4*)pRenderer->lockSkinningBuffer(totalNeededJoints);
+    uint32_t currentGlobalJointOffset = 0;
+
+    frameCounter++;
+
+    // 5. Собираем меши для отрисовки
+    auto renderView = _registry.view<MeshComponent, WorldTransformComponent>();
+    matrix_float4x4 viewMatrix = activeCamera.viewMatrix;
+
+    for (auto [entity, meshComp, worldTrans] : renderView.each()) {
+        auto* mesh = ResourceManager::Get().GetMesh(meshComp.mesh);
+        if (!mesh) continue;
+
+        // Расчет глубины для сортировки
+        simd_float4 localPos = {worldTrans.world.columns[3].x,
+                               worldTrans.world.columns[3].y,
+                               worldTrans.world.columns[3].z, 1.0f};
+        simd_float4 modelViewPos4 = matrix_multiply(viewMatrix, localPos);
+        simd_float3 modelViewPos = {modelViewPos4.x, modelViewPos4.y, modelViewPos4.z};
+
+        // СТРОГАЯ СИНХРОНИЗАЦИЯ: hasSkinning true только если сущность была в animView
+        bool hasSkinning = _registry.all_of<AnimatorComponent, SkeletonComponent>(entity) && !mesh->jointRemapping.empty();
+        uint32_t entityJointOffset = 0;
+
+        // Если у объекта есть анимация — рассчитываем её прямо сейчас
+        if (hasSkinning && gpuMatrices) {
+            auto& animator = _registry.get<AnimatorComponent>(entity);
+            const auto& animatedMatrices = animator.player.getJointMatrices();
+
+            entityJointOffset = currentGlobalJointOffset;
+            uint32_t jointsInThisMesh = (uint32_t)mesh->jointRemapping.size();
+
+            // Защита от переполнения глобального буфера
+            if (entityJointOffset + jointsInThisMesh <= totalNeededJoints) {
+                for (uint32_t i = 0; i < jointsInThisMesh; i++) {
+                    int ozzIdx = mesh->jointRemapping[i];
+                    simd_float4x4 ibm = (i < mesh->inverseBindMatrices.size()) ? mesh->inverseBindMatrices[i] : matrix_identity_float4x4;
+
+                    if (ozzIdx >= 0 && (size_t)ozzIdx < animatedMatrices.size()) {
+                        gpuMatrices[entityJointOffset + i] = simd_mul(animatedMatrices[ozzIdx], ibm);
+                    } else {
+                        gpuMatrices[entityJointOffset + i] = ibm;
+                    }
+                }
+                currentGlobalJointOffset += jointsInThisMesh;
+            } else {
+                hasSkinning = false; // Отключаем скиннинг, если не влезли (рассинхрон)
+            }
+        }
+
+        for (const auto& submesh : mesh->submeshes) {
+            RenderCommand cmd = {};
+            cmd.pMesh = mesh;
+            
+            // ВОССТАНАВЛИВАЕМ ПОТЕРЯННЫЕ АДРЕСА:
+            if (!mesh->vertexBuffers.empty() && mesh->vertexBuffers[0].pBuffer) {
+                cmd.vertexBufferAddress = mesh->vertexBuffers[0].pBuffer->gpuAddress();
+            }
+            if (submesh.indexBuffer.pBuffer) {
+                cmd.indexBufferAddress = submesh.indexBuffer.pBuffer->gpuAddress();
+            }
+
+            // Безопасный выбор материала
+            if (submesh.materialIndex < mesh->materials.size()) {
+                cmd.materialIndex = submesh.materialIndex;
+                auto matHandle = mesh->materials[submesh.materialIndex];
+                auto* pMaterial = ResourceManager::Get().GetMaterial(matHandle);
+                if (pMaterial && pMaterial->bufferView.pBuffer) {
+                    cmd.materialBufferAddress = pMaterial->bufferView.gpuAddress();
+                    cmd.sortOrder = pMaterial->relativeSortOrder();
+                    cmd.alphaMode = (uint32_t)pMaterial->alphaMode;
+                } else {
+                    continue; 
+                }
+            } else {
+                std::cerr << "[World::Render] ERROR: Invalid material index " << submesh.materialIndex << " in mesh " << mesh->name << std::endl;
+                continue;
+            }
+            cmd.indexCount = (uint32_t)submesh.indexCount;
+            cmd.indexOffset = (uint32_t)submesh.indexBuffer.offset;
+            cmd.indexType = submesh.indexType;
+            cmd.primitiveType = submesh.primitiveType;
+
+            cmd.viewDepth = modelViewPos.z;
+
+            cmd.worldMatrix = worldTrans.world;
+            cmd.hasSkinning = hasSkinning;
+            cmd.skinningBufferOffset = entityJointOffset;
+
+            drawList.AddCommand(cmd);
+        }
+        }
+
+        // 6. Собираем свет из метаданных ECS
+        if (_registry.ctx().contains<SceneMetadata>()) {
+        auto& meta = _registry.ctx().get<SceneMetadata>();
+        for (const auto& light : meta.lights) {
+            drawList.AddLight(light);
+        }
+
+        // 7. Настройка IBL (Окружения)
+        if (meta.environment.IsValid()) {
+            auto* ibl = ResourceManager::Get().GetEnvironment(meta.environment);
+            if (ibl) {
+                EnvironmentData envData;
+                envData.isValid = true;
+                envData.diffuseTexture = ibl->diffuseCubeTexture->gpuResourceID();
+                envData.specularTexture = ibl->specularCubeTexture->gpuResourceID();
+                envData.lookupTexture = ibl->scaleAndBiasLookupTexture->gpuResourceID();
+                envData.intensity = ibl->intensity;
+                envData.specularMipLevelCount = ibl->specularMipLevelCount;
+                envData.readyEvent = ibl->readyEvent.get();
+                drawList.SetEnvironmentData(envData);
+            }
+        }
+        }
+
+        // 8. Передаем настройки камеры
+        drawList.SetCameraData(activeCamera);
+
+        // 9. Отправляем на отрисовку
+        pRenderer->submit(drawList);
+        }
 void World::Clear() {
+    std::cout << "[World::Clear] Starting destruction process..." << std::endl;
+    _isDestroying = true;
+    
+    std::cout << "[World::Clear] Breaking Hierarchy links..." << std::endl;
+    _registry.clear<HierarchyComponent>();
+    
+    std::cout << "[World::Clear] Destroying Animators (OzzPlayers)..." << std::endl;
+    _registry.clear<AnimatorComponent>();
+    
+    std::cout << "[World::Clear] Destroying Skeletons..." << std::endl;
+    _registry.clear<SkeletonComponent>();
+    
+    std::cout << "[World::Clear] Destroying Meshes..." << std::endl;
+    _registry.clear<MeshComponent>();
+    
+    std::cout << "[World::Clear] Clearing remaining entities..." << std::endl;
     _registry.clear();
-    if (_registry.ctx().contains<SceneMetadata>()) {
-        _registry.ctx().erase<SceneMetadata>();
-    }
-    if (_registry.ctx().contains<SceneResourceContext>()) {
-        _registry.ctx().erase<SceneResourceContext>();
-    }
+    
+    std::cout << "[World::Clear] Destruction complete." << std::endl;
+    _isDestroying = false;
 }
 
 } // namespace Paloma

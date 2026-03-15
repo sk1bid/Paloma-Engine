@@ -681,6 +681,9 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   const auto valueToSignal = _frameIndex;
   _pCommandQueue->signalEvent(_pFrameCompletionEvent.get(), valueToSignal);
 
+  // Обновляем состояние ввода в конце кадра для следующего кадра
+  InputManager::shared().update();
+
   _frameIndex++;
 }
 
@@ -850,8 +853,10 @@ void* Metal4Renderer::lockSkinningBuffer(size_t totalNeededJoints) {
     if (totalNeededJoints == 0) return nullptr;
 
     if (totalNeededJoints > _skinningConfiguredCapacity) {
-        _skinningConfiguredCapacity = std::max((size_t)totalNeededJoints, (size_t)_skinningConfiguredCapacity * 2);
+        _skinningConfiguredCapacity = std::max((size_t)totalNeededJoints, (size_t)512);
         size_t newSize = _skinningConfiguredCapacity * sizeof(simd_float4x4);
+        
+        std::cout << "[Renderer] Resizing skinning buffers to " << _skinningConfiguredCapacity << " joints..." << std::endl;
         
         _pSkinningBuffers.clear();
         for (int i = 0; i < kMaxFramesInFlight; i++) {
@@ -862,11 +867,14 @@ void* Metal4Renderer::lockSkinningBuffer(size_t totalNeededJoints) {
         _pResidencySet->commit();
     }
 
-    return _pSkinningBuffers[_frameIndex % kMaxFramesInFlight]->contents();
+    const uint64_t idx = _frameIndex % kMaxFramesInFlight;
+    if (idx >= _pSkinningBuffers.size()) return nullptr;
+    return _pSkinningBuffers[idx]->contents();
 }
 
 MTL::GPUAddress Metal4Renderer::getSkinningBufferAddress() const {
-    if (_pSkinningBuffers.empty()) return 0;
-    return _pSkinningBuffers[_frameIndex % kMaxFramesInFlight]->gpuAddress();
+    const uint64_t idx = _frameIndex % kMaxFramesInFlight;
+    if (_pSkinningBuffers.empty() || idx >= _pSkinningBuffers.size()) return 0;
+    return _pSkinningBuffers[idx]->gpuAddress();
 }
 
