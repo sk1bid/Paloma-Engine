@@ -34,9 +34,6 @@ void SandboxState::OnEnter() {
     _pPhysicsSystem = std::make_unique<PhysicsSystem>();
     _pPhysicsSystem->Init();
 
-    // Синхронизируем со стейт-менеджером и рендерером
-    Application::Get().GetRenderer()->setScene(_pScene.get());
-    
     loadModels();
 }
 
@@ -75,7 +72,21 @@ void SandboxState::loadModels() {
         if (pError) return;
         
         _pScene->pLightingEnvironment = pLight;
-        if (_pScene->pLightingEnvironment) _pScene->pLightingEnvironment->intensity = 3.0f;
+        if (_pScene->pLightingEnvironment) {
+            _pScene->pLightingEnvironment->intensity = 3.0f;
+            
+            // Регистрируем текстуры IBL в ResidencySet (Metal 4 Bindless)
+            auto* pResidencySet = pRenderer->getResidencySet();
+            if (pResidencySet) {
+                const MTL::Allocation* iblAllocations[3] = {
+                    reinterpret_cast<const MTL::Allocation*>(pLight->diffuseCubeTexture.get()),
+                    reinterpret_cast<const MTL::Allocation*>(pLight->specularCubeTexture.get()),
+                    reinterpret_cast<const MTL::Allocation*>(pLight->scaleAndBiasLookupTexture.get())
+                };
+                pResidencySet->addAllocations(iblAllocations, 3);
+                pResidencySet->commit();
+            }
+        }
         _pScene->lights.push_back(Light());
 
         // PSO Setup
@@ -233,6 +244,7 @@ void SandboxState::OnUpdate(float deltaTime) {
     float finalFov = _camera.fieldOfViewDegrees;
     float finalNear = _camera.nearZ;
     float finalFar = _camera.farZ;
+    simd_float3 finalCameraPos = _camera.position;
 
     if (_pScene && _useSceneCamera) {
         auto cameraView = _pScene->registry.view<CameraComponent, WorldTransformComponent>();
@@ -245,14 +257,35 @@ void SandboxState::OnUpdate(float deltaTime) {
                 finalFov = cc.fov;
                 finalNear = cc.nearZ;
                 finalFar = cc.farZ;
+                finalCameraPos = { wt.world.columns[3].x, wt.world.columns[3].y, wt.world.columns[3].z };
                 break;
             }
             counter++;
         }
     }
+    
+    // --- Настройка IBL (Окружения) ---
+    CameraData camData;
+    camData.viewMatrix = finalViewMatrix;
+    camData.position = finalCameraPos;
+    camData.fov = finalFov;
+    camData.nearZ = finalNear;
+    camData.farZ = finalFar;
+    drawList.SetCameraData(camData);
+
+    if (auto ibl = _pScene->pLightingEnvironment) {
+        EnvironmentData envData;
+        envData.isValid = true;
+        envData.diffuseTexture = ibl->diffuseCubeTexture->gpuResourceID();
+        envData.specularTexture = ibl->specularCubeTexture->gpuResourceID();
+        envData.lookupTexture = ibl->scaleAndBiasLookupTexture->gpuResourceID();
+        envData.intensity = ibl->intensity;
+        envData.specularMipLevelCount = ibl->specularMipLevelCount;
+        envData.readyEvent = ibl->readyEvent.get();
+        drawList.SetEnvironmentData(envData);
+    }
 
     pRenderer->submit(drawList);
-    pRenderer->setCameraTransform(simd_inverse(finalViewMatrix)); // Обновляем позицию для FlyCamera
 }
 
 void SandboxState::updateCameraLogic(float deltaTime) {
@@ -357,7 +390,6 @@ void SandboxState::OnDrawUI() {
 void SandboxState::OnResize(float width, float height) {}
 
 void SandboxState::OnExit() {
-    Application::Get().GetRenderer()->setScene(nullptr);
 }
 
 void SandboxState::buildJointMapping(Mesh *pMesh, const ozz::animation::Skeleton *pSkeleton) {

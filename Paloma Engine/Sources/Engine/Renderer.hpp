@@ -35,7 +35,7 @@ public:
   virtual void* lockSkinningBuffer(size_t totalJoints) = 0;
   virtual MTL::GPUAddress getSkinningBufferAddress() const = 0;
   virtual MTL::ResidencySet* getResidencySet() const = 0;
-  virtual Scene* getActiveScene() const = 0;
+  // TODO: [REMOVED] virtual Scene* getActiveScene() const = 0;
 };
 
 RendererInterface *CreateRenderer(MTL::Device *pDevice);
@@ -55,10 +55,10 @@ public:
   virtual void* lockSkinningBuffer(size_t totalJoints) override;
   virtual MTL::GPUAddress getSkinningBufferAddress() const override;
   virtual MTL::ResidencySet* getResidencySet() const override { return _pResidencySet.get(); }
-  virtual Scene* getActiveScene() const override { return _pActiveScene; }
+  // TODO: [REMOVED] virtual Scene* getActiveScene() const override { return _pActiveScene; }
 
   // -- Public API for Game States --
-  void setScene(Scene* pScene) { _pActiveScene = pScene; }
+  // TODO: [REMOVED] void setScene(Scene* pScene) { _pActiveScene = pScene; }
   void makeSceneResourcesResident(Scene *scene);
   NS::SharedPtr<MTL::RenderPipelineState> makePipelineState(Mesh *pMesh, Material *pMaterial);
   
@@ -66,12 +66,12 @@ public:
   RingBuffer* getMaterialsBuffer() const { return _pMaterialsBuffer; }
   void setLoadingProgress(float progress) { _loadingProgress = progress; }
   void setResourcesReady(bool ready) { _hasPreparedResources = ready; }
-  void setCameraTransform(const matrix_float4x4& transform) { _camera.setTransform(transform); }
+  // TODO: [REMOVED] void setCameraTransform(const matrix_float4x4& transform) { _camera.setTransform(transform); }
 
 private:
   Paloma::DrawList _currentDrawList;
-  void updateCamera(float deltaTime);
-  void updateScene(float deltaTime);
+  // TODO: [REMOVED] void updateCamera(float deltaTime);
+  // TODO: [REMOVED] void updateScene(float deltaTime);
   void buildJointMapping(Mesh *pMesh, const ozz::animation::Skeleton *pSkeleton);
 
   void renderLoadingScreen(MTL4::RenderPassDescriptor *pDescriptor, MTK::View *pView);
@@ -107,15 +107,15 @@ private:
   NS::SharedPtr<MTL::DepthStencilState> _pDepthStencilStates[4];
 
   static constexpr uint64_t kMaxFramesInFlight = 3;
-  Scene* _pActiveScene = nullptr;
-  PerspectiveCamera _camera;
-  FlyCamera _flyCamera;
+  // TODO: [REMOVED] Scene* _pActiveScene = nullptr;
+  // TODO: [REMOVED] PerspectiveCamera _camera;
+  // TODO: [REMOVED] FlyCamera _flyCamera;
   RingBuffer *_pConstantBuffers[kMaxFramesInFlight];
   RingBuffer *_pMaterialsBuffer;
   uint64_t _frameIndex = 0;
 
-  bool _useSceneCamera = false;
-  int _currentSceneCameraIndex = 0;
+  // TODO: [REMOVED] bool _useSceneCamera = false;
+  // TODO: [REMOVED] int _currentSceneCameraIndex = 0;
 
   // Animation
   std::vector<NS::SharedPtr<MTL::Buffer>> _pSkinningBuffers;

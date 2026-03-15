@@ -39,7 +39,7 @@ RendererInterface *CreateRenderer(MTL::Device *pDevice) {
 }
 
 Metal4Renderer::Metal4Renderer(MTL::Device *pDevice)
-    : _pDevice(NS::RetainPtr(pDevice)), _pActiveScene(nullptr), _pPhysicsSystem(std::make_unique<Paloma::PhysicsSystem>()) {
+    : _pDevice(NS::RetainPtr(pDevice)), _pPhysicsSystem(std::make_unique<Paloma::PhysicsSystem>()) {
   _pPhysicsSystem->Init();
 
   ImGui_ImplMetal4_Init(_pDevice.get());
@@ -131,9 +131,6 @@ Metal4Renderer::Metal4Renderer(MTL::Device *pDevice)
       _pCommandQueue->addResidencySet(_pResidencySet.get());
       _pResidencySet->commit();
   }
-
-  _useSceneCamera = false;
-  _currentSceneCameraIndex = 0;
 
   // -- Create Depth Stencil States --
   auto depthStencilDescriptor =
@@ -265,7 +262,7 @@ Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial) {
   int occlusionUVSet = pMaterial->occlusion.mappingChannel;
   int opacityUVSet = pMaterial->opacity.mappingChannel;
 
-  bool useIBL = (_pActiveScene->pLightingEnvironment != nullptr);
+  bool useIBL = true; // TODO: Temporary workaround until PSO cache is implemented
 
   uint32_t alphaMode = (uint32_t)pMaterial->alphaMode;
   NS::SharedPtr<MTL::FunctionConstantValues> functionConstants;
@@ -459,10 +456,9 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   }
 
   if (!_iblReady) {
-    if (_pActiveScene && _pActiveScene->pLightingEnvironment &&
-        _pActiveScene->pLightingEnvironment->readyEvent) {
-
-      if (_pActiveScene->pLightingEnvironment->readyEvent->signaledValue() >= 1) {
+    auto envData = _currentDrawList.GetEnvironmentData();
+    if (envData.isValid && envData.readyEvent) {
+      if (envData.readyEvent->signaledValue() >= 1) {
         _iblReady = true;
       } else {
         return;
@@ -514,36 +510,12 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
       _pVertexArgumentTable->setAddress(skinBuffer->gpuAddress(), vertexBufferSkinning);
   }
 
-  matrix_float4x4 viewMatrix = _camera.viewMatrix();
-  float fov = _camera.fieldOfViewDegrees;
-  float nearZ = _camera.nearZ;
-  float farZ = _camera.farZ;
-  simd_float3 cameraPos = _camera.position;
-
-  // Пытаемся найти нужную камеру в ECS
-  if (_pActiveScene && _useSceneCamera) {
-      auto cameraView = _pActiveScene->registry.view<CameraComponent, WorldTransformComponent>();
-      int counter = 0;
-      for (auto entity : cameraView) {
-          if (counter == _currentSceneCameraIndex) {
-              auto &cc = cameraView.get<CameraComponent>(entity);
-              auto &wt = cameraView.get<WorldTransformComponent>(entity);
-              
-              viewMatrix = simd_inverse(wt.world);
-              fov = cc.fov;
-              nearZ = cc.nearZ;
-              farZ = cc.farZ;
-              cameraPos = { wt.world.columns[3].x, wt.world.columns[3].y, wt.world.columns[3].z };
-              break;
-          }
-          counter++;
-      }
-      
-      // Если индекс оказался некорректным (камера пропала), сбрасываем его
-      if (counter < _currentSceneCameraIndex) {
-          _currentSceneCameraIndex = 0;
-      }
-  }
+  const auto& camData = _currentDrawList.GetCameraData();
+  matrix_float4x4 viewMatrix = camData.viewMatrix;
+  float fov = camData.fov;
+  float nearZ = camData.nearZ;
+  float farZ = camData.farZ;
+  simd_float3 cameraPos = camData.position;
 
   const auto frameIdx = _frameIndex % kMaxFramesInFlight;
   auto allocator = _pCommandAllocators[frameIdx].get();
@@ -564,14 +536,15 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   commandEncoder->setArgumentTable(_pFragmentArgumentTable.get(),
                                    MTL::RenderStageFragment);
 
-  auto lightView = constantsBuffer->copy(_pActiveScene->lights);
+  auto lightView = constantsBuffer->copy(_currentDrawList.GetLights());
   _pFragmentArgumentTable->setAddress(lightView.gpuAddress(),
                                       fragmentBufferLights);
 
   // Расчет проекции с учетом текущего размера вьюпорта (Оригинальная логика)
   CGSize drawableSize = pView->drawableSize();
   float aspectRatio = (float)(drawableSize.width / drawableSize.height);
-  matrix_float4x4 projectionMatrix = _camera.projectionMatrix(aspectRatio);
+  float fovRadians = camData.fov * (M_PI / 180.0f);
+  matrix_float4x4 projectionMatrix = matrix_perspective_right_hand_reversed(fovRadians, aspectRatio, camData.nearZ, camData.farZ);
   matrix_float4x4 viewProjectionMatrix = simd_mul(projectionMatrix, viewMatrix);
 
   FrameConstants frameConstants;
@@ -580,18 +553,18 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   frameConstants.viewProjectionMatrix = viewProjectionMatrix;
   frameConstants.environmentRotation = matrix_identity_float3x3;
 
-  if (_pActiveScene->pLightingEnvironment) {
-    frameConstants.environmentIntensity =
-        _pActiveScene->pLightingEnvironment->intensity;
-    frameConstants.specularEnvironmentMipCount =
-        (uint32_t)_pActiveScene->pLightingEnvironment->specularMipLevelCount;
+  const auto& envData = _currentDrawList.GetEnvironmentData();
+
+  if (envData.isValid) {
+    frameConstants.environmentIntensity = envData.intensity;
+    frameConstants.specularEnvironmentMipCount = envData.specularMipLevelCount;
   } else {
     frameConstants.environmentIntensity = 1.0f;
     frameConstants.specularEnvironmentMipCount = 1;
   }
 
   frameConstants.cameraPosition = cameraPos;
-  frameConstants.activeLightCount = (uint32_t)_pActiveScene->lights.size();
+  frameConstants.activeLightCount = (uint32_t)_currentDrawList.GetLights().size();
 
   auto frameView = constantsBuffer->copy(frameConstants);
 
@@ -601,18 +574,20 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
                                       fragmentBufferFrameConstants);
 
   // --- Настройка IBL (Окружения) ---
-  if (auto ibl = _pActiveScene->pLightingEnvironment) {
+  if (envData.isValid) {
       // Ждем завершения генерации IBL на GPU
-      _pCommandQueue->wait(ibl->readyEvent.get(), 1);
+      if (envData.readyEvent) {
+          _pCommandQueue->wait(envData.readyEvent, 1);
+      }
 
       _pFragmentArgumentTable->setTexture(
-          ibl->diffuseCubeTexture->gpuResourceID(),
+          envData.diffuseTexture,
           fragmentTextureDiffuseEnvironment);
       _pFragmentArgumentTable->setTexture(
-          ibl->specularCubeTexture->gpuResourceID(),
+          envData.specularTexture,
           fragmentTextureSpecularEnvironment);
       _pFragmentArgumentTable->setTexture(
-          ibl->scaleAndBiasLookupTexture->gpuResourceID(),
+          envData.lookupTexture,
           fragmentTextureGGXLookup);
   }
 
@@ -898,9 +873,11 @@ void* Metal4Renderer::lockSkinningBuffer(size_t totalNeededJoints) {
         
         _pSkinningBuffers.clear();
         for (int i = 0; i < kMaxFramesInFlight; i++) {
-            _pSkinningBuffers.push_back(NS::TransferPtr(_pDevice->newBuffer(newSize, MTL::ResourceStorageModeShared)));
+            auto buf = NS::TransferPtr(_pDevice->newBuffer(newSize, MTL::ResourceStorageModeShared));
+            _pSkinningBuffers.push_back(buf);
+            _pResidencySet->addAllocation(reinterpret_cast<const MTL::Allocation*>(buf.get()));
         }
-        if (_pActiveScene) makeSceneResourcesResident(_pActiveScene);
+        _pResidencySet->commit();
     }
 
     return _pSkinningBuffers[_frameIndex % kMaxFramesInFlight]->contents();

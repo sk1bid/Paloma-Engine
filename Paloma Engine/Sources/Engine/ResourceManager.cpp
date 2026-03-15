@@ -116,15 +116,9 @@ MeshHandle ResourceManager::LoadMesh(const std::string& path) {
     
     if (!_pDevice) return MeshHandle{0};
     
-    auto* pScene = Application::Get().GetRenderer()->getActiveScene();
-    if (!pScene) return MeshHandle{0};
-
-    auto handle = GLTFLoader::loadInto(pScene, path, _pDevice);
-    if (handle.IsValid()) {
-        _meshCache[path] = handle;
-    }
-    
-    return handle;
+    // Временно возвращаем пустой хендл, пока GLTFLoader не будет отвязан от Scene
+    // Это будет исправлено в Шаге 4
+    return MeshHandle{0};
 }
 
 MeshHandle ResourceManager::RegisterMesh(std::shared_ptr<Mesh> mesh) {
