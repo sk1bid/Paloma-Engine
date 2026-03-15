@@ -572,53 +572,41 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   for (auto &cmd : sortedCommands) {
     if (!cmd.pMesh || cmd.materialIndex >= cmd.pMesh->materials.size()) continue;
 
-    // 2.1. Ленивая сборка PSO через кэш
+    // 2.1. Ленивая сборка PSO через новый ShaderKey
     Material* pMaterial = &cmd.pMesh->materials[cmd.materialIndex];
-    
-    // Генерируем максимально детализированный ключ для кэша
-    uint64_t h = 0;
-    // 1. Учитываем Vertex Layout (влияет на VertexDescriptor и специализацию шейдеров)
-    auto addOffsetToHash = [&](uint32_t offset, int bitPos) {
-        if (offset != UINT32_MAX) {
-            h |= (1ull << bitPos);
-            h ^= ((uint64_t)(offset & 0xFF) << (bitPos + 1));
-        }
-    };
-    
-    h ^= (uint64_t)cmd.pMesh->vertexFormat.stride;
-    addOffsetToHash(cmd.pMesh->vertexFormat.positionOffset, 8);
-    addOffsetToHash(cmd.pMesh->vertexFormat.normalOffset, 12);
-    addOffsetToHash(cmd.pMesh->vertexFormat.tangentOffset, 16);
-    addOffsetToHash(cmd.pMesh->vertexFormat.texCoord0Offset, 20);
-    addOffsetToHash(cmd.pMesh->vertexFormat.texCoord1Offset, 24);
-    addOffsetToHash(cmd.pMesh->vertexFormat.colorsOffset, 28);
-    addOffsetToHash(cmd.pMesh->vertexFormat.jointsOffset, 32);
 
-    // 2. Учитываем свойства материала (наличие текстур и их UV каналы)
-    auto addMapToHash = [&](const auto& map, int bitPos) {
-        if (map.texture.IsValid()) {
-            h |= (1ull << bitPos);
-            h |= ((uint64_t)(map.mappingChannel & 0x3) << (bitPos + 1)); 
-        }
-    };
-    addMapToHash(pMaterial->baseColor, 36);
-    addMapToHash(pMaterial->normal, 39);
-    addMapToHash(pMaterial->roughness, 42);
-    addMapToHash(pMaterial->metalness, 45);
-    addMapToHash(pMaterial->emissive, 48);
-    addMapToHash(pMaterial->occlusion, 51);
-    addMapToHash(pMaterial->opacity, 54);
+    Paloma::PipelineStateKey key = {}; // Обнуляем для корректного memcmp
+    key.stride = cmd.pMesh->vertexFormat.stride;
+    key.hasNormals = cmd.pMesh->vertexFormat.hasNormals();
+    key.hasTangents = cmd.pMesh->vertexFormat.hasTangents();
+    key.hasTexCoords0 = cmd.pMesh->vertexFormat.hasTexCoords0();
+    key.hasTexCoords1 = cmd.pMesh->vertexFormat.hasTexCoords1();
+    key.hasColors = cmd.pMesh->vertexFormat.hasColors();
+    key.hasSkinning = cmd.pMesh->vertexFormat.hasSkinning();
 
-    h |= ((uint64_t)((uint32_t)pMaterial->alphaMode & 0x3) << 57);
-    if (envData.isValid) h |= (1ull << 60);
+    key.hasBaseColorMap = pMaterial->baseColor.texture.IsValid();
+    key.hasNormalMap = pMaterial->normal.texture.IsValid();
+    key.hasRoughnessMap = pMaterial->roughness.texture.IsValid();
+    key.hasMetalnessMap = pMaterial->metalness.texture.IsValid();
+    key.hasEmissiveMap = pMaterial->emissive.texture.IsValid();
+    key.hasOcclusionMap = pMaterial->occlusion.texture.IsValid();
+    key.hasOpacityMap = pMaterial->opacity.texture.IsValid();
 
-    uint64_t hashKey = h;
+    key.baseColorUV = (uint8_t)pMaterial->baseColor.mappingChannel;
+    key.normalUV = (uint8_t)pMaterial->normal.mappingChannel;
+    key.roughnessUV = (uint8_t)pMaterial->roughness.mappingChannel;
+    key.metalnessUV = (uint8_t)pMaterial->metalness.mappingChannel;
+    key.emissiveUV = (uint8_t)pMaterial->emissive.mappingChannel;
+    key.occlusionUV = (uint8_t)pMaterial->occlusion.mappingChannel;
+    key.opacityUV = (uint8_t)pMaterial->opacity.mappingChannel;
 
-    if (_psoCache.find(hashKey) == _psoCache.end()) {
-        _psoCache[hashKey] = makePipelineState(cmd.pMesh, pMaterial, envData.isValid);
+    key.alphaMode = (uint32_t)pMaterial->alphaMode;
+    key.useIBL = envData.isValid;
+
+    if (_psoCache.find(key) == _psoCache.end()) {
+        _psoCache[key] = makePipelineState(cmd.pMesh, pMaterial, envData.isValid);
     }
-    cmd.pPSO = _psoCache[hashKey];
-
+    cmd.pPSO = _psoCache[key];
     if (!cmd.pPSO) continue;
 
     commandEncoder->pushDebugGroup(NS::String::string(cmd.pMesh->name.c_str(), NS::UTF8StringEncoding));

@@ -26,6 +26,65 @@
 #include <map>
 #include <unordered_map>
 
+namespace Paloma {
+
+/**
+ * @brief Ключ для кэширования Render Pipeline State.
+ * Содержит все параметры, влияющие на компиляцию шейдера.
+ */
+struct PipelineStateKey {
+    // Vertex Layout
+    uint32_t stride = 0;
+    bool hasNormals = false;
+    bool hasTangents = false;
+    bool hasTexCoords0 = false;
+    bool hasTexCoords1 = false;
+    bool hasColors = false;
+    bool hasSkinning = false;
+
+    // Material Properties
+    bool hasBaseColorMap = false;
+    bool hasNormalMap = false;
+    bool hasRoughnessMap = false;
+    bool hasMetalnessMap = false;
+    bool hasEmissiveMap = false;
+    bool hasOcclusionMap = false;
+    bool hasOpacityMap = false;
+    
+    uint8_t baseColorUV = 0;
+    uint8_t normalUV = 0;
+    uint8_t roughnessUV = 0;
+    uint8_t metalnessUV = 0;
+    uint8_t emissiveUV = 0;
+    uint8_t occlusionUV = 0;
+    uint8_t opacityUV = 0;
+
+    uint32_t alphaMode = 0;
+    bool useIBL = false;
+
+    bool operator==(const PipelineStateKey& other) const {
+        return memcmp(this, &other, sizeof(PipelineStateKey)) == 0;
+    }
+};
+
+} // namespace Paloma
+
+// Специализация std::hash для PipelineStateKey
+namespace std {
+    template <>
+    struct hash<Paloma::PipelineStateKey> {
+        size_t operator()(const Paloma::PipelineStateKey& k) const {
+            // Быстрый хэш через XOR кусков структуры
+            const uint64_t* p = reinterpret_cast<const uint64_t*>(&k);
+            size_t h = 0;
+            for (size_t i = 0; i < sizeof(Paloma::PipelineStateKey) / sizeof(uint64_t); ++i) {
+                h ^= p[i] + 0x9e3779b9 + (h << 6) + (h >> 2);
+            }
+            return h;
+        }
+    };
+}
+
 class RendererInterface : public MTK::ViewDelegate {
 public:
   virtual ~RendererInterface() = default;
@@ -127,5 +186,5 @@ private:
   std::unique_ptr<Paloma::PhysicsSystem> _pPhysicsSystem;
   
   NS::SharedPtr<MTL::RenderPipelineState> makePipelineState(Mesh *pMesh, Material *pMaterial, bool useIBL);
-  std::unordered_map<uint64_t, NS::SharedPtr<MTL::RenderPipelineState>> _psoCache;
+  std::unordered_map<Paloma::PipelineStateKey, NS::SharedPtr<MTL::RenderPipelineState>> _psoCache;
 };
