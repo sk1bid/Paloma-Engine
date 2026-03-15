@@ -67,25 +67,13 @@ void SandboxState::loadModels() {
     loadModel("drummer", simd_make_float3(4, 0, 0), simd_make_float3(5, 5, 5), "Drummer_", 0.8f);
     loadModel("DamagedHelmet", simd_make_float3(8, 0, 0), simd_make_float3(1, 1, 1), "Helmet_", 0.9f);
 
-    Timer iblTimer;
-    ImageBasedLight::generateImageBasedLight(envPathStr, pDevice, [this, pRenderer, iblTimer](ImageBasedLight *pLight, NS::Error *pError) {
-        if (pError) return;
+    ResourceManager::Get().LoadEnvironment(envPathStr, [this, pRenderer](EnvironmentHandle envHandle) {
+        auto* pLight = ResourceManager::Get().GetEnvironment(envHandle);
+        if (!pLight) return;
         
         _pScene->pLightingEnvironment = pLight;
         if (_pScene->pLightingEnvironment) {
             _pScene->pLightingEnvironment->intensity = 3.0f;
-            
-            // Регистрируем текстуры IBL в ResidencySet (Metal 4 Bindless)
-            auto* pResidencySet = pRenderer->getResidencySet();
-            if (pResidencySet) {
-                const MTL::Allocation* iblAllocations[3] = {
-                    reinterpret_cast<const MTL::Allocation*>(pLight->diffuseCubeTexture.get()),
-                    reinterpret_cast<const MTL::Allocation*>(pLight->specularCubeTexture.get()),
-                    reinterpret_cast<const MTL::Allocation*>(pLight->scaleAndBiasLookupTexture.get())
-                };
-                pResidencySet->addAllocations(iblAllocations, 3);
-                pResidencySet->commit();
-            }
         }
         _pScene->lights.push_back(Light());
 

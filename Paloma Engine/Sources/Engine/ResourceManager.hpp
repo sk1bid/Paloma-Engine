@@ -5,8 +5,10 @@
 #include <memory>
 #include <simd/simd.h>
 #include <entt.hpp>
+#include <functional>
 #include "Handle.hpp"
 #include "Metal/Metal.hpp"
+#include "ImageBasedLight.hpp"
 
 // Проброс типов для рендерера и менеджера
 class Mesh;
@@ -50,11 +52,17 @@ public:
     MaterialHandle CreateMaterial(const std::string& name);
     MaterialHandle RegisterMaterial(std::shared_ptr<Material> material);
 
+    /**
+     * @brief Асинхронно загружает и генерирует освещение (IBL) из HDR панорамы.
+     */
+    void           LoadEnvironment(const std::string& path, std::function<void(EnvironmentHandle)> completion);
+
     // --- Доступ к данным (для использования в Рендерере) ---
     
     NS::SharedPtr<MTL::Texture> GetTexture(TextureHandle handle);
     Mesh*                       GetMesh(MeshHandle handle);
     Material*                   GetMaterial(MaterialHandle handle);
+    ImageBasedLight*            GetEnvironment(EnvironmentHandle handle);
 
 private:
     ResourceManager() = default;
@@ -67,14 +75,17 @@ private:
     std::vector<NS::SharedPtr<MTL::Texture>> _textures;
     std::vector<std::shared_ptr<Mesh>>       _meshes;
     std::vector<std::shared_ptr<Material>>   _materials;
+    std::vector<std::shared_ptr<ImageBasedLight>> _environments;
 
     // Кэш для предотвращения повторных загрузок по пути
-    std::unordered_map<std::string, TextureHandle> _textureCache;
-    std::unordered_map<std::string, MeshHandle>    _meshCache;
+    std::unordered_map<std::string, TextureHandle>     _textureCache;
+    std::unordered_map<std::string, MeshHandle>        _meshCache;
+    std::unordered_map<std::string, EnvironmentHandle> _environmentCache;
 
     uint32_t _nextTextureId = 1;
     uint32_t _nextMeshId = 1;
     uint32_t _nextMaterialId = 1;
+    uint32_t _nextEnvironmentId = 1;
 };
 
 } // namespace Paloma

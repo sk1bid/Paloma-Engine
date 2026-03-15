@@ -34,12 +34,14 @@ struct MeshTag {};
 struct MaterialTag {};
 struct SkeletonTag {};
 struct AnimationTag {};
+struct EnvironmentTag {};
 
 // Основные типы хендлов для использования в движке
-using TextureHandle   = Handle<TextureTag>;
-using MeshHandle      = Handle<MeshTag>;
-using MaterialHandle  = Handle<MaterialTag>;
-using SkeletonHandle  = Handle<SkeletonTag>;
-using AnimationHandle = Handle<AnimationTag>;
+using TextureHandle     = Handle<TextureTag>;
+using MeshHandle        = Handle<MeshTag>;
+using MaterialHandle    = Handle<MaterialTag>;
+using SkeletonHandle    = Handle<SkeletonTag>;
+using AnimationHandle   = Handle<AnimationTag>;
+using EnvironmentHandle = Handle<EnvironmentTag>;
 
 } // namespace Paloma

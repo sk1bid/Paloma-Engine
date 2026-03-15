@@ -184,4 +184,49 @@ Material* ResourceManager::GetMaterial(MaterialHandle handle) {
     return _materials[handle.id - 1].get();
 }
 
+void ResourceManager::LoadEnvironment(const std::string& path, std::function<void(EnvironmentHandle)> completion) {
+    if (_environmentCache.count(path)) {
+        if (completion) completion(_environmentCache[path]);
+        return;
+    }
+
+    if (!_pDevice) {
+        if (completion) completion(EnvironmentHandle{0});
+        return;
+    }
+
+    // Вызываем оригинальный генератор IBL
+    ImageBasedLight::generateImageBasedLight(path, _pDevice, [this, path, completion](ImageBasedLight* pLight, NS::Error* pError) {
+        if (pError || !pLight) {
+            if (completion) completion(EnvironmentHandle{0});
+            return;
+        }
+
+        // Автоматическая регистрация текстур в ResidencySet (Metal 4 Bindless)
+        // Логика перенесена один-в-один из SandboxState.cpp
+        if (_pResidencySet) {
+            const MTL::Allocation* iblAllocations[3] = {
+                reinterpret_cast<const MTL::Allocation*>(pLight->diffuseCubeTexture.get()),
+                reinterpret_cast<const MTL::Allocation*>(pLight->specularCubeTexture.get()),
+                reinterpret_cast<const MTL::Allocation*>(pLight->scaleAndBiasLookupTexture.get())
+            };
+            _pResidencySet->addAllocations(iblAllocations, 3);
+            _pResidencySet->commit();
+        }
+
+        // Сохраняем в пул
+        uint32_t id = _nextEnvironmentId++;
+        _environments.push_back(std::shared_ptr<ImageBasedLight>(pLight));
+        EnvironmentHandle handle{id};
+        _environmentCache[path] = handle;
+
+        if (completion) completion(handle);
+    });
+}
+
+ImageBasedLight* ResourceManager::GetEnvironment(EnvironmentHandle handle) {
+    if (!handle.IsValid() || handle.id > _environments.size()) return nullptr;
+    return _environments[handle.id - 1].get();
+}
+
 } // namespace Paloma
