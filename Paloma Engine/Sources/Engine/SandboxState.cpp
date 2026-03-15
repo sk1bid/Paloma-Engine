@@ -55,7 +55,7 @@ void SandboxState::loadModels() {
     pRenderer->setLoadingProgress(0.05f);
 
     auto loadModel = [&](const char* name, simd_float3 pos, simd_float3 scale, const char* prefix, float progBase) {
-        GLTFLoader::loadInto(_pScene->registry, getPath(name, "glb"), pDevice, pos, scale, prefix);
+        ResourceManager::Get().LoadMesh(_pScene->registry, getPath(name, "glb"), pos, scale, prefix);
         _loadingProgress = progBase;
         pRenderer->setLoadingProgress(progBase);
     };

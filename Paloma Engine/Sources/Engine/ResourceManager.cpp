@@ -111,14 +111,22 @@ TextureHandle ResourceManager::LoadTextureFromMemory(const uint8_t* pData, size_
     return handle;
 }
 
-MeshHandle ResourceManager::LoadMesh(const std::string& path) {
-    if (_meshCache.count(path)) return _meshCache[path];
+MeshHandle ResourceManager::LoadMesh(entt::registry& registry, const std::string& path, simd_float3 offset, simd_float3 scale, const std::string& namePrefix) {
+    if (_meshCache.count(path)) {
+        // Если меш уже в кэше, загрузчик всё равно вызывается для спавна сущностей в реестр
+        // В будущем мы разделим "Загрузку данных" и "Спавн сущностей"
+        return GLTFLoader::loadInto(registry, path, _pDevice, offset, scale, namePrefix);
+    }
     
     if (!_pDevice) return MeshHandle{0};
     
-    // Временно возвращаем пустой хендл, пока GLTFLoader не будет отвязан от Scene
-    // Это будет исправлено в Шаге 4
-    return MeshHandle{0};
+    auto handle = GLTFLoader::loadInto(registry, path, _pDevice, offset, scale, namePrefix);
+    
+    if (handle.IsValid()) {
+        _meshCache[path] = handle;
+    }
+    
+    return handle;
 }
 
 MeshHandle ResourceManager::RegisterMesh(std::shared_ptr<Mesh> mesh) {

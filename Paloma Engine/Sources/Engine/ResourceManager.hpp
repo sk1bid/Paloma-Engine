@@ -3,7 +3,8 @@
 #include <unordered_map>
 #include <vector>
 #include <memory>
-#include <string>
+#include <simd/simd.h>
+#include <entt.hpp>
 #include "Handle.hpp"
 #include "Metal/Metal.hpp"
 
@@ -43,7 +44,7 @@ public:
      * @brief Загружает модель из .glb файла и возвращает хендл на её меш.
      * Внутри использует GLTFLoader для парсинга.
      */
-    MeshHandle    LoadMesh(const std::string& path);
+    MeshHandle    LoadMesh(entt::registry& registry, const std::string& path, simd_float3 offset = {0,0,0}, simd_float3 scale = {1,1,1}, const std::string& namePrefix = "");
     MeshHandle    RegisterMesh(std::shared_ptr<Mesh> mesh);
     
     MaterialHandle CreateMaterial(const std::string& name);
