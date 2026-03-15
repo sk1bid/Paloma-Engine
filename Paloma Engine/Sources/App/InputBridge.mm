@@ -12,6 +12,31 @@
 
 static bool g_mouseCaptured = false;
 
+// Маппинг клавиш macOS (Virtual Key Codes) в ImGuiKey
+static ImGuiKey mapMacOSKeyToImGuiKey(unsigned short keyCode) {
+    switch (keyCode) {
+        case 51: return ImGuiKey_Backspace;
+        case 36: return ImGuiKey_Enter;
+        case 48: return ImGuiKey_Tab;
+        case 53: return ImGuiKey_Escape;
+        case 49: return ImGuiKey_Space;
+        case 117: return ImGuiKey_Delete;
+        case 123: return ImGuiKey_LeftArrow;
+        case 124: return ImGuiKey_RightArrow;
+        case 125: return ImGuiKey_DownArrow;
+        case 126: return ImGuiKey_UpArrow;
+        case 115: return ImGuiKey_Home;
+        case 119: return ImGuiKey_End;
+        case 116: return ImGuiKey_PageUp;
+        case 121: return ImGuiKey_PageDown;
+        case 55: return ImGuiKey_LeftSuper; // Command
+        case 56: return ImGuiKey_LeftShift;
+        case 58: return ImGuiKey_LeftAlt;
+        case 59: return ImGuiKey_LeftCtrl;
+        default: return ImGuiKey_None;
+    }
+}
+
 extern "C" void setMouseCaptured(bool captured) {
   g_mouseCaptured = captured;
   if (captured) {
@@ -26,7 +51,8 @@ extern "C" void setMouseCaptured(bool captured) {
 extern "C" bool isMouseCaptured() { return g_mouseCaptured; }
 
 extern "C" void setupInputHandlers() {
-  setMouseCaptured(true);
+  // Мышь изначально НЕ захвачена, игра сама решит, когда её захватить (например, в OnEnter)
+  setMouseCaptured(false);
 
   // Keyboard events
   [NSEvent
@@ -36,20 +62,32 @@ extern "C" void setupInputHandlers() {
                                      if (event.characters.length > 0) {
                                          io.AddInputCharactersUTF8(event.characters.UTF8String);
                                      }
-                                     if (event.keyCode == kVK_Escape) {
-                                       setMouseCaptured(!g_mouseCaptured);
-                                       return nil;
+                                     
+                                     // Маппинг и передача клавиш в ImGui
+                                     ImGuiKey imguiKey = mapMacOSKeyToImGuiKey(event.keyCode);
+                                     if (imguiKey != ImGuiKey_None) {
+                                         io.AddKeyEvent(imguiKey, true);
                                      }
-                                     if (!g_mouseCaptured) return event;
+                                     
+                                     // Всегда передаем нажатия в InputManager, чтобы игра могла их видеть
                                      InputManager::shared().onKeyDown(event.keyCode);
-                                     return nil;
+
+                                     // Если мышь захвачена — поглощаем событие, чтобы macOS не пищала
+                                     if (g_mouseCaptured) return nil;
+                                     return event;
                                    }];
 
   [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyUp
                                         handler:^NSEvent *(NSEvent *event) {
-                                          if (!g_mouseCaptured) return event;
+                                          ImGuiIO& io = ImGui::GetIO();
+                                          ImGuiKey imguiKey = mapMacOSKeyToImGuiKey(event.keyCode);
+                                          if (imguiKey != ImGuiKey_None) {
+                                              io.AddKeyEvent(imguiKey, false);
+                                          }
+
                                           InputManager::shared().onKeyUp(event.keyCode);
-                                          return nil;
+                                          if (g_mouseCaptured) return nil;
+                                          return event;
                                         }];
 
   // Mouse Move / Drag

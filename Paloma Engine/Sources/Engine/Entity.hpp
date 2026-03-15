@@ -75,6 +75,9 @@ public:
 
     void AddPhysicsBox(simd_float3 halfExtents, JPH::EMotionType motionType = JPH::EMotionType::Dynamic, float restitution = 0.0f, float friction = 0.2f);
     void AddPhysicsSphere(float radius, JPH::EMotionType motionType = JPH::EMotionType::Dynamic, float restitution = 0.0f, float friction = 0.2f);
+    void AddPhysicsCylinder(float radius, float height, JPH::EMotionType motionType = JPH::EMotionType::Dynamic, float restitution = 0.0f, float friction = 0.2f);
+    void AddPhysicsTruncatedCone(float radiusBottom, float radiusTop, float height, JPH::EMotionType motionType = JPH::EMotionType::Dynamic, float restitution = 0.0f, float friction = 0.2f);
+    void AddPhysicsConvex(MeshHandle mesh, JPH::EMotionType motionType = JPH::EMotionType::Dynamic, float restitution = 0.0f, float friction = 0.2f);
 
     // --- Утилиты ---
 

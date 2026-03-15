@@ -63,11 +63,28 @@ public:
     }
 
     /**
+     * @brief Возвращает текущую позицию мыши на экране (в пикселях).
+     */
+    static simd_float2 GetMousePosition() {
+        return InputManager::shared().getMousePosition();
+    }
+
+    /**
      * @brief Сбрасывает дельту мыши (обычно вызывается движком в конце кадра).
      */
     static void ResetMouseDelta() {
         InputManager::shared().resetMouseDelta();
     }
+
+    /**
+     * @brief Включает или выключает захват мыши (курсор скрывается и фиксируется).
+     */
+    static void SetMouseCaptured(bool captured);
+    
+    /**
+     * @brief Проверяет, захвачена ли мышь.
+     */
+    static bool IsMouseCaptured();
 };
 
 } // namespace Paloma

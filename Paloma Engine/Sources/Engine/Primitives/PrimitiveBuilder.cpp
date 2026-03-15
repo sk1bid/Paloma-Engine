@@ -152,4 +152,91 @@ PrimitiveData PrimitiveBuilder::CreateSphere(float radius, int sectors, int ring
     return data;
 }
 
+PrimitiveData PrimitiveBuilder::CreateCylinderEx(float radiusBottom, float radiusTop, float height, int segments) {
+    PrimitiveData data;
+    
+    float h2 = height / 2.0f;
+    float angleStep = (2.0f * M_PI) / (float)segments;
+
+    // --- 1. БОКОВАЯ ПОВЕРХНОСТЬ ---
+    // Нам нужны независимые вершины сверху и снизу для правильных нормалей
+    for (int i = 0; i <= segments; ++i) {
+        float angle = i * angleStep;
+        float cosA = cos(angle);
+        float sinA = sin(angle);
+
+        // Угол наклона нормали для усеченного конуса
+        float slope = (radiusBottom - radiusTop) / height;
+        simd_float3 normal = simd_normalize((simd_float3){cosA, slope, sinA});
+
+        // Нижняя вершина
+        data.vertices.push_back({
+            {radiusBottom * cosA, -h2, radiusBottom * sinA},
+            normal,
+            {(float)i / segments, 1.0f}
+        });
+        // Верхняя вершина
+        data.vertices.push_back({
+            {radiusTop * cosA, h2, radiusTop * sinA},
+            normal,
+            {(float)i / segments, 0.0f}
+        });
+    }
+
+    for (int i = 0; i < segments; ++i) {
+        uint32_t v0 = i * 2;
+        uint32_t v1 = v0 + 1;
+        uint32_t v2 = v0 + 2;
+        uint32_t v3 = v0 + 3;
+
+        data.indices.push_back(v0);
+        data.indices.push_back(v2);
+        data.indices.push_back(v1);
+
+        data.indices.push_back(v1);
+        data.indices.push_back(v2);
+        data.indices.push_back(v3);
+    }
+
+    // --- 2. НИЖНЯЯ КРЫШКА ---
+    uint32_t bottomCenterIdx = (uint32_t)data.vertices.size();
+    data.vertices.push_back({{0, -h2, 0}, {0, -1, 0}, {0.5f, 0.5f}});
+    
+    for (int i = 0; i <= segments; ++i) {
+        float angle = i * angleStep;
+        data.vertices.push_back({
+            {radiusBottom * cos(angle), -h2, radiusBottom * sin(angle)},
+            {0, -1, 0},
+            {0.5f + 0.5f * cos(angle), 0.5f + 0.5f * sin(angle)}
+        });
+    }
+    
+    for (int i = 0; i < segments; ++i) {
+        data.indices.push_back(bottomCenterIdx);
+        data.indices.push_back(bottomCenterIdx + i + 1);
+        data.indices.push_back(bottomCenterIdx + i + 2);
+    }
+
+    // --- 3. ВЕРХНЯЯ КРЫШКА ---
+    uint32_t topCenterIdx = (uint32_t)data.vertices.size();
+    data.vertices.push_back({{0, h2, 0}, {0, 1, 0}, {0.5f, 0.5f}});
+    
+    for (int i = 0; i <= segments; ++i) {
+        float angle = i * angleStep;
+        data.vertices.push_back({
+            {radiusTop * cos(angle), h2, radiusTop * sin(angle)},
+            {0, 1, 0},
+            {0.5f + 0.5f * cos(angle), 0.5f + 0.5f * sin(angle)}
+        });
+    }
+    
+    for (int i = 0; i < segments; ++i) {
+        data.indices.push_back(topCenterIdx);
+        data.indices.push_back(topCenterIdx + i + 2);
+        data.indices.push_back(topCenterIdx + i + 1);
+    }
+
+    return data;
+}
+
 } // namespace Paloma

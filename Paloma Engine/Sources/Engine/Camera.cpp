@@ -48,4 +48,29 @@ matrix_float4x4 PerspectiveCamera::projectionMatrix(float aspectRatio) const {
   float fovRadians = this->fieldOfViewDegrees * (M_PI / 180.0f);
   return matrix_perspective_right_hand_reversed(fovRadians, aspectRatio, this->nearZ,
                                        this->farZ);
-}
+  }
+
+  void PerspectiveCamera::getScreenToWorldRay(simd_float2 screenPos, simd_float2 screenSize, simd_float3& outOrigin, simd_float3& outDir) const {
+    // 1. NDC (Normalized Device Coordinates) [-1, 1]
+    float x = (2.0f * screenPos.x) / screenSize.x - 1.0f;
+    float y = 1.0f - (2.0f * screenPos.y) / screenSize.y;
+
+    // 2. Projection
+    float aspect = screenSize.x / screenSize.y;
+    matrix_float4x4 proj = projectionMatrix(aspect);
+    matrix_float4x4 view = viewMatrix();
+    matrix_float4x4 invVP = simd_inverse(simd_mul(proj, view));
+
+    // Точка на ближней плоскости
+    simd_float4 nearPointNDC = {x, y, 1.0f, 1.0f}; // Reversed-Z: 1.0 is near
+    simd_float4 nearPointWorld4 = matrix_multiply(invVP, nearPointNDC);
+    simd_float3 nearPointWorld = nearPointWorld4.xyz / nearPointWorld4.w;
+
+    // Точка на дальней плоскости
+    simd_float4 farPointNDC = {x, y, 0.0f, 1.0f}; // Reversed-Z: 0.0 is far
+    simd_float4 farPointWorld4 = matrix_multiply(invVP, farPointNDC);
+    simd_float3 farPointWorld = farPointWorld4.xyz / farPointWorld4.w;
+
+    outOrigin = nearPointWorld;
+    outDir = simd_normalize(farPointWorld - nearPointWorld);
+  }

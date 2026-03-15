@@ -30,6 +30,11 @@ public:
     static PrimitiveData CreateCube(float width, float height, float length);
     static PrimitiveData CreatePlane(float width, float length, int resX = 1, int resZ = 1);
     static PrimitiveData CreateSphere(float radius, int sectors, int rings);
+    /**
+     * @brief Создает цилиндр или усеченный конус.
+     * Если radiusBottom == radiusTop — обычный цилиндр.
+     */
+    static PrimitiveData CreateCylinderEx(float radiusBottom, float radiusTop, float height, int segments);
 };
 
 } // namespace Paloma

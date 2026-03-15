@@ -30,4 +30,7 @@ public:
     matrix_float4x4 viewMatrix() const;
 
     matrix_float4x4 projectionMatrix(float aspectRatio) const;
-};
+
+    // Возвращает луч в мировом пространстве из точки на экране
+    void getScreenToWorldRay(simd_float2 screenPos, simd_float2 screenSize, simd_float3& outOrigin, simd_float3& outDir) const;
+    };

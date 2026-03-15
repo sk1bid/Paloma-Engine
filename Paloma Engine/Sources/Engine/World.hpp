@@ -38,6 +38,11 @@ public:
      * @brief Спавнит процедурную сферу.
      */
     Entity SpawnSphere(simd_float3 position, float radius = 1.0f, const std::string& name = "Sphere");
+
+    /**
+     * @brief Спавнит цилиндр или усеченный конус.
+     */
+    Entity SpawnCylinder(simd_float3 position, float radiusBottom, float radiusTop, float height, int segments = 32, const std::string& name = "Cylinder");
     
     /**
      * @brief Создает пустую сущность.

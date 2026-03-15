@@ -31,11 +31,14 @@ typedef uint64_t uint64;
 #include <Jolt/Physics/PhysicsSystem.h>
 #include <Jolt/Physics/Collision/Shape/BoxShape.h>
 #include <Jolt/Physics/Collision/Shape/SphereShape.h>
+#include <Jolt/Physics/Collision/Shape/CylinderShape.h>
+#include <Jolt/Physics/Collision/Shape/ConvexHullShape.h>
 #include <Jolt/Physics/Body/BodyCreationSettings.h>
 #include <Jolt/Physics/Body/BodyActivationListener.h>
 
 #include <entt.hpp>
 #include <simd/simd.h>
+#include <vector>
 
 namespace Paloma {
 
@@ -114,6 +117,8 @@ public:
     
     JPH::BodyID CreateBox(const simd_float3& position, simd_quatf rotation, const simd_float3& halfExtent, JPH::EMotionType motionType, float restitution = 0.0f, float friction = 0.2f);
     JPH::BodyID CreateSphere(const simd_float3& position, simd_quatf rotation, float radius, JPH::EMotionType motionType, float restitution = 0.0f, float friction = 0.2f);
+    JPH::BodyID CreateCylinder(const simd_float3& position, simd_quatf rotation, float radius, float height, JPH::EMotionType motionType, float restitution = 0.0f, float friction = 0.2f);
+    JPH::BodyID CreateConvexHull(const simd_float3& position, simd_quatf rotation, const std::vector<simd_float3>& vertices, JPH::EMotionType motionType, float restitution = 0.0f, float friction = 0.2f);
 
 private:
     JPH::TempAllocatorImpl* mTempAllocator = nullptr;

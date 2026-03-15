@@ -130,7 +130,8 @@ public:
   virtual void* lockSkinningBuffer(size_t totalJoints) = 0;
   virtual MTL::GPUAddress getSkinningBufferAddress() const = 0;
   virtual MTL::ResidencySet* getResidencySet() const = 0;
-  // TODO: [REMOVED] virtual Scene* getActiveScene() const = 0;
+  virtual CGSize getDrawableSize() const = 0;
+  virtual CGSize getLogicalSize() const = 0;
 };
 
 RendererInterface *CreateRenderer(MTL::Device *pDevice);
@@ -150,7 +151,8 @@ public:
   virtual void* lockSkinningBuffer(size_t totalJoints) override;
   virtual MTL::GPUAddress getSkinningBufferAddress() const override;
   virtual MTL::ResidencySet* getResidencySet() const override { return _pResidencySet.get(); }
-  // TODO: [REMOVED] virtual Scene* getActiveScene() const override { return _pActiveScene; }
+  virtual CGSize getDrawableSize() const override { return _drawableSize; }
+  virtual CGSize getLogicalSize() const override { return _logicalSize; }
 
   // -- Public API for Game States --
   // TODO: [REMOVED] void setScene(Scene* pScene) { _pActiveScene = pScene; }
@@ -218,6 +220,8 @@ private:
   bool _iblReady = false;
   double _lastRenderTime = 0.0;
   double _time = 0.0;
+  CGSize _drawableSize = {0, 0};
+  CGSize _logicalSize = {0, 0};
   std::unique_ptr<Paloma::PhysicsSystem> _pPhysicsSystem;
   
   NS::SharedPtr<MTL::RenderPipelineState> makePipelineState(Mesh *pMesh, Material *pMaterial, bool useIBL, bool hasSkinning);

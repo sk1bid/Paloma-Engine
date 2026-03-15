@@ -381,6 +381,9 @@ Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial, bool useIBL,
 void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   auto pPool = NS::TransferPtr(NS::AutoreleasePool::alloc()->init());
 
+  _drawableSize = pView->drawableSize();
+  _logicalSize = pView->bounds().size;
+
   const auto currentTime = CACurrentMediaTime();
   if (_lastRenderTime == 0.0) _lastRenderTime = currentTime;
   const auto deltaTime = std::min(currentTime - _lastRenderTime, 0.05);
@@ -688,7 +691,7 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
 }
 
 void Metal4Renderer::drawableSizeWillChange(MTK::View *pView, CGSize size) {
-  // resize
+  _drawableSize = size;
 }
 
 void Metal4Renderer::configure(MTK::View *pView) {
@@ -697,6 +700,9 @@ void Metal4Renderer::configure(MTK::View *pView) {
   pView->setClearColor(MTL::ClearColor(0.1f, 0.1f, 0.1f, 1.0f));
   pView->setDepthStencilPixelFormat(_depthStencilPixelFormat);
   pView->setSampleCount(_rasterSampleCount);
+
+  _drawableSize = pView->drawableSize();
+  _logicalSize = pView->bounds().size;
 
   pView->setDelegate(this);
 

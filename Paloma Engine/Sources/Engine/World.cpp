@@ -6,6 +6,7 @@
 #include "Mesh.hpp"
 #include "Systems.hpp"
 #include "Components.hpp"
+#include "Primitives/PrimitiveBuilder.hpp"
 #include <iostream>
 
 namespace Paloma {
@@ -80,7 +81,23 @@ Entity World::SpawnSphere(simd_float3 position, float radius, const std::string&
     
     auto& transform = entity.Get<TransformComponent>();
     transform.position = position;
-    transform.scale = {radius, radius, radius};
+    // Сфера радиуса 1.0 имеет диаметр 2.0. Поэтому масштаб = radius * 2
+    float d = radius * 2.0f;
+    transform.scale = {d, d, d};
+    transform.isDirty = true;
+    
+    return entity;
+}
+
+Entity World::SpawnCylinder(simd_float3 position, float radiusBottom, float radiusTop, float height, int segments, const std::string& name) {
+    auto data = PrimitiveBuilder::CreateCylinderEx(radiusBottom, radiusTop, height, segments);
+    auto meshHandle = ResourceManager::Get().LoadPrimitive(data, name);
+
+    Entity entity = CreateEntity(name);
+    entity.Add<MeshComponent>(meshHandle);
+    
+    auto& transform = entity.Get<TransformComponent>();
+    transform.position = position;
     transform.isDirty = true;
     
     return entity;

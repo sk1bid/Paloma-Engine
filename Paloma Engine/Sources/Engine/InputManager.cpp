@@ -47,3 +47,8 @@ void InputManager::onMouseMoved(float deltaX, float deltaY) {
     _mouseDelta.x += deltaX;
     _mouseDelta.y += deltaY;
 }
+
+void InputManager::onMousePositionChanged(float x, float y) {
+    _mousePosition.x = x;
+    _mousePosition.y = y;
+}
