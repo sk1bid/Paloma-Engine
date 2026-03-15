@@ -67,8 +67,8 @@ public:
         _pWindow->setTitle(NS::String::string("Paloma Engine", NS::UTF8StringEncoding));
         _pWindow->makeKeyAndOrderFront(nullptr);
         
-        // Устанавливаем VCState
-        Paloma::StateManager::Get().SwitchState(std::make_unique<Paloma::VCState>());
+        // Устанавливаем SandboxState
+        Paloma::StateManager::Get().SwitchState(std::make_unique<Paloma::SandboxState>());
         
         setupInputHandlers();
         pMtkView->release();

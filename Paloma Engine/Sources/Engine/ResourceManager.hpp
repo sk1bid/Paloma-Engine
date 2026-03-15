@@ -9,6 +9,7 @@
 #include "Handle.hpp"
 #include "Metal/Metal.hpp"
 #include "ImageBasedLight.hpp"
+#include "Primitives/PrimitiveBuilder.hpp"
 
 // Проброс типов для рендерера и менеджера
 class Mesh;
@@ -47,9 +48,20 @@ public:
      * Внутри использует GLTFLoader для парсинга.
      */
     MeshHandle    LoadMesh(entt::registry& registry, const std::string& path, simd_float3 offset = {0,0,0}, simd_float3 scale = {1,1,1}, const std::string& namePrefix = "");
+    
+    /**
+     * @brief Создает и кэширует меш на основе сгенерированных данных примитива.
+     */
+    MeshHandle    LoadPrimitive(const PrimitiveData& data, const std::string& name);
     MeshHandle    RegisterMesh(std::shared_ptr<Mesh> mesh);
     
     MaterialHandle CreateMaterial(const std::string& name);
+    
+    /**
+     * @brief Быстрое создание базового PBR материала (Raylib-style).
+     */
+    MaterialHandle CreateMaterialPBR(simd_float3 color, float roughness = 0.5f, float metallic = 0.0f, const std::string& name = "");
+    
     MaterialHandle RegisterMaterial(std::shared_ptr<Material> material);
 
     /**

@@ -69,6 +69,16 @@ void SandboxState::loadModels() {
     World::Get().Spawn(getPath("DamagedHelmet", "glb"), simd_make_float3(8, 0, 0), simd_make_float3(1, 1, 1), "Helmet_");
     _loadingProgress = 0.9f; pRenderer->setLoadingProgress(0.9f);
 
+    // Тест процедурных примитивов
+    auto redHandle = ResourceManager::Get().CreateMaterialPBR({1.0f, 0.1f, 0.1f}, 0.8f, 0.0f, "RedPlastic");
+    auto blueHandle = ResourceManager::Get().CreateMaterialPBR({0.1f, 0.3f, 1.0f}, 0.1f, 0.8f, "BlueMetal");
+
+    auto cube = World::Get().SpawnCube(simd_make_float3(-4, 5, -2), simd_make_float3(1.5f, 1.5f, 1.5f), "TestCube");
+    cube.SetMaterial(redHandle);
+
+    auto sphere = World::Get().SpawnSphere(simd_make_float3(4, 5, -2), 1.0f, "TestSphere");
+    sphere.SetMaterial(blueHandle);
+
     // 3. Настройка камер и финализация (временно имитируем готовность после запуска асинхронных задач)
     _camera.position = {0, 2, 20};
     _camera.nearZ = 0.01f;
@@ -162,8 +172,11 @@ void SandboxState::OnDrawUI() {
         static entt::entity selected = entt::null;
 
         if (ImGui::BeginChild("Hierarchy", ImVec2(0, 200), true)) {
-            auto view = World::Get().GetRegistry().view<NameComponent>();
+            auto view = World::Get().GetRegistry().view<NameComponent, HierarchyComponent>();
             for (auto entity : view) {
+                auto& hierarchy = view.get<HierarchyComponent>(entity);
+                if (hierarchy.parent != entt::null) continue; // Показываем только корни (без родителя)
+
                 auto &name = view.get<NameComponent>(entity).name;
                 bool isSelected = (selected == entity);
                 ImGui::PushID((int)entity);

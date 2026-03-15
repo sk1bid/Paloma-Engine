@@ -56,6 +56,36 @@ Entity World::Spawn(const std::string& modelPath, simd_float3 position, simd_flo
     return Entity(entt::null, &_registry);
 }
 
+Entity World::SpawnCube(simd_float3 position, simd_float3 scale, const std::string& name) {
+    auto data = PrimitiveBuilder::CreateCube(1.0f, 1.0f, 1.0f);
+    auto meshHandle = ResourceManager::Get().LoadPrimitive(data, "Primitive_Cube");
+
+    Entity entity = CreateEntity(name);
+    entity.Add<MeshComponent>(meshHandle);
+    
+    auto& transform = entity.Get<TransformComponent>();
+    transform.position = position;
+    transform.scale = scale;
+    transform.isDirty = true;
+    
+    return entity;
+}
+
+Entity World::SpawnSphere(simd_float3 position, float radius, const std::string& name) {
+    auto data = PrimitiveBuilder::CreateSphere(1.0f, 32, 32);
+    auto meshHandle = ResourceManager::Get().LoadPrimitive(data, "Primitive_Sphere");
+
+    Entity entity = CreateEntity(name);
+    entity.Add<MeshComponent>(meshHandle);
+    
+    auto& transform = entity.Get<TransformComponent>();
+    transform.position = position;
+    transform.scale = {radius, radius, radius};
+    transform.isDirty = true;
+    
+    return entity;
+}
+
 void World::SetEnvironment(const std::string& hdrPath, float intensity) {
     ResourceManager::Get().LoadEnvironment(hdrPath, [this, hdrPath, intensity](EnvironmentHandle handle) {
         if (!_registry.ctx().contains<SceneMetadata>()) {
@@ -99,11 +129,12 @@ void World::Update(float deltaTime) {
     updateUniversalAnimationSystem(_registry, deltaTime);
     updateAnimationSystem(_registry, deltaTime);
 
-    // Обновляем иерархию трансформаций
-    if (_registry.ctx().contains<SceneMetadata>()) {
-        auto& meta = _registry.ctx().get<SceneMetadata>();
-        if (meta.rootEntity != entt::null) {
-            updateWorldTransforms(_registry, meta.rootEntity);
+    // Обновляем иерархию трансформаций для всех корневых объектов (без родителя)
+    auto view = _registry.view<HierarchyComponent>();
+    for (auto entity : view) {
+        auto& hierarchy = view.get<HierarchyComponent>(entity);
+        if (hierarchy.parent == entt::null) {
+            updateWorldTransforms(_registry, entity);
         }
     }
 }
@@ -207,6 +238,8 @@ void World::Render(RendererInterface* pRenderer) {
             }
         }
 
+        MaterialOverrideComponent* overrides = _registry.try_get<MaterialOverrideComponent>(entity);
+
         for (const auto& submesh : mesh->submeshes) {
             RenderCommand cmd = {};
             cmd.pMesh = mesh;
@@ -219,10 +252,16 @@ void World::Render(RendererInterface* pRenderer) {
                 cmd.indexBufferAddress = submesh.indexBuffer.pBuffer->gpuAddress();
             }
 
-            // Безопасный выбор материала
+            // Безопасный выбор материала с поддержкой переопределения
             if (submesh.materialIndex < mesh->materials.size()) {
                 cmd.materialIndex = submesh.materialIndex;
                 auto matHandle = mesh->materials[submesh.materialIndex];
+                
+                // Если у сущности есть свой материал, используем его
+                if (overrides && submesh.materialIndex < overrides->materials.size() && overrides->materials[submesh.materialIndex].IsValid()) {
+                    matHandle = overrides->materials[submesh.materialIndex];
+                }
+                
                 auto* pMaterial = ResourceManager::Get().GetMaterial(matHandle);
                 if (pMaterial && pMaterial->bufferView.pBuffer) {
                     cmd.materialBufferAddress = pMaterial->bufferView.gpuAddress();

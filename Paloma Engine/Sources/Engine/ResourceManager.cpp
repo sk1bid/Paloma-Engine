@@ -129,6 +129,63 @@ MeshHandle ResourceManager::LoadMesh(entt::registry& registry, const std::string
     return handle;
 }
 
+MeshHandle ResourceManager::LoadPrimitive(const PrimitiveData& data, const std::string& name) {
+    if (!name.empty() && _meshCache.count(name)) return _meshCache[name];
+    if (!_pDevice) return MeshHandle{0};
+
+    auto mesh = std::make_shared<Mesh>();
+    mesh->name = name;
+
+    // Сборка интерливированного буфера вершин (stride = 56)
+    // 0: pos(float4), 16: norm(float3), 32: tan(float4), 48: uv0(float2)
+    struct Vertex {
+        simd_float4 position;
+        simd_float4 normal;
+        simd_float4 tangent;
+        simd_float2 uv;
+    };
+
+    std::vector<Vertex> vertices(data.vertices.size());
+    for (size_t i = 0; i < data.vertices.size(); ++i) {
+        vertices[i].position = {data.vertices[i].position.x, data.vertices[i].position.y, data.vertices[i].position.z, 1.0f};
+        vertices[i].normal = {data.vertices[i].normal.x, data.vertices[i].normal.y, data.vertices[i].normal.z, 0.0f};
+        // Генерируем фейковый тангенс (для PBR нужен)
+        vertices[i].tangent = {1.0f, 0.0f, 0.0f, 1.0f}; 
+        vertices[i].uv = data.vertices[i].texCoord;
+    }
+
+    mesh->vertexFormat.positionOffset = offsetof(Vertex, position);
+    mesh->vertexFormat.normalOffset = offsetof(Vertex, normal);
+    mesh->vertexFormat.tangentOffset = offsetof(Vertex, tangent);
+    mesh->vertexFormat.texCoord0Offset = offsetof(Vertex, uv);
+    mesh->vertexFormat.stride = sizeof(Vertex); // КРИТИЧНО: Используем реальный размер структуры с учетом паддинга C++
+    mesh->vertexCount = vertices.size();
+
+    // Создаем вершинный буфер
+    size_t vSize = vertices.size() * sizeof(Vertex);
+    auto vBuf = _pDevice->newBuffer(vSize, MTL::ResourceStorageModeShared);
+    memcpy(vBuf->contents(), vertices.data(), vSize);
+    mesh->vertexBuffers.push_back({vBuf, 0, vSize});
+
+    // Создаем индексный буфер
+    size_t iSize = data.indices.size() * sizeof(uint32_t);
+    auto iBuf = _pDevice->newBuffer(iSize, MTL::ResourceStorageModeShared);
+    memcpy(iBuf->contents(), data.indices.data(), iSize);
+    
+    // Создаем дефолтный материал для примитива
+    auto defaultMat = std::make_shared<Material>();
+    defaultMat->baseColor.factor = {0.8f, 0.8f, 0.8f};
+    defaultMat->roughness.factor = 0.5f;
+    defaultMat->metalness.factor = 0.0f;
+    auto matHandle = RegisterMaterial(defaultMat);
+    mesh->materials.push_back(matHandle);
+
+    Submesh submesh(MTL::PrimitiveTypeTriangle, {iBuf, 0, iSize}, MTL::IndexTypeUInt32, data.indices.size(), 0);
+    mesh->submeshes.push_back(submesh);
+
+    return RegisterMesh(mesh);
+}
+
 MeshHandle ResourceManager::RegisterMesh(std::shared_ptr<Mesh> mesh) {
     if (!mesh) return MeshHandle{0};
 
@@ -158,6 +215,15 @@ MeshHandle ResourceManager::RegisterMesh(std::shared_ptr<Mesh> mesh) {
 MaterialHandle ResourceManager::CreateMaterial(const std::string& name) {
     auto mat = std::make_shared<Material>();
     if (!name.empty()) mat->name = NS::RetainPtr(NS::String::string(name.c_str(), NS::UTF8StringEncoding));
+    return RegisterMaterial(mat);
+}
+
+MaterialHandle ResourceManager::CreateMaterialPBR(simd_float3 color, float roughness, float metallic, const std::string& name) {
+    auto mat = std::make_shared<Material>();
+    if (!name.empty()) mat->name = NS::RetainPtr(NS::String::string(name.c_str(), NS::UTF8StringEncoding));
+    mat->baseColor.factor = color;
+    mat->roughness.factor = roughness;
+    mat->metalness.factor = metallic;
     return RegisterMaterial(mat);
 }
 

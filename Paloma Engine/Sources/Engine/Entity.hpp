@@ -60,6 +60,17 @@ public:
         }
     }
 
+    void SetMaterial(Paloma::MaterialHandle mat, size_t submeshIndex = 0) {
+        if (!Has<MaterialOverrideComponent>()) {
+            Add<MaterialOverrideComponent>();
+        }
+        auto& overrideComp = Get<MaterialOverrideComponent>();
+        if (overrideComp.materials.size() <= submeshIndex) {
+            overrideComp.materials.resize(submeshIndex + 1, Paloma::MaterialHandle{0});
+        }
+        overrideComp.materials[submeshIndex] = mat;
+    }
+
     // --- Утилиты ---
 
     bool IsValid() const { 

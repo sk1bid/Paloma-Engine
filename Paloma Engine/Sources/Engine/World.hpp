@@ -29,6 +29,16 @@ public:
     Entity Spawn(const std::string& modelPath, simd_float3 position = {0,0,0}, simd_float3 scale = {1,1,1}, const std::string& name = "");
     
     /**
+     * @brief Спавнит процедурный куб (размером 1x1x1 по умолчанию, масштабируется через параметр).
+     */
+    Entity SpawnCube(simd_float3 position, simd_float3 scale = {1,1,1}, const std::string& name = "Cube");
+
+    /**
+     * @brief Спавнит процедурную сферу.
+     */
+    Entity SpawnSphere(simd_float3 position, float radius = 1.0f, const std::string& name = "Sphere");
+    
+    /**
      * @brief Создает пустую сущность.
      */
     Entity CreateEntity(const std::string& name = "");

@@ -65,6 +65,10 @@ struct MeshComponent {
     Paloma::MeshHandle mesh;
 };
 
+struct MaterialOverrideComponent {
+    std::vector<Paloma::MaterialHandle> materials;
+};
+
 struct CameraComponent {
     float fov = 45.0f;
     float nearZ = 0.1f;
