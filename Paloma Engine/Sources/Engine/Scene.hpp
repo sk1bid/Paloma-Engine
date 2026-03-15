@@ -24,20 +24,11 @@ class ImageBasedLight;
 class Scene {
 public:
   entt::registry registry;
-  entt::entity rootEntity = entt::null;
-  entt::entity activeCamera = entt::null;
-
-  std::vector<NS::SharedPtr<MTL::Resource>> resources;
+  
+  // TODO: [PHASE 2] Перенести освещение в ECS контекст
   std::vector<Light> lights;
   ImageBasedLight *pLightingEnvironment = nullptr;
 
-  std::vector<ozz::unique_ptr<ozz::animation::Skeleton>> ozzSkeletons;
-  std::vector<ozz::unique_ptr<ozz::animation::Animation>> ozzAnimations;
-  std::vector<AnimationResource> animations;
-
-  const std::vector<NS::SharedPtr<MTL::Resource>> &getResources() const {
-    return resources;
-  }
   ImageBasedLight *getLightingEnvironment() const {
     return pLightingEnvironment;
   }

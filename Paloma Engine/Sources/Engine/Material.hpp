@@ -52,8 +52,6 @@ public:
         }
         return -1;
     }
-
-    NS::SharedPtr<MTL::RenderPipelineState> pRenderPipelineState;
     
     BufferView bufferView = { nullptr, 0, 0 };
 

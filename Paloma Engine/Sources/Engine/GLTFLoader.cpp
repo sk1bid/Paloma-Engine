@@ -45,12 +45,6 @@ Scene *GLTFLoader::load(const std::string &path, MTL::Device *pDevice) {
     auto scene = new Scene();
     loadInto(scene->registry, path, pDevice, {0,0,0}, {1,1,1}, "");
     
-    // Синхронизируем старые поля Scene для обратной совместимости (временно)
-    if (scene->registry.ctx().contains<SceneMetadata>()) {
-        auto& meta = scene->registry.ctx().get<SceneMetadata>();
-        scene->rootEntity = meta.rootEntity;
-    }
-    
     return scene;
 }
 
