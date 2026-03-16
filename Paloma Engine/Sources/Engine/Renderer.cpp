@@ -565,8 +565,10 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   // 1. Сортировка команд отрисовки (СТРОГО КАК В ОРИГИНАЛЕ)
   std::sort(sortedCommands.begin(), sortedCommands.end(),
             [](const RenderCommand &a, const RenderCommand &b) {
-              int leftSort = a.sortOrder;
-              int rightSort = b.sortOrder;
+              auto* matA = Paloma::ResourceManager::Get().GetMaterial(a.material);
+              auto* matB = Paloma::ResourceManager::Get().GetMaterial(b.material);
+              int leftSort = matA ? matA->relativeSortOrder() : 0;
+              int rightSort = matB ? matB->relativeSortOrder() : 0;
 
               if (leftSort > 0 && rightSort > 0) {
                 return a.viewDepth < b.viewDepth;
@@ -580,20 +582,20 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
 
   // 2. Отрисовка
   for (auto &cmd : sortedCommands) {
-    if (!cmd.pMesh || cmd.materialIndex >= cmd.pMesh->materials.size()) continue;
+    Mesh* pMesh = Paloma::ResourceManager::Get().GetMesh(cmd.mesh);
+    if (!pMesh) continue;
 
     // 2.1. Ленивая сборка PSO через новый ShaderKey
-    auto matHandle = cmd.pMesh->materials[cmd.materialIndex];
-    Material* pMaterial = Paloma::ResourceManager::Get().GetMaterial(matHandle);
+    Material* pMaterial = Paloma::ResourceManager::Get().GetMaterial(cmd.material);
     if (!pMaterial) continue;
 
     Paloma::PipelineStateKey key = {}; // Обнуляем для корректного memcmp
-    key.stride = cmd.pMesh->vertexFormat.stride;
-    key.hasNormals = cmd.pMesh->vertexFormat.hasNormals();
-    key.hasTangents = cmd.pMesh->vertexFormat.hasTangents();
-    key.hasTexCoords0 = cmd.pMesh->vertexFormat.hasTexCoords0();
-    key.hasTexCoords1 = cmd.pMesh->vertexFormat.hasTexCoords1();
-    key.hasColors = cmd.pMesh->vertexFormat.hasColors();
+    key.stride = pMesh->vertexFormat.stride;
+    key.hasNormals = pMesh->vertexFormat.hasNormals();
+    key.hasTangents = pMesh->vertexFormat.hasTangents();
+    key.hasTexCoords0 = pMesh->vertexFormat.hasTexCoords0();
+    key.hasTexCoords1 = pMesh->vertexFormat.hasTexCoords1();
+    key.hasColors = pMesh->vertexFormat.hasColors();
     key.hasSkinning = cmd.hasSkinning; // Используем динамический флаг из команды!
 
     key.hasBaseColorMap = pMaterial->baseColor.texture.IsValid();
@@ -616,29 +618,27 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
     key.useIBL = envData.isValid;
 
     if (_psoCache.find(key) == _psoCache.end()) {
-        _psoCache[key] = makePipelineState(cmd.pMesh, pMaterial, envData.isValid, cmd.hasSkinning);
+        _psoCache[key] = makePipelineState(pMesh, pMaterial, envData.isValid, cmd.hasSkinning);
     }
     cmd.pPSO = _psoCache[key];
     if (!cmd.pPSO) continue;
 
-    commandEncoder->pushDebugGroup(NS::String::string(cmd.pMesh->name.c_str(), NS::UTF8StringEncoding));
+    commandEncoder->pushDebugGroup(NS::String::string(pMesh->name.c_str(), NS::UTF8StringEncoding));
     commandEncoder->setRenderPipelineState(cmd.pPSO.get());
     
-    // 1. Установка правильного DepthStencilState (Оригинальная логика из бэкапа)
-    if (cmd.alphaMode == (uint32_t)AlphaMode::Opaque) {
+    // 1. Установка правильного DepthStencilState
+    if (pMaterial->alphaMode == AlphaMode::Opaque) {
       commandEncoder->setDepthStencilState(_pDepthStencilStates[(int)AlphaMode::Opaque].get());
-    } else if (cmd.alphaMode == (uint32_t)AlphaMode::Mask) {
+    } else if (pMaterial->alphaMode == AlphaMode::Mask) {
       commandEncoder->setDepthStencilState(_pDepthStencilStates[(int)AlphaMode::Mask].get());
     } else {
       commandEncoder->setDepthStencilState(_pDepthStencilStates[(int)AlphaMode::Blend].get());
     }
 
-    // 2. Настройка всех вершинных буферов меша (Оригинальная логика)
-    if (cmd.pMesh) {
-        for (size_t i = 0; i < cmd.pMesh->vertexBuffers.size(); ++i) {
-            if (vertexBuffer0 + i < VertexBufferCount) {
-                _pVertexArgumentTable->setAddress(cmd.pMesh->vertexBuffers[i].pBuffer->gpuAddress(), (uint32_t)(vertexBuffer0 + i));
-            }
+    // 2. Настройка всех вершинных буферов меша
+    for (size_t i = 0; i < pMesh->vertexBuffers.size(); ++i) {
+        if (vertexBuffer0 + i < VertexBufferCount) {
+            _pVertexArgumentTable->setAddress(pMesh->vertexBuffers[i].pBuffer->gpuAddress(), (uint32_t)(vertexBuffer0 + i));
         }
     }
 
@@ -657,17 +657,22 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
     _pFragmentArgumentTable->setAddress(instanceView.gpuAddress(), fragmentBufferInstanceConstants);
 
     // Материал
-    _pFragmentArgumentTable->setAddress(cmd.materialBufferAddress, fragmentBufferMaterial);
+    if (pMaterial->bufferView.pBuffer) {
+        _pFragmentArgumentTable->setAddress(pMaterial->bufferView.gpuAddress(), fragmentBufferMaterial);
+    }
 
-    // DRAW
+    // DRAW (Автоматически берем адреса из pMesh и подмеша, если они не заданы в команде)
+    MTL::GPUAddress indexBufferAddr = cmd.indexBufferAddress;
+    if (indexBufferAddr == 0 && cmd.materialIndex < pMesh->submeshes.size()) {
+        indexBufferAddr = pMesh->submeshes[cmd.materialIndex].indexBuffer.pBuffer->gpuAddress();
+    }
+
     commandEncoder->drawIndexedPrimitives(
         cmd.primitiveType, cmd.indexCount,
-        cmd.indexType, cmd.indexBufferAddress,
+        cmd.indexType, indexBufferAddr,
         cmd.indexOffset);
 
-    if (cmd.pMesh) {
-        commandEncoder->popDebugGroup();
-    }
+    commandEncoder->popDebugGroup();
   }
 
   // Рисуем белый оверлей поверх сцены, если идет переход

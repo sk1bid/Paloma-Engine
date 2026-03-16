@@ -273,16 +273,8 @@ void World::Render(RendererInterface* pRenderer) {
 
         for (const auto& submesh : mesh->submeshes) {
             RenderCommand cmd = {};
-            cmd.pMesh = mesh;
+            cmd.mesh = meshComp.mesh;
             
-            // ВОССТАНАВЛИВАЕМ ПОТЕРЯННЫЕ АДРЕСА:
-            if (!mesh->vertexBuffers.empty() && mesh->vertexBuffers[0].pBuffer) {
-                cmd.vertexBufferAddress = mesh->vertexBuffers[0].pBuffer->gpuAddress();
-            }
-            if (submesh.indexBuffer.pBuffer) {
-                cmd.indexBufferAddress = submesh.indexBuffer.pBuffer->gpuAddress();
-            }
-
             // Безопасный выбор материала с поддержкой переопределения
             if (submesh.materialIndex < mesh->materials.size()) {
                 cmd.materialIndex = submesh.materialIndex;
@@ -293,14 +285,7 @@ void World::Render(RendererInterface* pRenderer) {
                     matHandle = overrides->materials[submesh.materialIndex];
                 }
                 
-                auto* pMaterial = ResourceManager::Get().GetMaterial(matHandle);
-                if (pMaterial && pMaterial->bufferView.pBuffer) {
-                    cmd.materialBufferAddress = pMaterial->bufferView.gpuAddress();
-                    cmd.sortOrder = pMaterial->relativeSortOrder();
-                    cmd.alphaMode = (uint32_t)pMaterial->alphaMode;
-                } else {
-                    continue; 
-                }
+                cmd.material = matHandle;
             } else {
                 std::cerr << "[World::Render] ERROR: Invalid material index " << submesh.materialIndex << " in mesh " << mesh->name << std::endl;
                 continue;

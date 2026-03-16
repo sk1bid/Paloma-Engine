@@ -19,6 +19,7 @@
 
 #ifndef __METAL__
 #include "Metal/Metal.hpp"
+#include "Engine/Handle.hpp"
 #include <vector>
 #endif
 
@@ -27,26 +28,26 @@
 // Доступна только в C++ коде.
 struct RenderCommand {
     NS::SharedPtr<MTL::RenderPipelineState> pPSO; 
-    class Mesh* pMesh = nullptr; 
+    Paloma::MeshHandle mesh; 
+    Paloma::MaterialHandle material;
     uint32_t materialIndex = 0;
 
-    MTL::GPUAddress vertexBufferAddress;
-    MTL::GPUAddress indexBufferAddress;
-    MTL::GPUAddress materialBufferAddress; 
-    
     uint32_t indexCount;
     uint32_t indexOffset; // Смещение внутри буфера индексов (в байтах)
     MTL::IndexType indexType;
     MTL::PrimitiveType primitiveType;
 
-    // Свойства для сортировки
-    int sortOrder; // relativeSortOrder (-1, 0, 1)
-    uint32_t alphaMode; // Enum AlphaMode (0, 1, 2)
     float viewDepth; 
 
     simd_float4x4 worldMatrix;
     uint32_t skinningBufferOffset = 0;
     bool hasSkinning = false;
+
+    // Вспомогательные адреса (могут быть заданы вручную для спец-эффектов, 
+    // но по умолчанию Renderer заполнит их из меша/материала)
+    MTL::GPUAddress vertexBufferAddress = 0;
+    MTL::GPUAddress indexBufferAddress = 0;
+    MTL::GPUAddress materialBufferAddress = 0; 
 };
 #endif
 
