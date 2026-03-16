@@ -14,6 +14,7 @@ ResourceManager::~ResourceManager() {
     _meshes.clear();
     _materials.clear();
     _environments.clear();
+    _models.clear();
     
     for (auto& s : _skeletons) s.reset();
     _skeletons.clear();
@@ -391,6 +392,21 @@ ozz::animation::Skeleton* ResourceManager::GetSkeleton(SkeletonHandle handle) {
 ozz::animation::Animation* ResourceManager::GetAnimation(AnimationHandle handle) {
     if (!handle.IsValid() || handle.id > _animations.size()) return nullptr;
     return _animations[handle.id - 1].get();
+}
+
+ModelResource* ResourceManager::GetModel(ModelHandle handle) {
+    if (!handle.IsValid() || handle.id > _models.size()) return nullptr;
+    return _models[handle.id - 1].get();
+}
+
+ModelHandle ResourceManager::LoadModel(const std::string& path) {
+    if (_modelCache.count(path)) return _modelCache[path];
+
+    if (!_pDevice) return ModelHandle{0};
+
+    // --- ФАЗА 3: Здесь мы будем вызывать GLTFLoader::loadModelData ---
+    // Пока возвращаем 0, так как загрузчик еще не переписан.
+    return ModelHandle{0};
 }
 
 } // namespace Paloma

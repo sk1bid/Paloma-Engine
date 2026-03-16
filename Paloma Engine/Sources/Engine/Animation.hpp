@@ -30,6 +30,7 @@ struct AnimationSampler {
 
 struct AnimationChannel {
   int samplerIndex = 0;
+  int targetNodeIndex = -1;
   entt::entity targetEntity = entt::null;
   AnimationPath targetPath;
 };
