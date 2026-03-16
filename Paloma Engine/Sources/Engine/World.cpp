@@ -26,37 +26,147 @@ Entity World::CreateEntity(const std::string& name) {
 }
 
 Entity World::Spawn(const std::string& modelPath, simd_float3 position, simd_float3 scale, const std::string& name) {
-    // 1. Загружаем модель через менеджер ресурсов.
-    // Мы передаем позицию и масштаб сразу в загрузчик.
-    ResourceManager::Get().LoadMesh(_registry, modelPath, position, scale, name);
+    // 1. Загружаем рецепт модели (чистые данные)
+    auto modelHandle = ResourceManager::Get().LoadModel(modelPath);
+    if (!modelHandle.IsValid()) return Entity(entt::null, &_registry);
+
+    auto* modelData = ResourceManager::Get().GetModel(modelHandle);
+    if (!modelData) return Entity(entt::null, &_registry);
+
+    // Подготовка контекстов сцены
+    if (!_registry.ctx().contains<SceneResourceContext>()) _registry.ctx().emplace<SceneResourceContext>();
+    auto& ctx = _registry.ctx().get<SceneResourceContext>();
+
+    if (!_registry.ctx().contains<SceneMetadata>()) _registry.ctx().emplace<SceneMetadata>();
+    auto& meta = _registry.ctx().get<SceneMetadata>();
+
+    // Регистрация TRS-анимаций в глобальном контексте
+    size_t animBaseIndex = ctx.animations.size();
+    for (auto& anim : modelData->trsAnimations) {
+        auto copy = anim; copy.name = name + anim.name;
+        ctx.animations.push_back(copy);
+    }
+
+    // Model Root Entity
+    entt::entity modelRoot = _registry.create();
+    _registry.emplace<NameComponent>(modelRoot, name.empty() ? "ModelRoot" : name);
+    TransformComponent rootTC; rootTC.position = position; rootTC.scale = scale; rootTC.isDirty = true;
+    _registry.emplace<TransformComponent>(modelRoot, rootTC);
+    _registry.emplace<WorldTransformComponent>(modelRoot);
+    _registry.emplace<HierarchyComponent>(modelRoot);
     
-    // 2. Автоматическая настройка скиннинга (Честный маппинг)
-    // Мы находим все сущности, которые только что получили компоненты после загрузки GLTF
-    auto view = _registry.view<MeshComponent, SkeletonComponent>();
-    for (auto entity : view) {
-        auto& meshComp = view.get<MeshComponent>(entity);
-        auto& skelComp = view.get<SkeletonComponent>(entity);
-        
-        auto* pMesh = ResourceManager::Get().GetMesh(meshComp.mesh);
-        auto* pSkel = ResourceManager::Get().GetSkeleton(skelComp.skeleton);
-        
-        if (pMesh && pSkel) {
-            // Если маппинг еще не был сделан (пустой), делаем его
-            if (pMesh->jointRemapping.empty()) {
-                pMesh->jointRemapping.resize(pMesh->jointNames.size(), -1);
-                for (size_t i = 0; i < pMesh->jointNames.size(); ++i) {
-                    for (int j = 0; j < pSkel->num_joints(); ++j) {
-                        if (pMesh->jointNames[i] == pSkel->joint_names()[j]) {
-                            pMesh->jointRemapping[i] = j;
-                            break;
+    if (meta.rootEntity == entt::null) {
+        meta.rootEntity = _registry.create();
+        _registry.emplace<NameComponent>(meta.rootEntity, "SceneRoot");
+        _registry.emplace<TransformComponent>(meta.rootEntity);
+        _registry.emplace<WorldTransformComponent>(meta.rootEntity);
+        _registry.emplace<HierarchyComponent>(meta.rootEntity);
+    }
+    _registry.get<HierarchyComponent>(meta.rootEntity).children.push_back(modelRoot);
+    _registry.get<HierarchyComponent>(modelRoot).parent = meta.rootEntity;
+
+    // Создание сущностей для всех нод
+    std::vector<entt::entity> nodeEntities(modelData->nodes.size());
+    for (size_t i = 0; i < modelData->nodes.size(); ++i) {
+        const auto& nodeData = modelData->nodes[i];
+        entt::entity entity = _registry.create();
+        nodeEntities[i] = entity;
+
+        _registry.emplace<NameComponent>(entity, name + nodeData.name);
+        TransformComponent tc; 
+        if (nodeData.hasMatrix) {
+            tc.local = nodeData.localTransform; 
+            tc.isDirty = false;
+        } else {
+            tc.position = nodeData.position;
+            tc.rotation = nodeData.rotation;
+            tc.scale = nodeData.scale;
+            tc.isDirty = true;
+        }
+        _registry.emplace<TransformComponent>(entity, tc);
+        _registry.emplace<WorldTransformComponent>(entity);
+        _registry.emplace<HierarchyComponent>(entity);
+
+        if (nodeData.mesh.IsValid()) {
+            _registry.emplace<MeshComponent>(entity, nodeData.mesh);
+            auto* mesh = ResourceManager::Get().GetMesh(nodeData.mesh);
+            if (mesh) {
+                // Если у ноды есть данные скиннинга (от ozz-animation)
+                if (!nodeData.jointNames.empty()) {
+                    mesh->jointNames = nodeData.jointNames;
+                    mesh->inverseBindMatrices = nodeData.inverseBindMatrices;
+                    _registry.emplace<SkeletonComponent>(entity, nodeData.skeleton);
+                    if (!nodeData.animations.empty()) {
+                        auto &animator = _registry.emplace<AnimatorComponent>(entity);
+                        animator.player.init(nodeData.skeleton);
+                        animator.animation = nodeData.animations[0]; // Берем первую по умолчанию
+                        animator.player.play(animator.animation, true);
+                    }
+                }
+                
+                // --- АВТОМАТИЧЕСКИЙ МАППИНГ СУСТАВОВ ---
+                // Это то, что раньше делалось внизу World::Spawn
+                if (!mesh->jointNames.empty() && _registry.all_of<SkeletonComponent>(entity)) {
+                    auto& skelComp = _registry.get<SkeletonComponent>(entity);
+                    auto* pSkel = ResourceManager::Get().GetSkeleton(skelComp.skeleton);
+                    if (pSkel && mesh->jointRemapping.empty()) {
+                        mesh->jointRemapping.resize(mesh->jointNames.size(), -1);
+                        for (size_t j = 0; j < mesh->jointNames.size(); ++j) {
+                            for (int k = 0; k < pSkel->num_joints(); ++k) {
+                                if (mesh->jointNames[j] == pSkel->joint_names()[k]) {
+                                    mesh->jointRemapping[j] = k;
+                                    break;
+                                }
+                            }
                         }
                     }
                 }
             }
         }
+        if (nodeData.camera) {
+            CameraComponent cc; cc.isPerspective = nodeData.camera->isPerspective;
+            cc.fov = nodeData.camera->fov; cc.nearZ = nodeData.camera->nearZ; cc.farZ = nodeData.camera->farZ;
+            _registry.emplace<CameraComponent>(entity, cc);
+        }
     }
-    
-    return Entity(entt::null, &_registry);
+
+    // Воссоздание иерархии
+    for (size_t i = 0; i < modelData->nodes.size(); ++i) {
+        const auto& nodeData = modelData->nodes[i];
+        entt::entity entity = nodeEntities[i];
+        auto& hierarchy = _registry.get<HierarchyComponent>(entity);
+        for (size_t childIdx : nodeData.children) {
+            entt::entity childEnt = nodeEntities[childIdx];
+            hierarchy.children.push_back(childEnt);
+            _registry.get<HierarchyComponent>(childEnt).parent = entity;
+        }
+    }
+
+    // Привязка корней модели к modelRoot
+    auto& rootHierarchy = _registry.get<HierarchyComponent>(modelRoot);
+    for (size_t rootIdx : modelData->sceneRoots) {
+        entt::entity rootEnt = nodeEntities[rootIdx];
+        rootHierarchy.children.push_back(rootEnt);
+        _registry.get<HierarchyComponent>(rootEnt).parent = modelRoot;
+    }
+
+    // Финализация TRS-анимаций (маппинг сущностей)
+    for (size_t i = 0; i < modelData->trsAnimations.size(); ++i) {
+        auto &sceneAnim = ctx.animations[animBaseIndex + i];
+        for (auto& channel : sceneAnim.channels) {
+            if (channel.targetNodeIndex >= 0 && (size_t)channel.targetNodeIndex < nodeEntities.size()) {
+                channel.targetEntity = nodeEntities[channel.targetNodeIndex];
+            }
+        }
+    }
+
+    if (!modelData->trsAnimations.empty()) {
+        auto& player = _registry.emplace<AnimationPlayerComponent>(modelRoot);
+        player.animationIndex = (int)animBaseIndex;
+        player.isPlaying = true; player.loop = true;
+    }
+
+    return Entity(modelRoot, &_registry);
 }
 
 Entity World::SpawnCube(simd_float3 position, simd_float3 scale, const std::string& name) {

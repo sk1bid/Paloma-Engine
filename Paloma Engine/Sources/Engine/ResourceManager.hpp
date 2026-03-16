@@ -88,12 +88,6 @@ public:
     TextureHandle LoadTextureFromMemory(const uint8_t* pData, size_t size, bool isSRGB = true, const std::string& cacheKey = "");
     
     /**
-     * @brief Загружает модель из .glb файла и возвращает хендл на её меш.
-     * Внутри использует GLTFLoader для парсинга.
-     */
-    MeshHandle    LoadMesh(entt::registry& registry, const std::string& path, simd_float3 offset = {0,0,0}, simd_float3 scale = {1,1,1}, const std::string& namePrefix = "");
-    
-    /**
      * @brief Создает и кэширует меш на основе сгенерированных данных примитива.
      */
     MeshHandle    LoadPrimitive(const PrimitiveData& data, const std::string& name);

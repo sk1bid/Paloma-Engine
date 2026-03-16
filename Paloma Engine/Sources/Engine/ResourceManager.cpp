@@ -126,24 +126,6 @@ TextureHandle ResourceManager::LoadTextureFromMemory(const uint8_t* pData, size_
     return handle;
 }
 
-MeshHandle ResourceManager::LoadMesh(entt::registry& registry, const std::string& path, simd_float3 offset, simd_float3 scale, const std::string& namePrefix) {
-    if (_meshCache.count(path)) {
-        // Если меш уже в кэше, загрузчик всё равно вызывается для спавна сущностей в реестр
-        // В будущем мы разделим "Загрузку данных" и "Спавн сущностей"
-        return GLTFLoader::loadInto(registry, path, _pDevice, offset, scale, namePrefix);
-    }
-    
-    if (!_pDevice) return MeshHandle{0};
-    
-    auto handle = GLTFLoader::loadInto(registry, path, _pDevice, offset, scale, namePrefix);
-    
-    if (handle.IsValid()) {
-        _meshCache[path] = handle;
-    }
-    
-    return handle;
-}
-
 MeshHandle ResourceManager::LoadPrimitive(const PrimitiveData& data, const std::string& name) {
     if (!name.empty() && _meshCache.count(name)) return _meshCache[name];
     if (!_pDevice) return MeshHandle{0};
@@ -404,9 +386,19 @@ ModelHandle ResourceManager::LoadModel(const std::string& path) {
 
     if (!_pDevice) return ModelHandle{0};
 
-    // --- ФАЗА 3: Здесь мы будем вызывать GLTFLoader::loadModelData ---
-    // Пока возвращаем 0, так как загрузчик еще не переписан.
-    return ModelHandle{0};
+    // Загружаем данные через GLTFLoader (Фаза 3)
+    auto modelData = GLTFLoader::LoadModelData(path, _pDevice);
+    if (!modelData) {
+        std::cerr << "[ResourceManager] Failed to load model data: " << path << std::endl;
+        return ModelHandle{0};
+    }
+
+    uint32_t id = _nextModelId++;
+    _models.push_back(modelData);
+    ModelHandle handle{id};
+    _modelCache[path] = handle;
+
+    return handle;
 }
 
 } // namespace Paloma
