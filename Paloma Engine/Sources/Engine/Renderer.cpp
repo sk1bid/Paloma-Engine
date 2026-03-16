@@ -185,6 +185,16 @@ Metal4Renderer::Metal4Renderer(MTL::Device *pDevice)
 
 Metal4Renderer::~Metal4Renderer() {
     ImGui_ImplMetal4_Shutdown();
+    
+    _pPhysicsSystem.reset();
+    _pCommandQueue.reset();
+    _pCommandBuffer.reset();
+    _pLibrary.reset();
+    _pCompiler.reset();
+    _pResidencySet.reset();
+    
+    _psoCache.clear();
+    _pDevice.reset();
 }
 
 

@@ -9,6 +9,7 @@
 #include "StateManager.hpp"
 #include "ResourceManager.hpp"
 #include "imgui.h"
+#include <iostream>
 
 namespace Paloma {
 

@@ -9,6 +9,19 @@
 
 namespace Paloma {
 
+ResourceManager::~ResourceManager() {
+    _textures.clear();
+    _meshes.clear();
+    _materials.clear();
+    _environments.clear();
+    
+    for (auto& s : _skeletons) s.reset();
+    _skeletons.clear();
+    
+    for (auto& a : _animations) a.reset();
+    _animations.clear();
+}
+
 void ResourceManager::Init(MTL::Device* pDevice, MTL::ResidencySet* pResidencySet) {
     _pDevice = pDevice;
     _pResidencySet = pResidencySet;

@@ -87,7 +87,7 @@ public:
 
 private:
     ResourceManager() = default;
-    ~ResourceManager() = default;
+    ~ResourceManager();
 
     MTL::Device* _pDevice = nullptr;
     MTL::ResidencySet* _pResidencySet = nullptr;

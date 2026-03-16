@@ -88,8 +88,11 @@ OzzSkinData OzzRuntimeBuilder::buildSkeleton(const cgltf_data* data, int skinInd
     auto ozzSkeleton = builder(raw_skeleton);
 
     if (ozzSkeleton) {
-        // Мы переносим владение скелетом в ResourceManager и получаем хендл
-        result.skeleton = Paloma::ResourceManager::Get().RegisterSkeleton(std::shared_ptr<ozz::animation::Skeleton>(ozzSkeleton.release()));
+        // Мы переносим владение скелетом в ResourceManager с кастомным делетером ozz::Delete
+        auto sharedSkel = std::shared_ptr<ozz::animation::Skeleton>(ozzSkeleton.release(), [](ozz::animation::Skeleton* p) {
+            ozz::Delete(p);
+        });
+        result.skeleton = Paloma::ResourceManager::Get().RegisterSkeleton(sharedSkel);
         
         auto* pSkel = Paloma::ResourceManager::Get().GetSkeleton(result.skeleton);
         if (pSkel) {
@@ -202,5 +205,9 @@ Paloma::AnimationHandle OzzRuntimeBuilder::buildAnimation(
     ozz::animation::offline::AnimationBuilder builder;
     auto ozzAnimation = builder(raw_anim);
     
-    return Paloma::ResourceManager::Get().RegisterAnimation(std::shared_ptr<ozz::animation::Animation>(ozzAnimation.release()));
+    // Оборачиваем в shared_ptr с кастомным делетером
+    auto sharedAnim = std::shared_ptr<ozz::animation::Animation>(ozzAnimation.release(), [](ozz::animation::Animation* p) {
+        ozz::Delete(p);
+    });
+    return Paloma::ResourceManager::Get().RegisterAnimation(sharedAnim);
 }
