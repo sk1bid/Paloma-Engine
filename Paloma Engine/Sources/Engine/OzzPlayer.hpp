@@ -13,13 +13,14 @@
 #include "ozz/animation/runtime/skeleton.h"
 #include "ozz/base/containers/vector.h"
 #include "ozz/base/maths/soa_transform.h"
+#include "Handle.hpp"
 #include <simd/simd.h>
 #include <vector>
 
 class OzzPlayer {
 public:
-  void init(const ozz::animation::Skeleton &skeleton);
-  void play(const ozz::animation::Animation &animation, bool loop = true);
+  void init(Paloma::SkeletonHandle skeleton);
+  void play(Paloma::AnimationHandle animation, bool loop = true);
   void update(float deltaTime);
 
   const std::vector<simd_float4x4> &getJointMatrices() const {
@@ -31,6 +32,8 @@ public:
   float getDuration() const { return _animation ? _animation->duration() : 0.0f; }
 
 private:
+  Paloma::SkeletonHandle _skeletonHandle;
+  Paloma::AnimationHandle _animationHandle;
   const ozz::animation::Skeleton *_skeleton = nullptr;
   const ozz::animation::Animation *_animation = nullptr;
 

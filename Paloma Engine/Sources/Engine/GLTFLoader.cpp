@@ -244,10 +244,10 @@ Paloma::MeshHandle GLTFLoader::loadInto(entt::registry &registry, const std::str
     std::vector<OzzSkinData> ozzSkinDatas;
     for (size_t i = 0; i < data->skins_count; i++) {
         OzzSkinData sd = OzzRuntimeBuilder::buildSkeleton(data, (int)i);
-        if (sd.skeleton) {
+        if (sd.skeleton.IsValid()) {
             for (size_t a = 0; a < data->animations_count; a++) {
-                auto anim = OzzRuntimeBuilder::buildAnimation(data, (int)a, *sd.skeleton, sd.nodeToJoint, sd.nameToJoint);
-                if (anim) sd.animations.push_back(std::move(anim));
+                auto animHandle = OzzRuntimeBuilder::buildAnimation(data, (int)a, sd.skeleton, sd.nodeToJoint, sd.nameToJoint);
+                if (animHandle.IsValid()) sd.animations.push_back(animHandle);
             }
             ozzSkinDatas.push_back(std::move(sd));
         }
@@ -348,14 +348,25 @@ Paloma::MeshHandle GLTFLoader::loadInto(entt::registry &registry, const std::str
                                 mesh->inverseBindMatrices.push_back(ibm);
                             }
                         }
-                        registry.emplace<SkeletonComponent>(entity, SkeletonComponent{sd.skeleton.get(), nullptr});
+                        registry.emplace<SkeletonComponent>(entity, SkeletonComponent{sd.skeleton, nullptr});
                         if (!sd.animations.empty()) {
                             auto &animator = registry.emplace<AnimatorComponent>(entity);
-                            animator.player.init(*sd.skeleton); 
-                            ozz::animation::Animation* bestAnim = sd.animations[0].get();
-                            for (auto& a : sd.animations) if (a->duration() > bestAnim->duration()) bestAnim = a.get();
-                            animator.pAnimation = bestAnim; 
-                            animator.player.play(*animator.pAnimation, true);
+                            animator.player.init(sd.skeleton); 
+                            
+                            Paloma::AnimationHandle bestAnim = sd.animations[0];
+                            float maxDur = 0;
+                            if (auto* pA = Paloma::ResourceManager::Get().GetAnimation(bestAnim)) maxDur = pA->duration();
+
+                            for (auto& a : sd.animations) {
+                                if (auto* pA = Paloma::ResourceManager::Get().GetAnimation(a)) {
+                                    if (pA->duration() > maxDur) {
+                                        maxDur = pA->duration();
+                                        bestAnim = a;
+                                    }
+                                }
+                            }
+                            animator.animation = bestAnim; 
+                            animator.player.play(animator.animation, true);
                         }
                     }
                 }
@@ -366,20 +377,10 @@ Paloma::MeshHandle GLTFLoader::loadInto(entt::registry &registry, const std::str
             if (node.camera->type == cgltf_camera_type_perspective) { cc.isPerspective = true; cc.fov = node.camera->data.perspective.yfov * (180.0f / 3.1415926535f); cc.nearZ = node.camera->data.perspective.znear; cc.farZ = node.camera->data.perspective.zfar > 0 ? node.camera->data.perspective.zfar : 1000.0f; }
             else { cc.isPerspective = false; cc.nearZ = node.camera->data.orthographic.znear; cc.farZ = node.camera->data.orthographic.zfar; }
             registry.emplace<CameraComponent>(entity, cc);
-        }
-    }
-
-    for (auto &sd : ozzSkinDatas) {
-        if (sd.skeleton) {
-            // Передаем владение в shared_ptr (автоматически)
-            ctx.ozzSkeletons.push_back(std::move(sd.skeleton));
-            for (auto &anim : sd.animations) {
-                ctx.ozzAnimations.push_back(std::move(anim));
             }
-        }
-    }
+            }
 
-    for (size_t i = 0; i < data->nodes_count; ++i) {
+            for (size_t i = 0; i < data->nodes_count; ++i) {
         const auto& node = data->nodes[i];
         auto entity = nodeMap[&node];
         auto &hierarchy = registry.get<HierarchyComponent>(entity);

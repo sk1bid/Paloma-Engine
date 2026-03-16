@@ -133,6 +133,14 @@ void SandboxState::OnUpdate(float deltaTime) {
 }
 
 void SandboxState::updateCameraLogic(float deltaTime) {
+    // 0. Управление курсором (Esc / Left Click)
+    if (Input::IsKeyPressed(Key::Escape)) {
+        Input::SetMouseCaptured(false);
+    }
+    if (Input::IsMouseButtonPressed(0) && !ImGui::GetIO().WantCaptureMouse) {
+        Input::SetMouseCaptured(true);
+    }
+
     // 1. Переключение камер (Space)
     if (Input::IsKeyPressed(Key::Space)) {
         _useSceneCamera = !_useSceneCamera;
@@ -214,8 +222,8 @@ void SandboxState::OnDrawUI() {
             if (auto* animator = World::Get().GetRegistry().try_get<AnimatorComponent>(selected)) {
                 ImGui::Separator();
                 ImGui::Text("Animation");
-                if (animator->pAnimation) {
-                    ImGui::Text("Current: %s", animator->pAnimation->name());
+                if (auto* pAnim = ResourceManager::Get().GetAnimation(animator->animation)) {
+                    ImGui::Text("Current: %s", pAnim->name());
                     ImGui::Text("Time: %.2f / %.2f", animator->player.getCurrentTime(), animator->player.getDuration());
                 }
             }

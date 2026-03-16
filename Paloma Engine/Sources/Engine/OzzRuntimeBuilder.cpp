@@ -6,6 +6,7 @@
 //
 
 #include "OzzRuntimeBuilder.hpp"
+#include "ResourceManager.hpp"
 #include <ozz/animation/offline/raw_skeleton.h>
 #include <ozz/animation/offline/skeleton_builder.h>
 #include <ozz/animation/offline/raw_animation.h>
@@ -84,16 +85,22 @@ OzzSkinData OzzRuntimeBuilder::buildSkeleton(const cgltf_data* data, int skinInd
     }
 
     ozz::animation::offline::SkeletonBuilder builder;
-    result.skeleton = builder(raw_skeleton);
+    auto ozzSkeleton = builder(raw_skeleton);
 
-    if (result.skeleton) {
-        for (int i = 0; i < result.skeleton->num_joints(); ++i) {
-            std::string jointName = result.skeleton->joint_names()[i];
-            result.nameToJoint[jointName] = i; // Сохраняем имя -> индекс
-            for (size_t j = 0; j < skin.joints_count; ++j) {
-                if (skin.joints[j]->name && std::string(skin.joints[j]->name) == jointName) {
-                    result.nodeToJoint[skin.joints[j]] = i;
-                    break;
+    if (ozzSkeleton) {
+        // Мы переносим владение скелетом в ResourceManager и получаем хендл
+        result.skeleton = Paloma::ResourceManager::Get().RegisterSkeleton(std::shared_ptr<ozz::animation::Skeleton>(ozzSkeleton.release()));
+        
+        auto* pSkel = Paloma::ResourceManager::Get().GetSkeleton(result.skeleton);
+        if (pSkel) {
+            for (int i = 0; i < pSkel->num_joints(); ++i) {
+                std::string jointName = pSkel->joint_names()[i];
+                result.nameToJoint[jointName] = i; 
+                for (size_t j = 0; j < skin.joints_count; ++j) {
+                    if (skin.joints[j]->name && std::string(skin.joints[j]->name) == jointName) {
+                        result.nodeToJoint[skin.joints[j]] = i;
+                        break;
+                    }
                 }
             }
         }
@@ -104,19 +111,22 @@ OzzSkinData OzzRuntimeBuilder::buildSkeleton(const cgltf_data* data, int skinInd
     return result;
 }
 
-ozz::unique_ptr<ozz::animation::Animation> OzzRuntimeBuilder::buildAnimation(
+Paloma::AnimationHandle OzzRuntimeBuilder::buildAnimation(
     const cgltf_data* data, int animIndex,
-    const ozz::animation::Skeleton& skeleton,
+    Paloma::SkeletonHandle skeletonHandle,
     const std::unordered_map<const cgltf_node*, int>& nodeToJoint,
     const std::unordered_map<std::string, int>& nameToJoint) {
 
-    if (animIndex < 0 || (size_t)animIndex >= data->animations_count) return nullptr;
+    if (animIndex < 0 || (size_t)animIndex >= data->animations_count) return Paloma::AnimationHandle{0};
+
+    auto* pSkel = Paloma::ResourceManager::Get().GetSkeleton(skeletonHandle);
+    if (!pSkel) return Paloma::AnimationHandle{0};
 
     const auto& gltfAnim = data->animations[animIndex];
     ozz::animation::offline::RawAnimation raw_anim;
     
     if (gltfAnim.name) raw_anim.name = gltfAnim.name;
-    raw_anim.tracks.resize(skeleton.num_joints());
+    raw_anim.tracks.resize(pSkel->num_joints());
 
     float maxDuration = 0.0f;
 
@@ -186,9 +196,11 @@ ozz::unique_ptr<ozz::animation::Animation> OzzRuntimeBuilder::buildAnimation(
 
     if (!raw_anim.Validate()) {
         std::cerr << "Ozz: Raw animation validation failed!" << std::endl;
-        return nullptr;
+        return Paloma::AnimationHandle{0};
     }
 
     ozz::animation::offline::AnimationBuilder builder;
-    return builder(raw_anim);
+    auto ozzAnimation = builder(raw_anim);
+    
+    return Paloma::ResourceManager::Get().RegisterAnimation(std::shared_ptr<ozz::animation::Animation>(ozzAnimation.release()));
 }

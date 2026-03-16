@@ -38,13 +38,15 @@ Entity World::Spawn(const std::string& modelPath, simd_float3 position, simd_flo
         auto& skelComp = view.get<SkeletonComponent>(entity);
         
         auto* pMesh = ResourceManager::Get().GetMesh(meshComp.mesh);
-        if (pMesh && skelComp.pSkeleton) {
+        auto* pSkel = ResourceManager::Get().GetSkeleton(skelComp.skeleton);
+        
+        if (pMesh && pSkel) {
             // Если маппинг еще не был сделан (пустой), делаем его
             if (pMesh->jointRemapping.empty()) {
                 pMesh->jointRemapping.resize(pMesh->jointNames.size(), -1);
                 for (size_t i = 0; i < pMesh->jointNames.size(); ++i) {
-                    for (int j = 0; j < skelComp.pSkeleton->num_joints(); ++j) {
-                        if (pMesh->jointNames[i] == skelComp.pSkeleton->joint_names()[j]) {
+                    for (int j = 0; j < pSkel->num_joints(); ++j) {
+                        if (pMesh->jointNames[i] == pSkel->joint_names()[j]) {
                             pMesh->jointRemapping[i] = j;
                             break;
                         }
@@ -159,6 +161,12 @@ void World::Update(float deltaTime) {
             updateWorldTransforms(_registry, entity);
         }
     }
+
+    // 4. СБРОС DIRTY ФЛАГОВ: после физики и обновления иерархии всё синхронизировано.
+    auto dirtyView = _registry.view<TransformComponent>();
+    for (auto entity : dirtyView) {
+        dirtyView.get<TransformComponent>(entity).isDirty = false;
+    }
 }
 
 void World::SetMainCamera(const CameraData& cameraData) {
@@ -204,7 +212,8 @@ void World::Render(RendererInterface* pRenderer) {
     auto animView = _registry.view<AnimatorComponent, SkeletonComponent, MeshComponent, WorldTransformComponent>();
     for (auto [entity, animator, skeleton, meshComp, worldTrans] : animView.each()) {
         auto* mesh = ResourceManager::Get().GetMesh(meshComp.mesh);
-        if (mesh && !mesh->jointRemapping.empty()) {
+        auto* pSkel = ResourceManager::Get().GetSkeleton(skeleton.skeleton);
+        if (mesh && pSkel && !mesh->jointRemapping.empty()) {
             totalNeededJoints += mesh->jointRemapping.size();
         }
     }
@@ -341,6 +350,7 @@ void World::Render(RendererInterface* pRenderer) {
         // 9. Отправляем на отрисовку
         pRenderer->submit(drawList);
         }
+
 void World::Clear() {
     std::cout << "[World::Clear] Starting destruction process..." << std::endl;
     _isDestroying = true;

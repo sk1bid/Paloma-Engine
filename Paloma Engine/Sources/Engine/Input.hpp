@@ -56,6 +56,20 @@ public:
     }
 
     /**
+     * @brief Проверяет, зажата ли кнопка мыши (0 - ЛКМ, 1 - ПКМ, 2 - СКМ).
+     */
+    static bool IsMouseButtonDown(int button) {
+        return InputManager::shared().isMouseButtonDown((uint8_t)button);
+    }
+
+    /**
+     * @brief Проверяет, была ли кнопка мыши нажата в этом кадре.
+     */
+    static bool IsMouseButtonPressed(int button) {
+        return InputManager::shared().isMouseButtonPressed((uint8_t)button);
+    }
+
+    /**
      * @brief Возвращает смещение мыши с предыдущего кадра.
      */
     static simd_float2 GetMouseDelta() {

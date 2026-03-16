@@ -1,6 +1,7 @@
 #include "ResourceManager.hpp"
 #include "Mesh.hpp"
 #include "GLTFLoader.hpp"
+#include "OzzLoader.hpp"
 #include "Application.hpp"
 #include <iostream>
 #include <MetalKit/MetalKit.hpp>
@@ -263,6 +264,52 @@ MaterialHandle ResourceManager::RegisterMaterial(std::shared_ptr<Material> mater
     return MaterialHandle{id};
 }
 
+SkeletonHandle ResourceManager::LoadSkeleton(const std::string& path) {
+    if (_skeletonCache.count(path)) return _skeletonCache[path];
+
+    auto skeleton = std::make_shared<ozz::animation::Skeleton>();
+    if (!OzzLoader::loadSkeleton(path, *skeleton)) {
+        std::cerr << "[ResourceManager] Failed to load skeleton: " << path << std::endl;
+        return SkeletonHandle{0};
+    }
+
+    uint32_t id = _nextSkeletonId++;
+    _skeletons.push_back(skeleton);
+    SkeletonHandle handle{id};
+    _skeletonCache[path] = handle;
+    return handle;
+}
+
+SkeletonHandle ResourceManager::RegisterSkeleton(std::shared_ptr<ozz::animation::Skeleton> skeleton) {
+    if (!skeleton) return SkeletonHandle{0};
+    uint32_t id = _nextSkeletonId++;
+    _skeletons.push_back(skeleton);
+    return SkeletonHandle{id};
+}
+
+AnimationHandle ResourceManager::LoadAnimation(const std::string& path) {
+    if (_animationCache.count(path)) return _animationCache[path];
+
+    auto animation = std::make_shared<ozz::animation::Animation>();
+    if (!OzzLoader::loadAnimation(path, *animation)) {
+        std::cerr << "[ResourceManager] Failed to load animation: " << path << std::endl;
+        return AnimationHandle{0};
+    }
+
+    uint32_t id = _nextAnimationId++;
+    _animations.push_back(animation);
+    AnimationHandle handle{id};
+    _animationCache[path] = handle;
+    return handle;
+}
+
+AnimationHandle ResourceManager::RegisterAnimation(std::shared_ptr<ozz::animation::Animation> animation) {
+    if (!animation) return AnimationHandle{0};
+    uint32_t id = _nextAnimationId++;
+    _animations.push_back(animation);
+    return AnimationHandle{id};
+}
+
 NS::SharedPtr<MTL::Texture> ResourceManager::GetTexture(TextureHandle handle) {
     if (!handle.IsValid() || handle.id > _textures.size()) return nullptr;
     return _textures[handle.id - 1];
@@ -321,6 +368,16 @@ void ResourceManager::LoadEnvironment(const std::string& path, std::function<voi
 ImageBasedLight* ResourceManager::GetEnvironment(EnvironmentHandle handle) {
     if (!handle.IsValid() || handle.id > _environments.size()) return nullptr;
     return _environments[handle.id - 1].get();
+}
+
+ozz::animation::Skeleton* ResourceManager::GetSkeleton(SkeletonHandle handle) {
+    if (!handle.IsValid() || handle.id > _skeletons.size()) return nullptr;
+    return _skeletons[handle.id - 1].get();
+}
+
+ozz::animation::Animation* ResourceManager::GetAnimation(AnimationHandle handle) {
+    if (!handle.IsValid() || handle.id > _animations.size()) return nullptr;
+    return _animations[handle.id - 1].get();
 }
 
 } // namespace Paloma

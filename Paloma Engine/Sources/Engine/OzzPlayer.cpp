@@ -6,16 +6,23 @@
 //
 
 #include "OzzPlayer.hpp"
+#include "ResourceManager.hpp"
 #include "ozz/base/maths/math_ex.h"
 #include "ozz/base/maths/simd_math.h"
 #include <iostream>
 #include <cmath>
 
-void OzzPlayer::init(const ozz::animation::Skeleton &skeleton) {
-  _skeleton = &skeleton;
+void OzzPlayer::init(Paloma::SkeletonHandle skeleton) {
+  _skeletonHandle = skeleton;
+  _skeleton = Paloma::ResourceManager::Get().GetSkeleton(skeleton);
 
-  int numSoaJoints = skeleton.num_soa_joints();
-  int numJoints = skeleton.num_joints();
+  if (!_skeleton) {
+    std::cerr << "[OzzPlayer] ERROR: Failed to init with invalid skeleton handle " << skeleton.id << std::endl;
+    return;
+  }
+
+  int numSoaJoints = _skeleton->num_soa_joints();
+  int numJoints = _skeleton->num_joints();
 
   _locals.resize(numSoaJoints);
   _models.resize(numJoints);
@@ -23,8 +30,15 @@ void OzzPlayer::init(const ozz::animation::Skeleton &skeleton) {
   _context.Resize(numJoints);
 }
 
-void OzzPlayer::play(const ozz::animation::Animation &animation, bool loop) {
-  _animation = &animation;
+void OzzPlayer::play(Paloma::AnimationHandle animation, bool loop) {
+  _animationHandle = animation;
+  _animation = Paloma::ResourceManager::Get().GetAnimation(animation);
+  
+  if (!_animation) {
+    std::cerr << "[OzzPlayer] ERROR: Failed to play with invalid animation handle " << animation.id << std::endl;
+    return;
+  }
+
   _loop = loop;
   _currentTime = 0.0f;
   _playing = true;

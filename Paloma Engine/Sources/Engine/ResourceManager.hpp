@@ -10,6 +10,8 @@
 #include "Metal/Metal.hpp"
 #include "ImageBasedLight.hpp"
 #include "Primitives/PrimitiveBuilder.hpp"
+#include <ozz/animation/runtime/skeleton.h>
+#include <ozz/animation/runtime/animation.h>
 
 // Проброс типов для рендерера и менеджера
 class Mesh;
@@ -69,12 +71,19 @@ public:
      */
     void           LoadEnvironment(const std::string& path, std::function<void(EnvironmentHandle)> completion);
 
+    SkeletonHandle  LoadSkeleton(const std::string& path);
+    SkeletonHandle  RegisterSkeleton(std::shared_ptr<ozz::animation::Skeleton> skeleton);
+    AnimationHandle LoadAnimation(const std::string& path);
+    AnimationHandle RegisterAnimation(std::shared_ptr<ozz::animation::Animation> animation);
+
     // --- Доступ к данным (для использования в Рендерере) ---
     
     NS::SharedPtr<MTL::Texture> GetTexture(TextureHandle handle);
     Mesh*                       GetMesh(MeshHandle handle);
     Material*                   GetMaterial(MaterialHandle handle);
     ImageBasedLight*            GetEnvironment(EnvironmentHandle handle);
+    ozz::animation::Skeleton*   GetSkeleton(SkeletonHandle handle);
+    ozz::animation::Animation*  GetAnimation(AnimationHandle handle);
 
 private:
     ResourceManager() = default;
@@ -88,16 +97,22 @@ private:
     std::vector<std::shared_ptr<Mesh>>       _meshes;
     std::vector<std::shared_ptr<Material>>   _materials;
     std::vector<std::shared_ptr<ImageBasedLight>> _environments;
+    std::vector<std::shared_ptr<ozz::animation::Skeleton>> _skeletons;
+    std::vector<std::shared_ptr<ozz::animation::Animation>> _animations;
 
     // Кэш для предотвращения повторных загрузок по пути
     std::unordered_map<std::string, TextureHandle>     _textureCache;
     std::unordered_map<std::string, MeshHandle>        _meshCache;
     std::unordered_map<std::string, EnvironmentHandle> _environmentCache;
+    std::unordered_map<std::string, SkeletonHandle>    _skeletonCache;
+    std::unordered_map<std::string, AnimationHandle>   _animationCache;
 
     uint32_t _nextTextureId = 1;
     uint32_t _nextMeshId = 1;
     uint32_t _nextMaterialId = 1;
     uint32_t _nextEnvironmentId = 1;
+    uint32_t _nextSkeletonId = 1;
+    uint32_t _nextAnimationId = 1;
 };
 
 } // namespace Paloma

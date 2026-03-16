@@ -65,11 +65,11 @@ public:
         pRenderer->configure(pMtkView);
         
         _pWindow->setContentView(pMtkView);
-        _pWindow->setTitle(NS::String::string("Paloma Engine", NS::UTF8StringEncoding));
+        _pWindow->setTitle(NS::String::string("Paloma Engine - Sandbox", NS::UTF8StringEncoding));
         _pWindow->makeKeyAndOrderFront(nullptr);
         
-        // Устанавливаем AirHockeyState
-        Paloma::StateManager::Get().SwitchState(std::make_unique<Paloma::AirHockeyState>());
+        // Устанавливаем SandboxState для теста
+        Paloma::StateManager::Get().SwitchState(std::make_unique<Paloma::SandboxState>());
         
         setupInputHandlers();
         pMtkView->release();

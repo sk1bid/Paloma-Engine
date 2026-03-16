@@ -32,9 +32,6 @@ void Application::Shutdown() {
         delete _pRenderer;
         _pRenderer = nullptr;
     }
-    
-    // ResourceManager::Shutdown() не вызываем явно, 
-    // он сам очистится при завершении программы.
 }
 
 } // namespace Paloma

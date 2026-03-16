@@ -15,6 +15,7 @@ InputManager& InputManager::shared() {
 
 void InputManager::update() {
     _previousKeys = _pressedKeys;
+    _previousMouseButtons = _pressedMouseButtons;
 }
 
 bool InputManager::isKeyDown(uint16_t keyCode) const {
@@ -24,6 +25,16 @@ bool InputManager::isKeyDown(uint16_t keyCode) const {
 bool InputManager::isKeyPressed(uint16_t keyCode) const {
     bool isDown = _pressedKeys.find(keyCode) != _pressedKeys.end();
     bool wasDown = _previousKeys.find(keyCode) != _previousKeys.end();
+    return isDown && !wasDown;
+}
+
+bool InputManager::isMouseButtonDown(uint8_t button) const {
+    return _pressedMouseButtons.find(button) != _pressedMouseButtons.end();
+}
+
+bool InputManager::isMouseButtonPressed(uint8_t button) const {
+    bool isDown = _pressedMouseButtons.find(button) != _pressedMouseButtons.end();
+    bool wasDown = _previousMouseButtons.find(button) != _previousMouseButtons.end();
     return isDown && !wasDown;
 }
 
@@ -41,6 +52,14 @@ void InputManager::onKeyDown(uint16_t keyCode) {
 
 void InputManager::onKeyUp(uint16_t keyCode) {
     _pressedKeys.erase(keyCode);
+}
+
+void InputManager::onMouseDown(uint8_t button) {
+    _pressedMouseButtons.insert(button);
+}
+
+void InputManager::onMouseUp(uint8_t button) {
+    _pressedMouseButtons.erase(button);
 }
 
 void InputManager::onMouseMoved(float deltaX, float deltaY) {

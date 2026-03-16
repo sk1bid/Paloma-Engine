@@ -53,6 +53,9 @@ void PhysicsSystem::Init() {
     mPhysicsSystem = new JPH::PhysicsSystem();
     mPhysicsSystem->Init(cMaxBodies, cNumBodyMutexes, cMaxBodyPairs, cMaxContactConstraints, 
                         mBroadPhaseLayerInterface, mObjectVsBroadPhaseLayerFilter, mObjectVsObjectLayerFilter);
+
+    // Устанавливаем гравитацию по умолчанию
+    mPhysicsSystem->SetGravity(JPH::Vec3(0, -9.81f, 0));
 }
 
 void PhysicsSystem::Update(float deltaTime, entt::registry& registry) {
@@ -134,11 +137,6 @@ JPH::BodyID PhysicsSystem::CreateBox(const simd_float3& position, simd_quatf rot
     JPH::Quat jphRot(rotation.vector.x, rotation.vector.y, rotation.vector.z, rotation.vector.w);
     JPH::BodyCreationSettings settings(shape, JPH::RVec3(position.x, position.y, position.z), jphRot, motionType, layer);
     
-    // В Аэрохоккее нам не нужно вращение объектов и движение по вертикали (Y)
-    if (motionType == JPH::EMotionType::Dynamic) {
-        settings.mAllowedDOFs = JPH::EAllowedDOFs::TranslationX | JPH::EAllowedDOFs::TranslationZ;
-    }
-    
     settings.mRestitution = restitution; 
     settings.mFriction = friction;
     
@@ -157,11 +155,6 @@ JPH::BodyID PhysicsSystem::CreateSphere(const simd_float3& position, simd_quatf 
     JPH::Quat jphRot(rotation.vector.x, rotation.vector.y, rotation.vector.z, rotation.vector.w);
     JPH::BodyCreationSettings settings(shape, JPH::RVec3(position.x, position.y, position.z), jphRot, motionType, layer);
     
-    // В Аэрохоккее нам не нужно вращение объектов и движение по вертикали (Y)
-    if (motionType == JPH::EMotionType::Dynamic) {
-        settings.mAllowedDOFs = JPH::EAllowedDOFs::TranslationX | JPH::EAllowedDOFs::TranslationZ;
-    }
-    
     settings.mRestitution = restitution; 
     settings.mFriction = friction;
     
@@ -179,11 +172,6 @@ JPH::BodyID PhysicsSystem::CreateCylinder(const simd_float3& position, simd_quat
     JPH::ObjectLayer layer = (motionType == JPH::EMotionType::Static) ? Layers::NON_MOVING : Layers::MOVING;
     JPH::Quat jphRot(rotation.vector.x, rotation.vector.y, rotation.vector.z, rotation.vector.w);
     JPH::BodyCreationSettings settings(shape, JPH::RVec3(position.x, position.y, position.z), jphRot, motionType, layer);
-    
-    // В Аэрохоккее нам не нужно вращение объектов и движение по вертикали (Y)
-    if (motionType == JPH::EMotionType::Dynamic) {
-        settings.mAllowedDOFs = JPH::EAllowedDOFs::TranslationX | JPH::EAllowedDOFs::TranslationZ;
-    }
     
     settings.mRestitution = restitution; 
     settings.mFriction = friction;
@@ -213,11 +201,6 @@ JPH::BodyID PhysicsSystem::CreateConvexHull(const simd_float3& position, simd_qu
     JPH::ObjectLayer layer = (motionType == JPH::EMotionType::Static) ? Layers::NON_MOVING : Layers::MOVING;
     JPH::Quat jphRot(rotation.vector.x, rotation.vector.y, rotation.vector.z, rotation.vector.w);
     JPH::BodyCreationSettings settings(shape, JPH::RVec3(position.x, position.y, position.z), jphRot, motionType, layer);
-    
-    // В Аэрохоккее нам не нужно вращение объектов и движение по вертикали (Y)
-    if (motionType == JPH::EMotionType::Dynamic) {
-        settings.mAllowedDOFs = JPH::EAllowedDOFs::TranslationX | JPH::EAllowedDOFs::TranslationZ;
-    }
     
     settings.mRestitution = restitution; 
     settings.mFriction = friction;

@@ -85,7 +85,7 @@ struct AnimationPlayerComponent {
 };
 
 struct SkeletonComponent {
-    const ozz::animation::Skeleton* pSkeleton = nullptr;
+    Paloma::SkeletonHandle skeleton;
     NS::SharedPtr<MTL::Buffer> jointBuffer;
 };
 
@@ -97,7 +97,7 @@ struct SkeletonComponent {
 
 /**
  * @brief Глобальный контекст ресурсов сцены.
- * Хранит тяжелые данные (скелеты, анимации), которые используются компонентами.
+ * @deprecated Роль перенесена в ResourceManager.
  */
 struct SceneResourceContext {
     std::vector<std::shared_ptr<ozz::animation::Skeleton>> ozzSkeletons;
@@ -115,5 +115,5 @@ struct SceneMetadata {
 
 struct AnimatorComponent {
     OzzPlayer player;
-    const ozz::animation::Animation* pAnimation = nullptr;
+    Paloma::AnimationHandle animation;
 };
