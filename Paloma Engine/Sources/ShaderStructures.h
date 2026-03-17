@@ -49,6 +49,11 @@ struct RenderCommand {
     MTL::GPUAddress indexBufferAddress = 0;
     MTL::GPUAddress materialBufferAddress = 0; 
 };
+
+struct DebugVertex {
+    simd_float3 position;
+    simd_float4 color;
+};
 #endif
 
 typedef struct {

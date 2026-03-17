@@ -19,6 +19,7 @@
 #include "Material.hpp"
 #include "World.hpp"
 #include "Input.hpp"
+#include "Debug.hpp"
 #include <iostream>
 #include <chrono>
 
@@ -134,6 +135,11 @@ void SandboxState::OnUpdate(float deltaTime) {
         World::Get().SetMainCamera(nullptr);
     }
 
+    // Рисуем координатные оси для теста Debug Gizmos
+    Paloma::Debug::DrawLine({0, 0.1f, 0}, {5, 0.1f, 0}, {1, 0, 0, 1}); // X - Красная
+    Paloma::Debug::DrawLine({0, 0.1f, 0}, {0, 5.1f, 0}, {0, 1, 0, 1}); // Y - Зеленая
+    Paloma::Debug::DrawLine({0, 0.1f, 0}, {0, 0.1f, 5}, {0, 0, 1, 1}); // Z - Синяя
+
     // 4. Отрисовка всего мира одним вызовом
     World::Get().Render(Application::Get().GetRenderer());
 }
@@ -194,6 +200,11 @@ void SandboxState::OnDrawUI() {
 
     if (ImGui::CollapsingHeader("Renderer Settings", ImGuiTreeNodeFlags_DefaultOpen)) {
         ImGui::Checkbox("Use Scene Camera", &_useSceneCamera);
+        
+        bool wireframe = World::Get().IsWireframeEnabled();
+        if (ImGui::Checkbox("Wireframe Mode", &wireframe)) {
+            World::Get().SetWireframe(wireframe);
+        }
     }
 
     if (ImGui::CollapsingHeader("Scene Hierarchy", ImGuiTreeNodeFlags_DefaultOpen)) {

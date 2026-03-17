@@ -41,6 +41,7 @@ public:
         commands.clear();
         lights.clear();
         envData.isValid = false;
+        debugLines.clear();
     }
 
     void AddCommand(const RenderCommand& cmd) {
@@ -53,17 +54,23 @@ public:
 
     void SetCameraData(const CameraData& data) { cameraData = data; }
     void SetEnvironmentData(const EnvironmentData& data) { envData = data; }
+    void SetDebugLines(const std::vector<DebugVertex>& lines) { debugLines = lines; }
+    void SetWireframe(bool enabled) { wireframe = enabled; }
 
     const std::vector<RenderCommand>& GetCommands() const { return commands; }
     const std::vector<Light>& GetLights() const { return lights; }
     const CameraData& GetCameraData() const { return cameraData; }
     const EnvironmentData& GetEnvironmentData() const { return envData; }
+    const std::vector<DebugVertex>& GetDebugLines() const { return debugLines; }
+    bool IsWireframeEnabled() const { return wireframe; }
 
 private:
     std::vector<RenderCommand> commands;
     std::vector<Light> lights;
+    std::vector<DebugVertex> debugLines;
     CameraData cameraData;
     EnvironmentData envData;
+    bool wireframe = false;
 };
 
 } // namespace Paloma

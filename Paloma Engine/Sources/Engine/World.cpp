@@ -7,6 +7,7 @@
 #include "Systems.hpp"
 #include "Components.hpp"
 #include "Primitives/PrimitiveBuilder.hpp"
+#include "Debug.hpp"
 #include <iostream>
 
 namespace Paloma {
@@ -489,6 +490,13 @@ void World::Render(RendererInterface* pRenderer) {
 
         // 8. Передаем настройки камеры
         drawList.SetCameraData(activeCamera);
+
+        // 8.5 Передаем отладочные линии
+        drawList.SetDebugLines(Debug::GetLines());
+        Debug::Clear();
+
+        // 8.6 Передаем флаг каркасного режима
+        drawList.SetWireframe(_wireframeEnabled);
 
         // 9. Отправляем на отрисовку
         pRenderer->submit(drawList);

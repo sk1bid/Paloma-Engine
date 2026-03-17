@@ -77,6 +77,12 @@ public:
      */
     void SetMainCamera(const CameraData* cameraData);
 
+    /**
+     * @brief Включает или выключает каркасный режим отрисовки (Wireframe).
+     */
+    void SetWireframe(bool enabled) { _wireframeEnabled = enabled; }
+    bool IsWireframeEnabled() const { return _wireframeEnabled; }
+
     // --- Системные методы ---
     
     void Update(float deltaTime);
@@ -102,6 +108,7 @@ private:
     CameraData _manualCamera;
     bool _useManualCamera = false;
     entt::entity _activeCameraEntity = entt::null;
+    bool _wireframeEnabled = false;
     
     std::atomic<bool> _isDestroying{false};
     std::unique_ptr<PhysicsSystem> _pPhysicsSystem;

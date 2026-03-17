@@ -181,6 +181,36 @@ Metal4Renderer::Metal4Renderer(MTL::Device *pDevice)
     NS::Error* pError = nullptr;
     _pLoadingPSO = NS::TransferPtr(_pDevice->newRenderPipelineState(pLoadingDesc.get(), &pError));
   }
+
+  // -- Create Debug PSO --
+  {
+    auto pDebugVert = NS::TransferPtr(_pLibrary->newFunction(NS::String::string("debug_vertex", NS::UTF8StringEncoding)));
+    auto pDebugFrag = NS::TransferPtr(_pLibrary->newFunction(NS::String::string("debug_fragment", NS::UTF8StringEncoding)));
+    auto pDebugDesc = NS::TransferPtr(MTL::RenderPipelineDescriptor::alloc()->init());
+    pDebugDesc->setVertexFunction(pDebugVert.get());
+    pDebugDesc->setFragmentFunction(pDebugFrag.get());
+    pDebugDesc->colorAttachments()->object(0)->setPixelFormat(_colorPixelFormat);
+    pDebugDesc->setDepthAttachmentPixelFormat(_depthStencilPixelFormat);
+    pDebugDesc->setRasterSampleCount(_rasterSampleCount);
+
+    auto debugVertexDescriptor = NS::TransferPtr(MTL::VertexDescriptor::alloc()->init());
+    debugVertexDescriptor->attributes()->object(0)->setFormat(MTL::VertexFormatFloat3);
+    debugVertexDescriptor->attributes()->object(0)->setOffset(offsetof(DebugVertex, position));
+    debugVertexDescriptor->attributes()->object(0)->setBufferIndex(0);
+
+    debugVertexDescriptor->attributes()->object(1)->setFormat(MTL::VertexFormatFloat4);
+    debugVertexDescriptor->attributes()->object(1)->setOffset(offsetof(DebugVertex, color));
+    debugVertexDescriptor->attributes()->object(1)->setBufferIndex(0);
+
+    debugVertexDescriptor->layouts()->object(0)->setStride(sizeof(DebugVertex));
+    pDebugDesc->setVertexDescriptor(debugVertexDescriptor.get());
+
+    NS::Error* pError = nullptr;
+    _pDebugPSO = NS::TransferPtr(_pDevice->newRenderPipelineState(pDebugDesc.get(), &pError));
+    if (!_pDebugPSO) {
+        std::cerr << "[Renderer] Failed to create Debug PSO" << std::endl;
+    }
+  }
 }
 
 Metal4Renderer::~Metal4Renderer() {
@@ -580,6 +610,13 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   commandEncoder->setArgumentTable(_pVertexArgumentTable.get(), MTL::RenderStageVertex);
   commandEncoder->setArgumentTable(_pFragmentArgumentTable.get(), MTL::RenderStageFragment);
 
+  // Устанавливаем режим заполнения (Каркас или Заливка)
+  if (_currentDrawList.IsWireframeEnabled()) {
+      commandEncoder->setTriangleFillMode(MTL::TriangleFillModeLines);
+  } else {
+      commandEncoder->setTriangleFillMode(MTL::TriangleFillModeFill);
+  }
+
   // 2. Отрисовка
   for (auto &cmd : sortedCommands) {
     Mesh* pMesh = Paloma::ResourceManager::Get().GetMesh(cmd.mesh);
@@ -673,6 +710,25 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
         cmd.indexOffset);
 
     commandEncoder->popDebugGroup();
+  }
+
+  // Сбрасываем режим заполнения обратно в Fill, чтобы не сломать ImGui и оверлеи
+  commandEncoder->setTriangleFillMode(MTL::TriangleFillModeFill);
+
+  // --- Debug Lines Rendering ---
+  const auto& debugLines = _currentDrawList.GetDebugLines();
+  if (!debugLines.empty() && _pDebugPSO) {
+      commandEncoder->pushDebugGroup(NS::String::string("Debug Lines", NS::UTF8StringEncoding));
+      commandEncoder->setRenderPipelineState(_pDebugPSO.get());
+      
+      // Отключаем тест глубины, чтобы линии рисовались поверх всего
+      commandEncoder->setDepthStencilState(_pDepthStencilStates[3].get());
+
+      auto debugView = constantsBuffer->copy(debugLines);
+      _pVertexArgumentTable->setAddress(debugView.gpuAddress(), 0);
+
+      commandEncoder->drawPrimitives(MTL::PrimitiveTypeLine, (NS::UInteger)0, (NS::UInteger)debugLines.size());
+      commandEncoder->popDebugGroup();
   }
 
   // Рисуем белый оверлей поверх сцены, если идет переход

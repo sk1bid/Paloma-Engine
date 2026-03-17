@@ -189,6 +189,7 @@ private:
   NS::SharedPtr<MTL4::ArgumentTable> _pFragmentArgumentTable;
 
   NS::SharedPtr<MTL::RenderPipelineState> _pLoadingPSO;
+  NS::SharedPtr<MTL::RenderPipelineState> _pDebugPSO;
   std::atomic<float> _loadingProgress{0.0f};
   float _smoothProgress = 0.0f;
   float _transitionAlpha = 1.0f;
