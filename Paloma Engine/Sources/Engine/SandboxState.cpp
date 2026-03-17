@@ -72,26 +72,32 @@ void SandboxState::loadModels() {
     auto floorHandle = ResourceManager::Get().CreateMaterialPBR({0.1f, 0.5f, 0.2f}, 0.9f, 0.0f, "GreenFloor");
 
     // Создаем пол (статичный куб)
-    auto floor = World::Get().SpawnCube(simd_make_float3(0, -2, 0), simd_make_float3(20, 1, 20), "Floor");
-    floor.SetMaterial(floorHandle);
-    floor.AddPhysicsBox(simd_make_float3(10, 0.5f, 10), JPH::EMotionType::Static);
+    World::Get().SpawnCube(simd_make_float3(0, -2, 0), simd_make_float3(20, 1, 20), "Floor")
+        .SetMaterial(floorHandle)
+        .AddPhysicsBox(simd_make_float3(10, 0.5f, 10), JPH::EMotionType::Static);
 
     // Создаем склон (горку)
-    auto ramp = World::Get().SpawnCube(simd_make_float3(0, 5, 0), simd_make_float3(10, 1, 10), "Ramp");
-    ramp.SetMaterial(floorHandle);
-    // Наклоняем горку по оси Z
-    ramp.SetRotation(simd_quaternion(M_PI_4 / 2.0f, simd_make_float3(0, 0, 1))); // Наклон ~22.5 градуса
-    ramp.AddPhysicsBox(simd_make_float3(5, 0.5f, 5), JPH::EMotionType::Static);
+    World::Get().SpawnCube(simd_make_float3(0, 5, 0), simd_make_float3(10, 1, 10), "Ramp")
+        .SetMaterial(floorHandle)
+        .SetRotation(simd_quaternion(M_PI_4 / 2.0f, simd_make_float3(0, 0, 1))) // Наклон ~22.5 градуса
+        .AddPhysicsBox(simd_make_float3(5, 0.5f, 5), JPH::EMotionType::Static);
 
-    // Создаем падающий куб (будет падать на склон)
-    auto cube = World::Get().SpawnCube(simd_make_float3(2, 15, 0), simd_make_float3(1.5f, 1.5f, 1.5f), "FallingCube");
-    cube.SetMaterial(redHandle);
-    cube.AddPhysicsBox(simd_make_float3(0.75f, 0.75f, 0.75f), JPH::EMotionType::Dynamic, 0.6f, 0.5f);
+    // Создаем падающий куб (будет падать на склон и вращаться)
+    World::Get().SpawnCube(simd_make_float3(2, 15, 0), simd_make_float3(1.5f, 1.5f, 1.5f), "FallingCube")
+        .SetMaterial(redHandle)
+        .AddPhysicsBox(simd_make_float3(0.75f, 0.75f, 0.75f), JPH::EMotionType::Dynamic, 0.6f, 0.5f)
+        .AddScript([](Entity self, float dt) {
+            // Тестовый скрипт: немного подталкиваем куб вверх, чтобы он дольше падал
+            if (self.Has<RigidBodyComponent>()) {
+                auto& rb = self.Get<RigidBodyComponent>();
+                World::Get().GetPhysics().GetBodyInterface().AddForce(rb.bodyID, JPH::Vec3(0, 100.0f, 0));
+            }
+        });
 
     // Создаем падающую сферу (будет скатываться)
-    auto sphere = World::Get().SpawnSphere(simd_make_float3(4, 20, 0), 1.0f, "FallingSphere");
-    sphere.SetMaterial(blueHandle);
-    sphere.AddPhysicsSphere(1.0f, JPH::EMotionType::Dynamic, 0.8f, 0.2f);
+    World::Get().SpawnSphere(simd_make_float3(4, 20, 0), 1.0f, "FallingSphere")
+        .SetMaterial(blueHandle)
+        .AddPhysicsSphere(1.0f, JPH::EMotionType::Dynamic, 0.8f, 0.2f);
 
     // 3. Настройка камер и финализация
     _camera.position = {0, 2, 20};
@@ -122,10 +128,10 @@ void SandboxState::OnUpdate(float deltaTime) {
         camData.fov = _camera.fieldOfViewDegrees;
         camData.nearZ = _camera.nearZ;
         camData.farZ = _camera.farZ;
-        World::Get().SetMainCamera(camData);
+        World::Get().SetMainCamera(&camData);
     } else {
-        // Сбрасываем ручную настройку, чтобы World нашел камеру в ECS автоматически
-        World::Get().SetMainCamera(CameraData());
+        // Сбрасываем ручную настройку, чтобы World использовал _activeCameraEntity
+        World::Get().SetMainCamera(nullptr);
     }
 
     // 4. Отрисовка всего мира одним вызовом
@@ -160,6 +166,7 @@ void SandboxState::updateCameraLogic(float deltaTime) {
                 if (counter == _currentSceneCameraIndex) {
                     auto &wt = multiView.get<WorldTransformComponent>(entity);
                     _camera.setTransform(wt.world);
+                    World::Get().SetActiveCamera(Entity(entity, &World::Get().GetRegistry()));
                     break;
                 }
                 counter++;

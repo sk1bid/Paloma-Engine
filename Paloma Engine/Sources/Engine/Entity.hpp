@@ -39,28 +39,31 @@ public:
 
     // --- Быстрый доступ к Трансформации (Raylib style) ---
 
-    void SetPosition(simd_float3 pos) {
+    Entity& SetPosition(simd_float3 pos) {
         if (auto* tc = _registry->try_get<TransformComponent>(_entityHandle)) {
             tc->position = pos;
             tc->isDirty = true;
         }
+        return *this;
     }
 
-    void SetScale(simd_float3 scale) {
+    Entity& SetScale(simd_float3 scale) {
         if (auto* tc = _registry->try_get<TransformComponent>(_entityHandle)) {
             tc->scale = scale;
             tc->isDirty = true;
         }
+        return *this;
     }
 
-    void SetRotation(simd_quatf rot) {
+    Entity& SetRotation(simd_quatf rot) {
         if (auto* tc = _registry->try_get<TransformComponent>(_entityHandle)) {
             tc->rotation = rot;
             tc->isDirty = true;
         }
+        return *this;
     }
 
-    void SetMaterial(Paloma::MaterialHandle mat, size_t submeshIndex = 0) {
+    Entity& SetMaterial(Paloma::MaterialHandle mat, size_t submeshIndex = 0) {
         if (!Has<MaterialOverrideComponent>()) {
             Add<MaterialOverrideComponent>();
         }
@@ -69,15 +72,25 @@ public:
             overrideComp.materials.resize(submeshIndex + 1, Paloma::MaterialHandle{0});
         }
         overrideComp.materials[submeshIndex] = mat;
+        return *this;
+    }
+
+    // --- Логика ---
+
+    Entity& AddScript(std::function<void(Entity, float)> script) {
+        if (IsValid() && script) {
+            Add<NativeScriptComponent>(std::move(script));
+        }
+        return *this;
     }
 
     // --- Физика (Jolt) ---
 
-    void AddPhysicsBox(simd_float3 halfExtents, JPH::EMotionType motionType = JPH::EMotionType::Dynamic, float restitution = 0.0f, float friction = 0.2f);
-    void AddPhysicsSphere(float radius, JPH::EMotionType motionType = JPH::EMotionType::Dynamic, float restitution = 0.0f, float friction = 0.2f);
-    void AddPhysicsCylinder(float radius, float height, JPH::EMotionType motionType = JPH::EMotionType::Dynamic, float restitution = 0.0f, float friction = 0.2f);
-    void AddPhysicsTruncatedCone(float radiusBottom, float radiusTop, float height, JPH::EMotionType motionType = JPH::EMotionType::Dynamic, float restitution = 0.0f, float friction = 0.2f);
-    void AddPhysicsConvex(MeshHandle mesh, JPH::EMotionType motionType = JPH::EMotionType::Dynamic, float restitution = 0.0f, float friction = 0.2f);
+    Entity& AddPhysicsBox(simd_float3 halfExtents, JPH::EMotionType motionType = JPH::EMotionType::Dynamic, float restitution = 0.0f, float friction = 0.2f);
+    Entity& AddPhysicsSphere(float radius, JPH::EMotionType motionType = JPH::EMotionType::Dynamic, float restitution = 0.0f, float friction = 0.2f);
+    Entity& AddPhysicsCylinder(float radius, float height, JPH::EMotionType motionType = JPH::EMotionType::Dynamic, float restitution = 0.0f, float friction = 0.2f);
+    Entity& AddPhysicsTruncatedCone(float radiusBottom, float radiusTop, float height, JPH::EMotionType motionType = JPH::EMotionType::Dynamic, float restitution = 0.0f, float friction = 0.2f);
+    Entity& AddPhysicsConvex(MeshHandle mesh, JPH::EMotionType motionType = JPH::EMotionType::Dynamic, float restitution = 0.0f, float friction = 0.2f);
 
     // --- Утилиты ---
 

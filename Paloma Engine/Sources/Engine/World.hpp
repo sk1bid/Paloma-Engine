@@ -49,6 +49,11 @@ public:
      */
     Entity CreateEntity(const std::string& name = "");
 
+    /**
+     * @brief Создает сущность-камеру.
+     */
+    Entity CreateCamera(float fov = 45.0f, float nearZ = 0.1f, float farZ = 1000.0f, const std::string& name = "Camera");
+
     // --- Окружение и Свет ---
     
     /**
@@ -62,9 +67,15 @@ public:
     Entity CreateLight(float intensity = 1.0f);
 
     /**
-     * @brief Устанавливает данные камеры для текущего кадра отрисовки.
+     * @brief Явно устанавливает активную камеру сцены (из ECS).
      */
-    void SetMainCamera(const CameraData& cameraData);
+    void SetActiveCamera(Entity cameraEntity);
+
+    /**
+     * @brief Устанавливает ручные данные камеры для текущего кадра (переопределяет ECS-камеру).
+     * Используется для FlyCamera/редактора.
+     */
+    void SetMainCamera(const CameraData* cameraData);
 
     // --- Системные методы ---
     
@@ -88,7 +99,10 @@ private:
     ~World() = default;
 
     entt::registry _registry;
-    CameraData _mainCamera;
+    CameraData _manualCamera;
+    bool _useManualCamera = false;
+    entt::entity _activeCameraEntity = entt::null;
+    
     std::atomic<bool> _isDestroying{false};
     std::unique_ptr<PhysicsSystem> _pPhysicsSystem;
 };

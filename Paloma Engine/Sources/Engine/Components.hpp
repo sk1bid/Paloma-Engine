@@ -117,3 +117,11 @@ struct AnimatorComponent {
     OzzPlayer player;
     Paloma::AnimationHandle animation;
 };
+
+#include <functional>
+
+namespace Paloma { class Entity; }
+
+struct NativeScriptComponent {
+    std::function<void(Paloma::Entity, float)> script;
+};

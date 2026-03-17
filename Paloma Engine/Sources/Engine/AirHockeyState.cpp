@@ -198,7 +198,7 @@ void AirHockeyState::OnUpdate(float deltaTime) {
     CameraData camData;
     camData.viewMatrix = _camera.viewMatrix(); camData.position = _camera.position;
     camData.fov = _camera.fieldOfViewDegrees; camData.nearZ = _camera.nearZ; camData.farZ = _camera.farZ;
-    World::Get().SetMainCamera(camData);
+    World::Get().SetMainCamera(&camData);
     World::Get().Render(Application::Get().GetRenderer());
 }
 

@@ -254,6 +254,15 @@ Entity World::CreateLight(float intensity) {
 }
 
 void World::Update(float deltaTime) {
+    // 0. Выполняем пользовательские скрипты
+    auto scriptView = _registry.view<NativeScriptComponent>();
+    for (auto entityHandle : scriptView) {
+        auto& comp = scriptView.get<NativeScriptComponent>(entityHandle);
+        if (comp.script) {
+            comp.script(Entity(entityHandle, &_registry), deltaTime);
+        }
+    }
+
     // 1. Обновляем физику (если она инициализирована)
     if (_pPhysicsSystem) {
         _pPhysicsSystem->Update(deltaTime, _registry);
@@ -279,8 +288,35 @@ void World::Update(float deltaTime) {
     }
 }
 
-void World::SetMainCamera(const CameraData& cameraData) {
-    _mainCamera = cameraData;
+Entity World::CreateCamera(float fov, float nearZ, float farZ, const std::string& name) {
+    Entity entity = CreateEntity(name);
+    CameraComponent cc;
+    cc.fov = fov;
+    cc.nearZ = nearZ;
+    cc.farZ = farZ;
+    entity.Add<CameraComponent>(cc);
+    
+    // Если активной камеры нет, автоматически делаем её активной
+    if (_activeCameraEntity == entt::null) {
+        _activeCameraEntity = entity;
+    }
+    
+    return entity;
+}
+
+void World::SetActiveCamera(Entity cameraEntity) {
+    if (cameraEntity.IsValid() && cameraEntity.Has<CameraComponent>()) {
+        _activeCameraEntity = cameraEntity;
+    }
+}
+
+void World::SetMainCamera(const CameraData* cameraData) {
+    if (cameraData) {
+        _manualCamera = *cameraData;
+        _useManualCamera = true;
+    } else {
+        _useManualCamera = false;
+    }
 }
 
 void World::Render(RendererInterface* pRenderer) {
@@ -297,23 +333,35 @@ void World::Render(RendererInterface* pRenderer) {
                   << " | Total Entities: " << _registry.storage<entt::entity>().size() << std::endl;
     }
 
-    // 2. Определяем камеру (автоматический поиск, если не задана вручную)
-    CameraData activeCamera = _mainCamera;
+    // 2. Определяем камеру
+    CameraData activeCamera;
     
-    // Если в _mainCamera дефолтные значения, пробуем найти камеру в реестре
-    if (activeCamera.viewMatrix.columns[0].x == 1.0f && activeCamera.viewMatrix.columns[1].y == 1.0f && 
-        activeCamera.viewMatrix.columns[3].w == 1.0f && activeCamera.viewMatrix.columns[3].x == 0.0f) 
-    {
-        auto cameraView = _registry.view<CameraComponent, WorldTransformComponent>();
-        if (cameraView.begin() != cameraView.end()) {
-            auto entity = *cameraView.begin();
-            auto& cc = cameraView.get<CameraComponent>(entity);
-            auto& wt = cameraView.get<WorldTransformComponent>(entity);
+    if (_useManualCamera) {
+        activeCamera = _manualCamera;
+    } else {
+        // Пытаемся использовать явно заданную камеру из ECS
+        if (_activeCameraEntity != entt::null && _registry.valid(_activeCameraEntity) && _registry.all_of<CameraComponent, WorldTransformComponent>(_activeCameraEntity)) {
+            auto& cc = _registry.get<CameraComponent>(_activeCameraEntity);
+            auto& wt = _registry.get<WorldTransformComponent>(_activeCameraEntity);
             activeCamera.viewMatrix = simd_inverse(wt.world);
             activeCamera.position = { wt.world.columns[3].x, wt.world.columns[3].y, wt.world.columns[3].z };
             activeCamera.fov = cc.fov;
             activeCamera.nearZ = cc.nearZ;
             activeCamera.farZ = cc.farZ;
+        } else {
+            // Фолбэк: ищем любую первую попавшуюся камеру (на случай если активная удалена)
+            auto cameraView = _registry.view<CameraComponent, WorldTransformComponent>();
+            if (cameraView.begin() != cameraView.end()) {
+                auto entity = *cameraView.begin();
+                auto& cc = cameraView.get<CameraComponent>(entity);
+                auto& wt = cameraView.get<WorldTransformComponent>(entity);
+                activeCamera.viewMatrix = simd_inverse(wt.world);
+                activeCamera.position = { wt.world.columns[3].x, wt.world.columns[3].y, wt.world.columns[3].z };
+                activeCamera.fov = cc.fov;
+                activeCamera.nearZ = cc.nearZ;
+                activeCamera.farZ = cc.farZ;
+                _activeCameraEntity = entity; // Запоминаем как активную
+            }
         }
     }
 

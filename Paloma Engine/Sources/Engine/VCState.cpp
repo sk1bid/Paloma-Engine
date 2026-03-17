@@ -81,7 +81,7 @@ void VCState::OnUpdate(float deltaTime) {
     camData.fov = _camera.fieldOfViewDegrees;
     camData.nearZ = _camera.nearZ;
     camData.farZ = _camera.farZ;
-    World::Get().SetMainCamera(camData);
+    World::Get().SetMainCamera(&camData);
 
     World::Get().Render(Application::Get().GetRenderer());
 }
