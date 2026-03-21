@@ -63,7 +63,12 @@ void PhysicsSystem::Init() {
     // Устанавливаем гравитацию по умолчанию
     mPhysicsSystem->SetGravity(JPH::Vec3(0, -9.81f, 0));
 
-    mDebugRenderer = new JoltDebugRendererImpl();
+    if (JPH::DebugRenderer::sInstance == nullptr) {
+        mDebugRenderer = new JoltDebugRendererImpl();
+    } else {
+        mDebugRenderer = nullptr;
+        std::cout << "[PhysicsSystem] Using existing Jolt DebugRenderer instance." << std::endl;
+    }
     mIsInitialized = true;
 }
 
