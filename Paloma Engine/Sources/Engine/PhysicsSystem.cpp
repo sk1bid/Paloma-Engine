@@ -3,10 +3,10 @@
 #include "JoltDebugRenderer.hpp"
 #include <Jolt/Physics/Body/BodyManager.h>
 #include <Jolt/Renderer/DebugRenderer.h>
+#include <Jolt/Physics/Collision/ContactListener.h>
+#include <Jolt/Physics/Body/BodyLock.h>
 #include <iostream>
 #include <cstdarg>
-
-#include <Jolt/Physics/Collision/ContactListener.h>
 
 namespace Paloma {
 
@@ -57,7 +57,7 @@ PhysicsSystem::~PhysicsSystem() {
     delete mTempAllocator;
 }
 
-void PhysicsSystem::Init() {
+void PhysicsSystem::Init(uint32_t threadCount) {
     if (mIsInitialized) return;
 
     JPH::Trace = TraceImpl;
@@ -68,7 +68,10 @@ void PhysicsSystem::Init() {
     JPH::RegisterTypes();
 
     mTempAllocator = new JPH::TempAllocatorImpl(10 * 1024 * 1024);
-    mJobSystem = new JPH::JobSystemThreadPool(JPH::cMaxPhysicsJobs, JPH::cMaxPhysicsBarriers, std::thread::hardware_concurrency() - 1);
+    
+    // Универсальная логика: используем заданное число потоков или все доступные
+    uint numThreads = (threadCount > 0) ? threadCount : (std::thread::hardware_concurrency() - 1);
+    mJobSystem = new JPH::JobSystemThreadPool(JPH::cMaxPhysicsJobs, JPH::cMaxPhysicsBarriers, (int)numThreads);
 
     const uint cMaxBodies = 1024;
     const uint cNumBodyMutexes = 0;
@@ -95,7 +98,7 @@ void PhysicsSystem::Init() {
 }
 
 void PhysicsSystem::Update(float deltaTime, entt::registry& registry) {
-    const int cCollisionSteps = 1;
+    const int cCollisionSteps = 4; // Увеличиваем точность в 4 раза для быстрых объектов
     JPH::BodyInterface& body_interface = mPhysicsSystem->GetBodyInterface();
 
     // 1. СИНХРОНИЗАЦИЯ ДО ШАГА ФИЗИКИ: 
@@ -139,13 +142,13 @@ void PhysicsSystem::Update(float deltaTime, entt::registry& registry) {
     }
 
     // 3. ОБРАТНАЯ СИНХРОНИЗАЦИЯ:
-    // Обновляем трансформ из результатов физики для динамических тел.
+    // Обновляем трансформ из результатов физики для всех движущихся тел.
     auto view = registry.view<TransformComponent, RigidBodyComponent>();
     for (auto entity : view) {
         auto& transform = view.get<TransformComponent>(entity);
         auto& rb = view.get<RigidBodyComponent>(entity);
 
-        if (rb.motionType == JPH::EMotionType::Dynamic) {
+        if (rb.motionType == JPH::EMotionType::Dynamic || rb.motionType == JPH::EMotionType::Kinematic) {
             JPH::RVec3 pos = body_interface.GetCenterOfMassPosition(rb.bodyID);
             JPH::Quat rot = body_interface.GetRotation(rb.bodyID);
 
@@ -263,6 +266,17 @@ JPH::BodyID PhysicsSystem::CreateConvexHull(entt::entity entity, const simd_floa
     
     JPH::BodyID body_id = body_interface.CreateAndAddBody(settings, JPH::EActivation::Activate);
     return body_id;
+}
+
+void PhysicsSystem::SetAllowedDOFs(JPH::BodyID bodyID, JPH::EAllowedDOFs dofs) {
+    JPH::BodyLockWrite lock(mPhysicsSystem->GetBodyLockInterface(), bodyID);
+    if (lock.Succeeded()) {
+        JPH::Body &body = lock.GetBody();
+        if (body.IsDynamic()) {
+            JPH::MotionProperties *mp = body.GetMotionProperties();
+            mp->SetMassProperties(dofs, body.GetShape()->GetMassProperties());
+        }
+    }
 }
 
 } // namespace Paloma

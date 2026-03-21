@@ -117,10 +117,12 @@ public:
 
 class PhysicsSystem {
 public:
+    friend class PhysicsContactListener;
+
     PhysicsSystem();
     ~PhysicsSystem();
 
-    void Init();
+    void Init(uint32_t threadCount = 0);
     void Update(float deltaTime, entt::registry& registry);
     void DrawDebug();
 
@@ -137,6 +139,11 @@ public:
     JPH::BodyID CreateSphere(entt::entity entity, const simd_float3& position, simd_quatf rotation, float radius, JPH::EMotionType motionType, float restitution = 0.0f, float friction = 0.2f);
     JPH::BodyID CreateCylinder(entt::entity entity, const simd_float3& position, simd_quatf rotation, float radius, float height, JPH::EMotionType motionType, float restitution = 0.0f, float friction = 0.2f);
     JPH::BodyID CreateConvexHull(entt::entity entity, const simd_float3& position, simd_quatf rotation, const std::vector<simd_float3>& vertices, JPH::EMotionType motionType, float restitution = 0.0f, float friction = 0.2f);
+
+    /**
+     * @brief Устанавливает разрешенные степени свободы для тела.
+     */
+    void SetAllowedDOFs(JPH::BodyID bodyID, JPH::EAllowedDOFs dofs);
 
 private:
     JPH::TempAllocatorImpl* mTempAllocator = nullptr;

@@ -419,18 +419,20 @@ Metal4Renderer::makePipelineState(Mesh *pMesh, Material *pMaterial, bool useIBL,
 void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   auto pPool = NS::TransferPtr(NS::AutoreleasePool::alloc()->init());
 
+  auto pDrawable = pView->currentDrawable();
+  if (!pDrawable) return;
+
   _drawableSize = pView->drawableSize();
   _logicalSize = pView->bounds().size;
 
   const auto currentTime = CACurrentMediaTime();
   if (_lastRenderTime == 0.0) _lastRenderTime = currentTime;
   const auto deltaTime = std::min(currentTime - _lastRenderTime, 0.05);
-  // Мы не обновляем _lastRenderTime здесь, чтобы логика загрузки и основной отрисовки видела одинаковое время
   
-  // -- State Manager Integration --
+  // 1. Сначала обновляем логику и физику (тут могут пересоздаться буферы скиннинга)
   Paloma::StateManager::Get().Update((float)deltaTime);
 
-  // Устанавливаем актуальный буфер скиннинга в таблицу аргументов
+  // 2. ТЕПЕРЬ устанавливаем актуальный буфер скиннинга (когда его размер и адрес уже финальные для этого кадра)
   if (!_pSkinningBuffers.empty()) {
       auto skinBuffer = _pSkinningBuffers[_frameIndex % kMaxFramesInFlight].get();
       _pVertexArgumentTable->setAddress(skinBuffer->gpuAddress(), vertexBufferSkinning);
@@ -497,7 +499,11 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   renderPassDescriptor->depthAttachment()->setClearDepth(0.0);
   if (_frameIndex >= kMaxFramesInFlight) {
     const auto valueToWait = _frameIndex - kMaxFramesInFlight + 1;
-    _pFrameCompletionEvent->waitUntilSignaledValue(valueToWait, 8);
+    if (!_pFrameCompletionEvent->waitUntilSignaledValue(valueToWait, 10)) {
+        // Если GPU не ответил за 10мс, значит он сильно отстает или упал
+        // Мы не вешаем Main Thread, а просто выводим предупреждение
+        std::cerr << "[Renderer] WARNING: GPU synchronization timeout (10ms) at frame " << _frameIndex << std::endl;
+    }
   }
 
   const auto& camData = _currentDrawList.GetCameraData();
@@ -512,6 +518,12 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   constantsBuffer->reset();
 
   _pCommandBuffer->beginCommandBuffer(allocator);
+
+  // Bindless: В Metal 4 ResidencySet устанавливается для всего CommandBuffer
+  if (_pResidencySet) {
+      _pResidencySet->commit(); // Гарантируем, что все асинхронные загрузки (IBL и т.д.) применились
+      _pCommandBuffer->useResidencySet(_pResidencySet.get());
+  }
 
   const auto commandEncoder =
       _pCommandBuffer->renderCommandEncoder(renderPassDescriptor);
@@ -588,6 +600,9 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
 
   // --- RENDERING ---
   const auto& commands = _currentDrawList.GetCommands();
+  if (_frameIndex % 60 == 0) {
+      std::cout << "[Renderer] Frame: " << _frameIndex << " | DrawList Commands: " << commands.size() << std::endl;
+  }
   std::vector<RenderCommand> sortedCommands = commands;
 
   // 1. Сортировка команд отрисовки (СТРОГО КАК В ОРИГИНАЛЕ)
@@ -761,13 +776,11 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
 
   _pCommandBuffer->endCommandBuffer();
 
-  const auto drawable = pView->currentDrawable();
-
-  _pCommandQueue->wait(drawable);
+  _pCommandQueue->wait(pDrawable);
   const MTL4::CommandBuffer *pCmdBufs[] = {_pCommandBuffer.get()};
   _pCommandQueue->commit(pCmdBufs, 1);
-  _pCommandQueue->signalDrawable(drawable);
-  drawable->present();
+  _pCommandQueue->signalDrawable(pDrawable);
+  pDrawable->present();
 
   const auto valueToSignal = _frameIndex;
   _pCommandQueue->signalEvent(_pFrameCompletionEvent.get(), valueToSignal);

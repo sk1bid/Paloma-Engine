@@ -39,6 +39,13 @@ public:
 
     // --- Быстрый доступ к Трансформации (Raylib style) ---
 
+    simd_float3 GetPosition() {
+        if (auto* tc = _registry->try_get<TransformComponent>(_entityHandle)) {
+            return tc->position;
+        }
+        return {0,0,0};
+    }
+
     Entity& SetPosition(simd_float3 pos) {
         if (auto* tc = _registry->try_get<TransformComponent>(_entityHandle)) {
             tc->position = pos;
@@ -108,7 +115,20 @@ public:
      */
     Entity& SetAllowedDOFs(bool transX, bool transY, bool transZ, bool rotX, bool rotY, bool rotZ);
 
+    /**
+     * @brief Включает или выключает непрерывное детектирование коллизий (CCD).
+     * Полезно для быстро движущихся объектов (например, шайбы), чтобы они не пролетали сквозь стены.
+     */
+    Entity& SetMotionQuality(bool useCCD);
+
     // --- Утилиты ---
+
+    std::string GetName() {
+        if (auto* nc = _registry->try_get<NameComponent>(_entityHandle)) {
+            return nc->name;
+        }
+        return "";
+    }
 
     bool IsValid() const { 
         return _entityHandle != entt::null && _registry != nullptr && _registry->valid(_entityHandle); 

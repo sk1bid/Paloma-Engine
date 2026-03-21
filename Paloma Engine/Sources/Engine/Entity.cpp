@@ -81,8 +81,6 @@ Entity& Entity::SetAllowedDOFs(bool transX, bool transY, bool transZ, bool rotX,
     if (!IsValid() || !Has<RigidBodyComponent>()) return *this;
     auto& rb = Get<RigidBodyComponent>();
     
-    JPH::BodyInterface& bi = World::Get().GetPhysics().GetBodyInterface();
-    
     // Формируем маску AllowedDOFs
     uint32_t dofs = 0;
     if (transX) dofs |= (uint32_t)JPH::EAllowedDOFs::TranslationX;
@@ -92,10 +90,16 @@ Entity& Entity::SetAllowedDOFs(bool transX, bool transY, bool transZ, bool rotX,
     if (rotY) dofs |= (uint32_t)JPH::EAllowedDOFs::RotationY;
     if (rotZ) dofs |= (uint32_t)JPH::EAllowedDOFs::RotationZ;
     
-    // Пересчитываем массу и инерцию
-    JPH::MassProperties massProps = bi.GetShape(rb.bodyID)->GetMassProperties();
-    bi.SetMassProperties(rb.bodyID, (JPH::EAllowedDOFs)dofs, massProps);
+    World::Get().GetPhysics().SetAllowedDOFs(rb.bodyID, (JPH::EAllowedDOFs)dofs);
     
+    return *this;
+}
+
+Entity& Entity::SetMotionQuality(bool useCCD) {
+    if (!IsValid() || !Has<RigidBodyComponent>()) return *this;
+    auto& rb = Get<RigidBodyComponent>();
+    auto quality = useCCD ? JPH::EMotionQuality::LinearCast : JPH::EMotionQuality::Discrete;
+    World::Get().GetPhysics().GetBodyInterface().SetMotionQuality(rb.bodyID, quality);
     return *this;
 }
 

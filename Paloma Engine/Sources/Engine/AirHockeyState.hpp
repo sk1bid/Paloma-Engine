@@ -36,6 +36,7 @@ private:
     float _puckTimer = 0.0f; // Таймер перед сбросом шайбы
     bool _isPuckInPlay = true;
     bool _wasMouseCaptured = false;
+    bool _lastGoalByPlayer = true; // Кто забил последний гол (для спавна)
 
     // Параметры для настройки в реальном времени
     float _puckRestitution = 1.0f;
@@ -43,6 +44,12 @@ private:
     float _tableFriction = 0.01f;
     float _paddleRestitution = 0.8f;
     float _aiReactionSpeed = 14.0f;
+    float _maxPuckSpeed = 25.0f; // Максимальная скорость шайбы (любительский уровень)
+
+    // Профилирование
+    float _logicTime = 0.0f;
+    float _physicsTime = 0.0f;
+    float _renderTime = 0.0f;
 
     bool _hasPreparedResources = false;
 };

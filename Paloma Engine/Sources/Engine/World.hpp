@@ -59,7 +59,7 @@ public:
     /**
      * @brief Устанавливает HDR небо и настраивает IBL освещение.
      */
-    void SetEnvironment(const std::string& hdrPath, float intensity = 3.0f);
+    void SetEnvironment(const std::string& hdrPath, float intensity = 3.0f, std::function<void()> completion = nullptr);
     
     /**
      * @brief Создает источник света в мире.

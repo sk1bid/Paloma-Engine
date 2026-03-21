@@ -216,8 +216,8 @@ Entity World::SpawnCylinder(simd_float3 position, float radiusBottom, float radi
     return entity;
 }
 
-void World::SetEnvironment(const std::string& hdrPath, float intensity) {
-    ResourceManager::Get().LoadEnvironment(hdrPath, [this, hdrPath, intensity](EnvironmentHandle handle) {
+void World::SetEnvironment(const std::string& hdrPath, float intensity, std::function<void()> completion) {
+    ResourceManager::Get().LoadEnvironment(hdrPath, [this, hdrPath, intensity, completion](EnvironmentHandle handle) {
         if (!_registry.ctx().contains<SceneMetadata>()) {
             _registry.ctx().emplace<SceneMetadata>();
         }
@@ -236,6 +236,8 @@ void World::SetEnvironment(const std::string& hdrPath, float intensity) {
         }
         
         std::cout << "[World] Environment loaded: " << hdrPath << " (Intensity: " << intensity << ")" << std::endl;
+        
+        if (completion) completion();
     });
 }
 
@@ -334,8 +336,11 @@ void World::Render(RendererInterface* pRenderer) {
     static int frameCounter = 0;
     bool shouldLog = (frameCounter % 60 == 0); // Логаем раз в секунду
     if (shouldLog) {
+        auto view = _registry.view<MeshComponent, WorldTransformComponent>();
+        size_t renderableCount = std::distance(view.begin(), view.end());
         std::cout << "[World::Render] Frame: " << frameCounter 
-                  << " | Total Entities: " << _registry.storage<entt::entity>().size() << std::endl;
+                  << " | Total Entities: " << _registry.storage<entt::entity>().size() 
+                  << " | Renderable Entities: " << renderableCount << std::endl;
     }
 
     // 2. Определяем камеру
