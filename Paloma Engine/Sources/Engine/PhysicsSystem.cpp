@@ -6,7 +6,25 @@
 #include <iostream>
 #include <cstdarg>
 
+#include <Jolt/Physics/Collision/ContactListener.h>
+
 namespace Paloma {
+
+class PhysicsContactListener : public JPH::ContactListener {
+public:
+    PhysicsContactListener(PhysicsSystem* system) : mSystem(system) {}
+
+    virtual void OnContactAdded(const JPH::Body &inBody1, const JPH::Body &inBody2, const JPH::ContactManifold &inManifold, JPH::ContactSettings &ioSettings) override {
+        if (mSystem->mContactCallback) {
+            entt::entity e1 = (entt::entity)inBody1.GetUserData();
+            entt::entity e2 = (entt::entity)inBody2.GetUserData();
+            mSystem->mContactCallback(e1, e2);
+        }
+    }
+
+private:
+    PhysicsSystem* mSystem;
+};
 
 static void TraceImpl(const char *inFMT, ...) {
     va_list list;
@@ -32,6 +50,7 @@ PhysicsSystem::~PhysicsSystem() {
     delete JPH::Factory::sInstance;
     JPH::Factory::sInstance = nullptr;
     
+    delete mContactListener;
     delete mDebugRenderer;
     delete mPhysicsSystem;
     delete mJobSystem;
@@ -62,6 +81,10 @@ void PhysicsSystem::Init() {
 
     // Устанавливаем гравитацию по умолчанию
     mPhysicsSystem->SetGravity(JPH::Vec3(0, -9.81f, 0));
+
+    // Настраиваем слушателя контактов
+    mContactListener = new PhysicsContactListener(this);
+    mPhysicsSystem->SetContactListener(mContactListener);
 
     if (JPH::DebugRenderer::sInstance == nullptr) {
         mDebugRenderer = new JoltDebugRendererImpl();
@@ -155,7 +178,7 @@ void PhysicsSystem::DrawDebug() {
     }
 }
 
-JPH::BodyID PhysicsSystem::CreateBox(const simd_float3& position, simd_quatf rotation, const simd_float3& halfExtent, JPH::EMotionType motionType, float restitution, float friction) {
+JPH::BodyID PhysicsSystem::CreateBox(entt::entity entity, const simd_float3& position, simd_quatf rotation, const simd_float3& halfExtent, JPH::EMotionType motionType, float restitution, float friction) {
     JPH::BodyInterface& body_interface = mPhysicsSystem->GetBodyInterface();
     
     JPH::BoxShapeSettings shape_settings(JPH::Vec3(halfExtent.x, halfExtent.y, halfExtent.z));
@@ -168,12 +191,13 @@ JPH::BodyID PhysicsSystem::CreateBox(const simd_float3& position, simd_quatf rot
     
     settings.mRestitution = restitution; 
     settings.mFriction = friction;
+    settings.mUserData = (uint64_t)entity;
     
     JPH::BodyID body_id = body_interface.CreateAndAddBody(settings, JPH::EActivation::Activate);
     return body_id;
 }
 
-JPH::BodyID PhysicsSystem::CreateSphere(const simd_float3& position, simd_quatf rotation, float radius, JPH::EMotionType motionType, float restitution, float friction) {
+JPH::BodyID PhysicsSystem::CreateSphere(entt::entity entity, const simd_float3& position, simd_quatf rotation, float radius, JPH::EMotionType motionType, float restitution, float friction) {
     JPH::BodyInterface& body_interface = mPhysicsSystem->GetBodyInterface();
     
     JPH::SphereShapeSettings shape_settings(radius);
@@ -186,12 +210,13 @@ JPH::BodyID PhysicsSystem::CreateSphere(const simd_float3& position, simd_quatf 
     
     settings.mRestitution = restitution; 
     settings.mFriction = friction;
+    settings.mUserData = (uint64_t)entity;
     
     JPH::BodyID body_id = body_interface.CreateAndAddBody(settings, JPH::EActivation::Activate);
     return body_id;
 }
 
-JPH::BodyID PhysicsSystem::CreateCylinder(const simd_float3& position, simd_quatf rotation, float radius, float height, JPH::EMotionType motionType, float restitution, float friction) {
+JPH::BodyID PhysicsSystem::CreateCylinder(entt::entity entity, const simd_float3& position, simd_quatf rotation, float radius, float height, JPH::EMotionType motionType, float restitution, float friction) {
     JPH::BodyInterface& body_interface = mPhysicsSystem->GetBodyInterface();
     
     JPH::CylinderShapeSettings shape_settings(height * 0.5f, radius);
@@ -204,12 +229,13 @@ JPH::BodyID PhysicsSystem::CreateCylinder(const simd_float3& position, simd_quat
     
     settings.mRestitution = restitution; 
     settings.mFriction = friction;
+    settings.mUserData = (uint64_t)entity;
     
     JPH::BodyID body_id = body_interface.CreateAndAddBody(settings, JPH::EActivation::Activate);
     return body_id;
 }
 
-JPH::BodyID PhysicsSystem::CreateConvexHull(const simd_float3& position, simd_quatf rotation, const std::vector<simd_float3>& vertices, JPH::EMotionType motionType, float restitution, float friction) {
+JPH::BodyID PhysicsSystem::CreateConvexHull(entt::entity entity, const simd_float3& position, simd_quatf rotation, const std::vector<simd_float3>& vertices, JPH::EMotionType motionType, float restitution, float friction) {
     JPH::BodyInterface& body_interface = mPhysicsSystem->GetBodyInterface();
     
     std::vector<JPH::Vec3> joltVertices;
@@ -233,6 +259,7 @@ JPH::BodyID PhysicsSystem::CreateConvexHull(const simd_float3& position, simd_qu
     
     settings.mRestitution = restitution; 
     settings.mFriction = friction;
+    settings.mUserData = (uint64_t)entity;
     
     JPH::BodyID body_id = body_interface.CreateAndAddBody(settings, JPH::EActivation::Activate);
     return body_id;

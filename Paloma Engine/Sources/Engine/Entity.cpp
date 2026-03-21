@@ -18,7 +18,7 @@ Entity& Entity::AddPhysicsBox(simd_float3 halfExtents, JPH::EMotionType motionTy
         startRot = tc.rotation;
     }
     
-    auto bodyID = World::Get().GetPhysics().CreateBox(startPos, startRot, halfExtents, motionType, restitution, friction);
+    auto bodyID = World::Get().GetPhysics().CreateBox(_entityHandle, startPos, startRot, halfExtents, motionType, restitution, friction);
     Add<RigidBodyComponent>(bodyID, motionType);
     return *this;
 }
@@ -34,7 +34,7 @@ Entity& Entity::AddPhysicsSphere(float radius, JPH::EMotionType motionType, floa
         startRot = tc.rotation;
     }
     
-    auto bodyID = World::Get().GetPhysics().CreateSphere(startPos, startRot, radius, motionType, restitution, friction);
+    auto bodyID = World::Get().GetPhysics().CreateSphere(_entityHandle, startPos, startRot, radius, motionType, restitution, friction);
     Add<RigidBodyComponent>(bodyID, motionType);
     return *this;
 }
@@ -50,7 +50,7 @@ Entity& Entity::AddPhysicsCylinder(float radius, float height, JPH::EMotionType 
         startRot = tc.rotation;
     }
     
-    auto bodyID = World::Get().GetPhysics().CreateCylinder(startPos, startRot, radius, height, motionType, restitution, friction);
+    auto bodyID = World::Get().GetPhysics().CreateCylinder(_entityHandle, startPos, startRot, radius, height, motionType, restitution, friction);
     Add<RigidBodyComponent>(bodyID, motionType);
     return *this;
 }
@@ -60,6 +60,42 @@ Entity& Entity::AddPhysicsConvex(MeshHandle mesh, JPH::EMotionType motionType, f
     
     // Пока цилиндр как замена для конуса биты (наиболее близкий быстрый шейп)
     AddPhysicsCylinder(0.8f, 0.5f, motionType, restitution, friction);
+    return *this;
+}
+
+Entity& Entity::SetLinearVelocity(simd_float3 velocity) {
+    if (!IsValid() || !Has<RigidBodyComponent>()) return *this;
+    auto& rb = Get<RigidBodyComponent>();
+    World::Get().GetPhysics().GetBodyInterface().SetLinearVelocity(rb.bodyID, JPH::Vec3(velocity.x, velocity.y, velocity.z));
+    return *this;
+}
+
+Entity& Entity::AddImpulse(simd_float3 impulse) {
+    if (!IsValid() || !Has<RigidBodyComponent>()) return *this;
+    auto& rb = Get<RigidBodyComponent>();
+    World::Get().GetPhysics().GetBodyInterface().AddImpulse(rb.bodyID, JPH::Vec3(impulse.x, impulse.y, impulse.z));
+    return *this;
+}
+
+Entity& Entity::SetAllowedDOFs(bool transX, bool transY, bool transZ, bool rotX, bool rotY, bool rotZ) {
+    if (!IsValid() || !Has<RigidBodyComponent>()) return *this;
+    auto& rb = Get<RigidBodyComponent>();
+    
+    JPH::BodyInterface& bi = World::Get().GetPhysics().GetBodyInterface();
+    
+    // Формируем маску AllowedDOFs
+    uint32_t dofs = 0;
+    if (transX) dofs |= (uint32_t)JPH::EAllowedDOFs::TranslationX;
+    if (transY) dofs |= (uint32_t)JPH::EAllowedDOFs::TranslationY;
+    if (transZ) dofs |= (uint32_t)JPH::EAllowedDOFs::TranslationZ;
+    if (rotX) dofs |= (uint32_t)JPH::EAllowedDOFs::RotationX;
+    if (rotY) dofs |= (uint32_t)JPH::EAllowedDOFs::RotationY;
+    if (rotZ) dofs |= (uint32_t)JPH::EAllowedDOFs::RotationZ;
+    
+    // Пересчитываем массу и инерцию
+    JPH::MassProperties massProps = bi.GetShape(rb.bodyID)->GetMassProperties();
+    bi.SetMassProperties(rb.bodyID, (JPH::EAllowedDOFs)dofs, massProps);
+    
     return *this;
 }
 

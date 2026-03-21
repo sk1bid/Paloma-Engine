@@ -46,9 +46,11 @@ typedef uint64_t uint64;
 #include <entt.hpp>
 #include <simd/simd.h>
 #include <vector>
+#include <functional>
 
 namespace Paloma {
     class JoltDebugRendererImpl;
+    class PhysicsContactListener;
 
 namespace Layers {
     static constexpr JPH::ObjectLayer NON_MOVING = 0;
@@ -122,14 +124,19 @@ public:
     void Update(float deltaTime, entt::registry& registry);
     void DrawDebug();
 
+    /**
+     * @brief Устанавливает колбэк на начало контакта двух сущностей.
+     */
+    void SetContactCallback(std::function<void(entt::entity, entt::entity)> callback) { mContactCallback = callback; }
+
     bool IsInitialized() const { return mIsInitialized; }
 
     JPH::BodyInterface& GetBodyInterface() { return mPhysicsSystem->GetBodyInterface(); }
     
-    JPH::BodyID CreateBox(const simd_float3& position, simd_quatf rotation, const simd_float3& halfExtent, JPH::EMotionType motionType, float restitution = 0.0f, float friction = 0.2f);
-    JPH::BodyID CreateSphere(const simd_float3& position, simd_quatf rotation, float radius, JPH::EMotionType motionType, float restitution = 0.0f, float friction = 0.2f);
-    JPH::BodyID CreateCylinder(const simd_float3& position, simd_quatf rotation, float radius, float height, JPH::EMotionType motionType, float restitution = 0.0f, float friction = 0.2f);
-    JPH::BodyID CreateConvexHull(const simd_float3& position, simd_quatf rotation, const std::vector<simd_float3>& vertices, JPH::EMotionType motionType, float restitution = 0.0f, float friction = 0.2f);
+    JPH::BodyID CreateBox(entt::entity entity, const simd_float3& position, simd_quatf rotation, const simd_float3& halfExtent, JPH::EMotionType motionType, float restitution = 0.0f, float friction = 0.2f);
+    JPH::BodyID CreateSphere(entt::entity entity, const simd_float3& position, simd_quatf rotation, float radius, JPH::EMotionType motionType, float restitution = 0.0f, float friction = 0.2f);
+    JPH::BodyID CreateCylinder(entt::entity entity, const simd_float3& position, simd_quatf rotation, float radius, float height, JPH::EMotionType motionType, float restitution = 0.0f, float friction = 0.2f);
+    JPH::BodyID CreateConvexHull(entt::entity entity, const simd_float3& position, simd_quatf rotation, const std::vector<simd_float3>& vertices, JPH::EMotionType motionType, float restitution = 0.0f, float friction = 0.2f);
 
 private:
     JPH::TempAllocatorImpl* mTempAllocator = nullptr;
@@ -141,7 +148,10 @@ private:
     ObjectLayerPairFilterImpl mObjectVsObjectLayerFilter;
 
     JoltDebugRendererImpl* mDebugRenderer = nullptr;
+    PhysicsContactListener* mContactListener = nullptr;
+    std::function<void(entt::entity, entt::entity)> mContactCallback;
     bool mIsInitialized = false;
+    entt::registry* mCurrentRegistry = nullptr;
 };
 
 } // namespace Paloma

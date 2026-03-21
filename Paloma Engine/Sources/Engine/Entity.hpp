@@ -92,6 +92,22 @@ public:
     Entity& AddPhysicsTruncatedCone(float radiusBottom, float radiusTop, float height, JPH::EMotionType motionType = JPH::EMotionType::Dynamic, float restitution = 0.0f, float friction = 0.2f);
     Entity& AddPhysicsConvex(MeshHandle mesh, JPH::EMotionType motionType = JPH::EMotionType::Dynamic, float restitution = 0.0f, float friction = 0.2f);
 
+    /**
+     * @brief Устанавливает линейную скорость тела.
+     */
+    Entity& SetLinearVelocity(simd_float3 velocity);
+
+    /**
+     * @brief Прикладывает импульс в центре масс.
+     */
+    Entity& AddImpulse(simd_float3 impulse);
+
+    /**
+     * @brief Ограничивает степени свободы тела (Degrees of Freedom).
+     * Полезно для создания 2D-игр в 3D (lockZ), аэрохоккея (lockY) или стабилизации вращения.
+     */
+    Entity& SetAllowedDOFs(bool transX, bool transY, bool transZ, bool rotX, bool rotY, bool rotZ);
+
     // --- Утилиты ---
 
     bool IsValid() const { 
