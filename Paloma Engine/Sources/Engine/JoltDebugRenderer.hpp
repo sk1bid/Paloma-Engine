@@ -8,6 +8,7 @@
 #include <Jolt/Renderer/DebugRendererSimple.h>
 #include "Debug.hpp"
 #include <string_view>
+#include <iostream>
 
 namespace Paloma {
 
@@ -20,7 +21,6 @@ class JoltDebugRendererImpl final : public JPH::DebugRendererSimple {
 public:
     JoltDebugRendererImpl() {
         // Базовый класс JPH::DebugRenderer сам вызывает Initialize() и устанавливает sInstance.
-        // Повторный вызов здесь приводит к ассерту.
     }
 
     // Рисование линии — основной примитив для Jolt

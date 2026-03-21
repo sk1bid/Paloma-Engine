@@ -223,7 +223,6 @@ private:
   double _time = 0.0;
   CGSize _drawableSize = {0, 0};
   CGSize _logicalSize = {0, 0};
-  std::unique_ptr<Paloma::PhysicsSystem> _pPhysicsSystem;
   
   NS::SharedPtr<MTL::RenderPipelineState> makePipelineState(Mesh *pMesh, Material *pMaterial, bool useIBL, bool hasSkinning);
   std::unordered_map<Paloma::PipelineStateKey, NS::SharedPtr<MTL::RenderPipelineState>> _psoCache;

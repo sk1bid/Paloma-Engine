@@ -67,7 +67,6 @@ void PhysicsSystem::Init() {
         mDebugRenderer = new JoltDebugRendererImpl();
     } else {
         mDebugRenderer = nullptr;
-        std::cout << "[PhysicsSystem] Using existing Jolt DebugRenderer instance." << std::endl;
     }
     mIsInitialized = true;
 }

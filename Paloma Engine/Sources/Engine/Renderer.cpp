@@ -39,8 +39,7 @@ RendererInterface *CreateRenderer(MTL::Device *pDevice) {
 }
 
 Metal4Renderer::Metal4Renderer(MTL::Device *pDevice)
-    : _pDevice(NS::RetainPtr(pDevice)), _pPhysicsSystem(std::make_unique<Paloma::PhysicsSystem>()) {
-  _pPhysicsSystem->Init();
+    : _pDevice(NS::RetainPtr(pDevice)) {
 
   ImGui_ImplMetal4_Init(_pDevice.get());
 
@@ -216,7 +215,6 @@ Metal4Renderer::Metal4Renderer(MTL::Device *pDevice)
 Metal4Renderer::~Metal4Renderer() {
     ImGui_ImplMetal4_Shutdown();
     
-    _pPhysicsSystem.reset();
     _pCommandQueue.reset();
     _pCommandBuffer.reset();
     _pLibrary.reset();
