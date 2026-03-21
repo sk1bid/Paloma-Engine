@@ -64,7 +64,8 @@ void SandboxState::loadModels() {
     World::Get().Spawn(getPath("drummer", "glb"), simd_make_float3(4, 0, 0), simd_make_float3(5, 5, 5), "Drummer_");
     _loadingProgress = 0.8f; pRenderer->setLoadingProgress(0.8f);
 
-    World::Get().Spawn(getPath("DamagedHelmet", "glb"), simd_make_float3(8, 0, 0), simd_make_float3(1, 1, 1), "Helmet_");
+    World::Get().Spawn(getPath("DamagedHelmet", "glb"), simd_make_float3(8, 10, 0), simd_make_float3(1, 1, 1), "Helmet_")
+        .AddPhysicsSphere(0.7f, JPH::EMotionType::Dynamic, 0.5f, 0.5f);
     _loadingProgress = 0.9f; pRenderer->setLoadingProgress(0.9f);
 
     // Тест процедурных примитивов и ФИЗИКИ
@@ -204,6 +205,11 @@ void SandboxState::OnDrawUI() {
         bool wireframe = World::Get().IsWireframeEnabled();
         if (ImGui::Checkbox("Wireframe Mode", &wireframe)) {
             World::Get().SetWireframe(wireframe);
+        }
+
+        bool physicsDebug = World::Get().IsPhysicsDebugEnabled();
+        if (ImGui::Checkbox("Physics Debug", &physicsDebug)) {
+            World::Get().SetPhysicsDebug(physicsDebug);
         }
     }
 

@@ -1,5 +1,8 @@
 #include "PhysicsSystem.hpp"
 #include "Components.hpp"
+#include "JoltDebugRenderer.hpp"
+#include <Jolt/Physics/Body/BodyManager.h>
+#include <Jolt/Renderer/DebugRenderer.h>
 #include <iostream>
 #include <cstdarg>
 
@@ -29,12 +32,15 @@ PhysicsSystem::~PhysicsSystem() {
     delete JPH::Factory::sInstance;
     JPH::Factory::sInstance = nullptr;
     
+    delete mDebugRenderer;
     delete mPhysicsSystem;
     delete mJobSystem;
     delete mTempAllocator;
 }
 
 void PhysicsSystem::Init() {
+    if (mIsInitialized) return;
+
     JPH::Trace = TraceImpl;
     JPH_IF_ENABLE_ASSERTS(JPH::AssertFailed = AssertFailedImpl;)
 
@@ -56,6 +62,9 @@ void PhysicsSystem::Init() {
 
     // Устанавливаем гравитацию по умолчанию
     mPhysicsSystem->SetGravity(JPH::Vec3(0, -9.81f, 0));
+
+    mDebugRenderer = new JoltDebugRendererImpl();
+    mIsInitialized = true;
 }
 
 void PhysicsSystem::Update(float deltaTime, entt::registry& registry) {
@@ -123,6 +132,22 @@ void PhysicsSystem::Update(float deltaTime, entt::registry& registry) {
                 transform.isDirty = true; // Сообщаем рендереру, что объект сдвинулся
             }
         }
+    }
+}
+
+void PhysicsSystem::DrawDebug() {
+    if (mPhysicsSystem && mDebugRenderer) {
+        // Устанавливаем позицию камеры для расчета LOD в Jolt
+        mDebugRenderer->SetCameraPos(JPH::RVec3::sZero());
+
+        JPH::BodyManager::DrawSettings settings;
+        settings.mDrawShape = true;
+        settings.mDrawBoundingBox = true;           // Показывать границы (AABB)
+        settings.mDrawCenterOfMassTransform = true;  // Показывать центр масс и локальные оси
+        settings.mDrawWorldTransform = true;
+        settings.mDrawVelocity = true;               // Показывать векторы скорости
+        
+        mPhysicsSystem->DrawBodies(settings, mDebugRenderer);
     }
 }
 

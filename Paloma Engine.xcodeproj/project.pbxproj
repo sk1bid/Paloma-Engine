@@ -612,6 +612,116 @@
 		392DEAEA2F1F47620079018B /* hello-triangle.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "hello-triangle.xcodeproj"; sourceTree = "<group>"; };
 		392DEAFC2F1F47620079018B /* HelloCocoaPods.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = HelloCocoaPods.xcodeproj; sourceTree = "<group>"; };
 		392DEB122F1F47620079018B /* transparent-rendering.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "transparent-rendering.xcodeproj"; sourceTree = "<group>"; };
+		3931003D2F68E70700381B28 /* ModernRenderer.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ModernRenderer.xcodeproj; sourceTree = "<group>"; };
+		3931005F2F68E70700381B28 /* SimplePathTracer.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SimplePathTracer.xcodeproj; sourceTree = "<group>"; };
+		393100802F68E70700381B28 /* RaytracingWithMotion.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = RaytracingWithMotion.xcodeproj; sourceTree = "<group>"; };
+		393100A72F68E70700381B28 /* HybridRendering.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = HybridRendering.xcodeproj; sourceTree = "<group>"; };
+		393100C82F68E70700381B28 /* MetalFXUpscaling.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MetalFXUpscaling.xcodeproj; sourceTree = "<group>"; };
+		393101562F68E70700381B28 /* MeshShadersMetalCPP.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MeshShadersMetalCPP.xcodeproj; sourceTree = "<group>"; };
+		3931018C2F68E70700381B28 /* SparseTextures.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SparseTextures.xcodeproj; sourceTree = "<group>"; };
+		393101BB2F68E70700381B28 /* MetalFastResourceLoading.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MetalFastResourceLoading.xcodeproj; sourceTree = "<group>"; };
+		393101E72F68E70700381B28 /* FramePacing.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FramePacing.xcodeproj; sourceTree = "<group>"; };
+		393102142F68E70700381B28 /* LODwithFunctionSpecialization.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = LODwithFunctionSpecialization.xcodeproj; sourceTree = "<group>"; };
+		3931023A2F68E70700381B28 /* MetalDynamicLibraries.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MetalDynamicLibraries.xcodeproj; sourceTree = "<group>"; };
+		393102502F68E70700381B28 /* Capture Manager.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Capture Manager.xcodeproj"; sourceTree = "<group>"; };
+		3931026F2F68E70700381B28 /* DeviceFallbackForCompute.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = DeviceFallbackForCompute.xcodeproj; sourceTree = "<group>"; };
+		393102A32F68E70700381B28 /* OpenGL and Metal Interoperability.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "OpenGL and Metal Interoperability.xcodeproj"; sourceTree = "<group>"; };
+		393103912F68E70700381B28 /* Post Processor.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Post Processor.xcodeproj"; sourceTree = "<group>"; };
+		39310D9D2F68E70700381B28 /* backend-test.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "backend-test.xcodeproj"; sourceTree = "<group>"; };
+		39310DB22F68E70700381B28 /* gltf-viewer.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "gltf-viewer.xcodeproj"; sourceTree = "<group>"; };
+		39310DD12F68E70700381B28 /* hello-ar.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "hello-ar.xcodeproj"; sourceTree = "<group>"; };
+		39310DEC2F68E70700381B28 /* hello-gltf.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "hello-gltf.xcodeproj"; sourceTree = "<group>"; };
+		39310E062F68E70700381B28 /* hello-pbr.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "hello-pbr.xcodeproj"; sourceTree = "<group>"; };
+		39310E1B2F68E70700381B28 /* hello-triangle.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "hello-triangle.xcodeproj"; sourceTree = "<group>"; };
+		39310E2D2F68E70700381B28 /* HelloCocoaPods.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = HelloCocoaPods.xcodeproj; sourceTree = "<group>"; };
+		39310E432F68E70700381B28 /* transparent-rendering.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "transparent-rendering.xcodeproj"; sourceTree = "<group>"; };
+		39313FA42F68D46C00381B28 /* example_apple_metal.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = example_apple_metal.xcodeproj; sourceTree = "<group>"; };
+		39313FA92F68D46C00381B28 /* example_apple_opengl2.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = example_apple_opengl2.xcodeproj; sourceTree = "<group>"; };
+		3931433B2F68D46C00381B28 /* WidgetFramework.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = WidgetFramework.xcodeproj; sourceTree = "<group>"; };
+		393143412F68D46C00381B28 /* gtest.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = gtest.xcodeproj; sourceTree = "<group>"; };
+		39314E632F68D46C00381B28 /* SDL.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SDL.xcodeproj; sourceTree = "<group>"; };
+		39314E652F68D46C00381B28 /* SDLTest.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SDLTest.xcodeproj; sourceTree = "<group>"; };
+		39314E832F68D46C00381B28 /* Demos.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = Demos.xcodeproj; sourceTree = "<group>"; };
+		39314E892F68D46C00381B28 /* SDL.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SDL.xcodeproj; sourceTree = "<group>"; };
+		39314E8B2F68D46C00381B28 /* SDL2test.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SDL2test.xcodeproj; sourceTree = "<group>"; };
+		39314E8D2F68D46C00381B28 /* ___PROJECTNAME___.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "___PROJECTNAME___.xcodeproj"; sourceTree = "<group>"; };
+		39314E972F68D46C00381B28 /* TestiPhoneOS.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = TestiPhoneOS.xcodeproj; sourceTree = "<group>"; };
+		39315B792F68D46C00381B28 /* Metal4Basics.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = Metal4Basics.xcodeproj; sourceTree = "<group>"; };
+		3931975B2F68D46800381B28 /* example_apple_metal.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = example_apple_metal.xcodeproj; sourceTree = "<group>"; };
+		393197602F68D46800381B28 /* example_apple_opengl2.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = example_apple_opengl2.xcodeproj; sourceTree = "<group>"; };
+		39319BE82F68D46C00381B28 /* Hello Triangle.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Hello Triangle.xcodeproj"; sourceTree = "<group>"; };
+		39319C072F68D46C00381B28 /* MetalKitAndRenderingSetup.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MetalKitAndRenderingSetup.xcodeproj; sourceTree = "<group>"; };
+		39319C2D2F68D46C00381B28 /* CustomMetalView.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = CustomMetalView.xcodeproj; sourceTree = "<group>"; };
+		39319C5A2F68D46C00381B28 /* Texture Compute.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Texture Compute.xcodeproj"; sourceTree = "<group>"; };
+		39319C7E2F68D46C00381B28 /* BasicTexturing.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = BasicTexturing.xcodeproj; sourceTree = "<group>"; };
+		39319C9E2F68D46C00381B28 /* DepthTesting.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = DepthTesting.xcodeproj; sourceTree = "<group>"; };
+		39319CC72F68D46C00381B28 /* MultisampleAntialiasing.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MultisampleAntialiasing.xcodeproj; sourceTree = "<group>"; };
+		39319CEA2F68D46C00381B28 /* BasicArgumentBuffers.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = BasicArgumentBuffers.xcodeproj; sourceTree = "<group>"; };
+		39319D192F68D46C00381B28 /* Fence-based Image Filter.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Fence-based Image Filter.xcodeproj"; sourceTree = "<group>"; };
+		39319D382F68D46C00381B28 /* Indirect Command Buffers on GPU.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Indirect Command Buffers on GPU.xcodeproj"; sourceTree = "<group>"; };
+		39319D5B2F68D46C00381B28 /* ArgumentBufferArraysWithHeaps.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ArgumentBufferArraysWithHeaps.xcodeproj; sourceTree = "<group>"; };
+		39319DBB2F68D46C00381B28 /* DynamicTerrainWithArgumentBuffers.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = DynamicTerrainWithArgumentBuffers.xcodeproj; sourceTree = "<group>"; };
+		39319DE22F68D46C00381B28 /* VisibilityResultBuffer.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = VisibilityResultBuffer.xcodeproj; sourceTree = "<group>"; };
+		39319E7A2F68D46C00381B28 /* Deferred Lighting (C++).xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Deferred Lighting (C++).xcodeproj"; sourceTree = "<group>"; };
+		39319EB92F68D46C00381B28 /* Deferred Lighting (ObjC).xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Deferred Lighting (ObjC).xcodeproj"; sourceTree = "<group>"; };
+		39319F0C2F68D46C00381B28 /* Deferred Lighting (Swift).xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Deferred Lighting (Swift).xcodeproj"; sourceTree = "<group>"; };
+		39319F312F68D46C00381B28 /* ForwardPlusLightingWithTileShading.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ForwardPlusLightingWithTileShading.xcodeproj; sourceTree = "<group>"; };
+		39319F5D2F68D46C00381B28 /* ReflectionsWithLayerSelection.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ReflectionsWithLayerSelection.xcodeproj; sourceTree = "<group>"; };
+		39319FB82F68D46C00381B28 /* ModernRenderer.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ModernRenderer.xcodeproj; sourceTree = "<group>"; };
+		39319FDA2F68D46C00381B28 /* SimplePathTracer.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SimplePathTracer.xcodeproj; sourceTree = "<group>"; };
+		39319FFB2F68D46C00381B28 /* RaytracingWithMotion.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = RaytracingWithMotion.xcodeproj; sourceTree = "<group>"; };
+		3931A0222F68D46C00381B28 /* HybridRendering.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = HybridRendering.xcodeproj; sourceTree = "<group>"; };
+		3931A0292F68E70700381B28 /* example_apple_metal.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = example_apple_metal.xcodeproj; sourceTree = "<group>"; };
+		3931A02E2F68E70700381B28 /* example_apple_opengl2.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = example_apple_opengl2.xcodeproj; sourceTree = "<group>"; };
+		3931A0432F68D46C00381B28 /* MetalFXUpscaling.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MetalFXUpscaling.xcodeproj; sourceTree = "<group>"; };
+		3931A0D12F68D46C00381B28 /* MeshShadersMetalCPP.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MeshShadersMetalCPP.xcodeproj; sourceTree = "<group>"; };
+		3931A1072F68D46C00381B28 /* SparseTextures.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SparseTextures.xcodeproj; sourceTree = "<group>"; };
+		3931A1362F68D46C00381B28 /* MetalFastResourceLoading.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MetalFastResourceLoading.xcodeproj; sourceTree = "<group>"; };
+		3931A1622F68D46C00381B28 /* FramePacing.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FramePacing.xcodeproj; sourceTree = "<group>"; };
+		3931A18F2F68D46C00381B28 /* LODwithFunctionSpecialization.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = LODwithFunctionSpecialization.xcodeproj; sourceTree = "<group>"; };
+		3931A1B52F68D46C00381B28 /* MetalDynamicLibraries.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MetalDynamicLibraries.xcodeproj; sourceTree = "<group>"; };
+		3931A1CB2F68D46C00381B28 /* Capture Manager.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Capture Manager.xcodeproj"; sourceTree = "<group>"; };
+		3931A1EA2F68D46C00381B28 /* DeviceFallbackForCompute.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = DeviceFallbackForCompute.xcodeproj; sourceTree = "<group>"; };
+		3931A21E2F68D46C00381B28 /* OpenGL and Metal Interoperability.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "OpenGL and Metal Interoperability.xcodeproj"; sourceTree = "<group>"; };
+		3931A30C2F68D46C00381B28 /* Post Processor.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Post Processor.xcodeproj"; sourceTree = "<group>"; };
+		3931A3C02F68E70700381B28 /* WidgetFramework.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = WidgetFramework.xcodeproj; sourceTree = "<group>"; };
+		3931A3C62F68E70700381B28 /* gtest.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = gtest.xcodeproj; sourceTree = "<group>"; };
+		3931AD182F68D46C00381B28 /* backend-test.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "backend-test.xcodeproj"; sourceTree = "<group>"; };
+		3931AD2D2F68D46C00381B28 /* gltf-viewer.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "gltf-viewer.xcodeproj"; sourceTree = "<group>"; };
+		3931AD4C2F68D46C00381B28 /* hello-ar.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "hello-ar.xcodeproj"; sourceTree = "<group>"; };
+		3931AD672F68D46C00381B28 /* hello-gltf.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "hello-gltf.xcodeproj"; sourceTree = "<group>"; };
+		3931AD812F68D46C00381B28 /* hello-pbr.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "hello-pbr.xcodeproj"; sourceTree = "<group>"; };
+		3931AD962F68D46C00381B28 /* hello-triangle.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "hello-triangle.xcodeproj"; sourceTree = "<group>"; };
+		3931ADA82F68D46C00381B28 /* HelloCocoaPods.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = HelloCocoaPods.xcodeproj; sourceTree = "<group>"; };
+		3931ADBE2F68D46C00381B28 /* transparent-rendering.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "transparent-rendering.xcodeproj"; sourceTree = "<group>"; };
+		3931AEE82F68E70700381B28 /* SDL.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SDL.xcodeproj; sourceTree = "<group>"; };
+		3931AEEA2F68E70700381B28 /* SDLTest.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SDLTest.xcodeproj; sourceTree = "<group>"; };
+		3931AF082F68E70700381B28 /* Demos.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = Demos.xcodeproj; sourceTree = "<group>"; };
+		3931AF0E2F68E70700381B28 /* SDL.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SDL.xcodeproj; sourceTree = "<group>"; };
+		3931AF102F68E70700381B28 /* SDL2test.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = SDL2test.xcodeproj; sourceTree = "<group>"; };
+		3931AF122F68E70700381B28 /* ___PROJECTNAME___.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "___PROJECTNAME___.xcodeproj"; sourceTree = "<group>"; };
+		3931AF1C2F68E70700381B28 /* TestiPhoneOS.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = TestiPhoneOS.xcodeproj; sourceTree = "<group>"; };
+		3931BBFE2F68E70700381B28 /* Metal4Basics.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = Metal4Basics.xcodeproj; sourceTree = "<group>"; };
+		3931F7DA2F68E70600381B28 /* example_apple_metal.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = example_apple_metal.xcodeproj; sourceTree = "<group>"; };
+		3931F7DF2F68E70600381B28 /* example_apple_opengl2.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = example_apple_opengl2.xcodeproj; sourceTree = "<group>"; };
+		3931FC6D2F68E70700381B28 /* Hello Triangle.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Hello Triangle.xcodeproj"; sourceTree = "<group>"; };
+		3931FC8C2F68E70700381B28 /* MetalKitAndRenderingSetup.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MetalKitAndRenderingSetup.xcodeproj; sourceTree = "<group>"; };
+		3931FCB22F68E70700381B28 /* CustomMetalView.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = CustomMetalView.xcodeproj; sourceTree = "<group>"; };
+		3931FCDF2F68E70700381B28 /* Texture Compute.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Texture Compute.xcodeproj"; sourceTree = "<group>"; };
+		3931FD032F68E70700381B28 /* BasicTexturing.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = BasicTexturing.xcodeproj; sourceTree = "<group>"; };
+		3931FD232F68E70700381B28 /* DepthTesting.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = DepthTesting.xcodeproj; sourceTree = "<group>"; };
+		3931FD4C2F68E70700381B28 /* MultisampleAntialiasing.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MultisampleAntialiasing.xcodeproj; sourceTree = "<group>"; };
+		3931FD6F2F68E70700381B28 /* BasicArgumentBuffers.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = BasicArgumentBuffers.xcodeproj; sourceTree = "<group>"; };
+		3931FD9E2F68E70700381B28 /* Fence-based Image Filter.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Fence-based Image Filter.xcodeproj"; sourceTree = "<group>"; };
+		3931FDBD2F68E70700381B28 /* Indirect Command Buffers on GPU.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Indirect Command Buffers on GPU.xcodeproj"; sourceTree = "<group>"; };
+		3931FDE02F68E70700381B28 /* ArgumentBufferArraysWithHeaps.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ArgumentBufferArraysWithHeaps.xcodeproj; sourceTree = "<group>"; };
+		3931FE402F68E70700381B28 /* DynamicTerrainWithArgumentBuffers.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = DynamicTerrainWithArgumentBuffers.xcodeproj; sourceTree = "<group>"; };
+		3931FE672F68E70700381B28 /* VisibilityResultBuffer.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = VisibilityResultBuffer.xcodeproj; sourceTree = "<group>"; };
+		3931FEFF2F68E70700381B28 /* Deferred Lighting (C++).xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Deferred Lighting (C++).xcodeproj"; sourceTree = "<group>"; };
+		3931FF3E2F68E70700381B28 /* Deferred Lighting (ObjC).xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Deferred Lighting (ObjC).xcodeproj"; sourceTree = "<group>"; };
+		3931FF912F68E70700381B28 /* Deferred Lighting (Swift).xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Deferred Lighting (Swift).xcodeproj"; sourceTree = "<group>"; };
+		3931FFB62F68E70700381B28 /* ForwardPlusLightingWithTileShading.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ForwardPlusLightingWithTileShading.xcodeproj; sourceTree = "<group>"; };
+		3931FFE22F68E70700381B28 /* ReflectionsWithLayerSelection.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ReflectionsWithLayerSelection.xcodeproj; sourceTree = "<group>"; };
 		393406612F174BCC00005B7A /* Hello Triangle.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Hello Triangle.xcodeproj"; sourceTree = "<group>"; };
 		393406802F174BCC00005B7A /* MetalKitAndRenderingSetup.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = MetalKitAndRenderingSetup.xcodeproj; sourceTree = "<group>"; };
 		393406A62F174BCC00005B7A /* CustomMetalView.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = CustomMetalView.xcodeproj; sourceTree = "<group>"; };
@@ -2134,7 +2244,1200 @@
 				Libs/imgui/misc/freetype/imgui_freetype.cpp,
 				Libs/imgui/misc/freetype/README.md,
 				Libs/imgui/misc/README.txt,
-				Libs/Jolt,
+				"Libs/Jolt/.clang-format",
+				Libs/Jolt/.editorconfig,
+				Libs/Jolt/.gitattributes,
+				Libs/Jolt/.github/dependabot.yml,
+				Libs/Jolt/.github/workflows/build.yml,
+				Libs/Jolt/.github/workflows/determinism_check.yml,
+				Libs/Jolt/.github/workflows/doxygen.yml,
+				"Libs/Jolt/.github/workflows/sonar-cloud.yml",
+				Libs/Jolt/.gitignore,
+				Libs/Jolt/Assets/convex_hulls.bin,
+				Libs/Jolt/Assets/download_hair.sh,
+				Libs/Jolt/Assets/export_face.py,
+				Libs/Jolt/Assets/face.bin,
+				"Libs/Jolt/Assets/Fonts/Roboto-Regular.ttf",
+				Libs/Jolt/Assets/heightfield1.bin,
+				Libs/Jolt/Assets/Human.tof,
+				Libs/Jolt/Assets/Human/dead_pose1.tof,
+				Libs/Jolt/Assets/Human/dead_pose2.tof,
+				Libs/Jolt/Assets/Human/dead_pose3.tof,
+				Libs/Jolt/Assets/Human/dead_pose4.tof,
+				Libs/Jolt/Assets/Human/jog_hd.tof,
+				Libs/Jolt/Assets/Human/neutral_hd.tof,
+				Libs/Jolt/Assets/Human/neutral.tof,
+				Libs/Jolt/Assets/Human/skeleton_hd.tof,
+				Libs/Jolt/Assets/Human/sprint.tof,
+				Libs/Jolt/Assets/Human/walk.tof,
+				Libs/Jolt/Assets/LICENSE,
+				Libs/Jolt/Assets/Racetracks/LICENSE.txt,
+				Libs/Jolt/Assets/Racetracks/README.md,
+				Libs/Jolt/Assets/Racetracks/Zandvoort.csv,
+				Libs/Jolt/Assets/Shaders/DX/FontPixelShader.hlsl,
+				Libs/Jolt/Assets/Shaders/DX/FontVertexShader.hlsl,
+				Libs/Jolt/Assets/Shaders/DX/LinePixelShader.hlsl,
+				Libs/Jolt/Assets/Shaders/DX/LineVertexShader.hlsl,
+				Libs/Jolt/Assets/Shaders/DX/TriangleDepthPixelShader.hlsl,
+				Libs/Jolt/Assets/Shaders/DX/TriangleDepthVertexShader.hlsl,
+				Libs/Jolt/Assets/Shaders/DX/TrianglePixelShader.hlsl,
+				Libs/Jolt/Assets/Shaders/DX/TriangleVertexShader.hlsl,
+				Libs/Jolt/Assets/Shaders/DX/UIPixelShader.hlsl,
+				Libs/Jolt/Assets/Shaders/DX/UIPixelShaderUntextured.hlsl,
+				Libs/Jolt/Assets/Shaders/DX/UIVertexShader.hlsl,
+				Libs/Jolt/Assets/Shaders/MTL/FontShader.metal,
+				Libs/Jolt/Assets/Shaders/MTL/LineShader.metal,
+				Libs/Jolt/Assets/Shaders/MTL/Shaders.metallib,
+				Libs/Jolt/Assets/Shaders/MTL/TriangleShader.metal,
+				Libs/Jolt/Assets/Shaders/MTL/UIShader.metal,
+				Libs/Jolt/Assets/Shaders/VK/FontPixelShader.frag,
+				Libs/Jolt/Assets/Shaders/VK/FontPixelShader.spv,
+				Libs/Jolt/Assets/Shaders/VK/FontVertexShader.spv,
+				Libs/Jolt/Assets/Shaders/VK/FontVertexShader.vert,
+				Libs/Jolt/Assets/Shaders/VK/LinePixelShader.frag,
+				Libs/Jolt/Assets/Shaders/VK/LinePixelShader.spv,
+				Libs/Jolt/Assets/Shaders/VK/LineVertexShader.spv,
+				Libs/Jolt/Assets/Shaders/VK/LineVertexShader.vert,
+				Libs/Jolt/Assets/Shaders/VK/TriangleDepthPixelShader.frag,
+				Libs/Jolt/Assets/Shaders/VK/TriangleDepthPixelShader.spv,
+				Libs/Jolt/Assets/Shaders/VK/TriangleDepthVertexShader.spv,
+				Libs/Jolt/Assets/Shaders/VK/TriangleDepthVertexShader.vert,
+				Libs/Jolt/Assets/Shaders/VK/TrianglePixelShader.frag,
+				Libs/Jolt/Assets/Shaders/VK/TrianglePixelShader.spv,
+				Libs/Jolt/Assets/Shaders/VK/TriangleVertexShader.spv,
+				Libs/Jolt/Assets/Shaders/VK/TriangleVertexShader.vert,
+				Libs/Jolt/Assets/Shaders/VK/UIPixelShader.frag,
+				Libs/Jolt/Assets/Shaders/VK/UIPixelShader.spv,
+				Libs/Jolt/Assets/Shaders/VK/UIPixelShaderUntextured.frag,
+				Libs/Jolt/Assets/Shaders/VK/UIPixelShaderUntextured.spv,
+				Libs/Jolt/Assets/Shaders/VK/UIVertexShader.spv,
+				Libs/Jolt/Assets/Shaders/VK/UIVertexShader.vert,
+				Libs/Jolt/Assets/terrain1.bof,
+				Libs/Jolt/Assets/terrain2.bof,
+				Libs/Jolt/Assets/UI.tga,
+				Libs/Jolt/Build/.gitignore,
+				Libs/Jolt/Build/Android/.gitignore,
+				Libs/Jolt/Build/Android/build.gradle,
+				Libs/Jolt/Build/Android/gradle.properties,
+				"Libs/Jolt/Build/Android/gradle/wrapper/gradle-wrapper.jar",
+				"Libs/Jolt/Build/Android/gradle/wrapper/gradle-wrapper.properties",
+				Libs/Jolt/Build/Android/gradlew,
+				Libs/Jolt/Build/Android/gradlew.bat,
+				Libs/Jolt/Build/Android/PerformanceTest/build.gradle,
+				Libs/Jolt/Build/Android/PerformanceTest/src/main/AndroidManifest.xml,
+				Libs/Jolt/Build/Android/PerformanceTest/src/main/cpp/CMakeLists.txt,
+				Libs/Jolt/Build/Android/settings.gradle,
+				Libs/Jolt/Build/Android/UnitTests/build.gradle,
+				Libs/Jolt/Build/Android/UnitTests/src/main/AndroidManifest.xml,
+				Libs/Jolt/Build/Android/UnitTests/src/main/cpp/CMakeLists.txt,
+				Libs/Jolt/Build/build/cmake_install.cmake,
+				Libs/Jolt/Build/build/CMakeCache.txt,
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/boo",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/cmake_install.cmake",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeCache.txt",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/boo.dir/build.make",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/boo.dir/cmake_clean.cmake",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/boo.dir/compiler_depend.make",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/boo.dir/depend.make",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/boo.dir/DependInfo.cmake",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/boo.dir/flags.make",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/boo.dir/link.txt",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/boo.dir/main.cpp.o",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/boo.dir/main.cpp.o.d",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/boo.dir/progress.make",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/cmake.check_cache",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/CMakeDirectoryInformation.cmake",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/foo.dir/build.make",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/foo.dir/cmake_clean_target.cmake",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/foo.dir/cmake_clean.cmake",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/foo.dir/compiler_depend.make",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/foo.dir/depend.make",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/foo.dir/DependInfo.cmake",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/foo.dir/flags.make",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/foo.dir/foo.cpp.o",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/foo.dir/foo.cpp.o.d",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/foo.dir/link.txt",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/foo.dir/progress.make",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/InstallScripts.json",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/Makefile.cmake",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/Makefile2",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/progress.marks",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/TargetDirectories.txt",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/libfoo.a",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/bin/Makefile",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/src/CMakeLists.txt",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/src/foo.cpp",
+				"Libs/Jolt/Build/build/CMakeFiles/_CMakeLTOTest-CXX/src/main.cpp",
+				Libs/Jolt/Build/build/CMakeFiles/4.2.1/CMakeCXXCompiler.cmake,
+				Libs/Jolt/Build/build/CMakeFiles/4.2.1/CMakeDetermineCompilerABI_CXX.bin,
+				Libs/Jolt/Build/build/CMakeFiles/4.2.1/CMakeSystem.cmake,
+				Libs/Jolt/Build/build/CMakeFiles/4.2.1/CompilerIdCXX/a.out,
+				"Libs/Jolt/Build/build/CMakeFiles/4.2.1/CompilerIdCXX/apple-sdk.cpp",
+				Libs/Jolt/Build/build/CMakeFiles/4.2.1/CompilerIdCXX/CMakeCXXCompilerId.cpp,
+				Libs/Jolt/Build/build/CMakeFiles/cmake.check_cache,
+				Libs/Jolt/Build/build/CMakeFiles/CMakeConfigureLog.yaml,
+				Libs/Jolt/Build/build/CMakeFiles/CMakeDirectoryInformation.cmake,
+				Libs/Jolt/Build/build/CMakeFiles/CMakeRuleHashes.txt,
+				"Libs/Jolt/Build/build/CMakeFiles/Export/cea1bc68d41896c5630c7e50fde4880c/JoltConfig-debug.cmake",
+				"Libs/Jolt/Build/build/CMakeFiles/Export/cea1bc68d41896c5630c7e50fde4880c/JoltConfig-noconfig.cmake",
+				Libs/Jolt/Build/build/CMakeFiles/Export/cea1bc68d41896c5630c7e50fde4880c/JoltConfig.cmake,
+				Libs/Jolt/Build/build/CMakeFiles/InstallScripts.json,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/build.make,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/cmake_clean_target.cmake,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/cmake_clean.cmake,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/cmake_pch.hxx.cxx,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/cmake_pch.hxx.pch.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/compiler_depend.make,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/depend.make,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/DependInfo.cmake,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/flags.make,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/link.txt,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/progress.make,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/AABBTree/AABBTreeBuilder.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/AABBTree/AABBTreeBuilder.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/ComputeSystem.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/ComputeSystem.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/CPU/ComputeBufferCPU.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/CPU/ComputeBufferCPU.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/CPU/ComputeQueueCPU.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/CPU/ComputeQueueCPU.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/CPU/ComputeSystemCPU.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/CPU/ComputeSystemCPU.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/MTL/ComputeBufferMTL.mm.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/MTL/ComputeBufferMTL.mm.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/MTL/ComputeQueueMTL.mm.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/MTL/ComputeQueueMTL.mm.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/MTL/ComputeShaderMTL.mm.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/MTL/ComputeShaderMTL.mm.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/MTL/ComputeSystemMTL.mm.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/MTL/ComputeSystemMTL.mm.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/MTL/ComputeSystemMTLImpl.mm.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/MTL/ComputeSystemMTLImpl.mm.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/VK/ComputeBufferVK.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/VK/ComputeBufferVK.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/VK/ComputeQueueVK.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/VK/ComputeQueueVK.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/VK/ComputeShaderVK.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/VK/ComputeShaderVK.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/VK/ComputeSystemVK.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/VK/ComputeSystemVK.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/VK/ComputeSystemVKImpl.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/VK/ComputeSystemVKImpl.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/VK/ComputeSystemVKWithAllocator.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Compute/VK/ComputeSystemVKWithAllocator.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/Color.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/Color.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/Factory.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/Factory.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/IssueReporting.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/IssueReporting.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/JobSystemSingleThreaded.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/JobSystemSingleThreaded.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/JobSystemThreadPool.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/JobSystemThreadPool.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/JobSystemWithBarrier.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/JobSystemWithBarrier.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/LinearCurve.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/LinearCurve.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/Memory.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/Memory.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/Profiler.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/Profiler.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/RTTI.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/RTTI.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/Semaphore.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/Semaphore.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/StringTools.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/StringTools.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/TickCounter.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Core/TickCounter.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Geometry/ConvexHullBuilder.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Geometry/ConvexHullBuilder.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Geometry/ConvexHullBuilder2D.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Geometry/ConvexHullBuilder2D.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Geometry/Indexify.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Geometry/Indexify.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Geometry/OrientedBox.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Geometry/OrientedBox.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Math/Vec3.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Math/Vec3.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/ObjectStream/ObjectStream.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/ObjectStream/ObjectStream.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/ObjectStream/ObjectStreamBinaryIn.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/ObjectStream/ObjectStreamBinaryIn.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/ObjectStream/ObjectStreamBinaryOut.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/ObjectStream/ObjectStreamBinaryOut.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/ObjectStream/ObjectStreamIn.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/ObjectStream/ObjectStreamIn.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/ObjectStream/ObjectStreamOut.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/ObjectStream/ObjectStreamOut.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/ObjectStream/ObjectStreamTextIn.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/ObjectStream/ObjectStreamTextIn.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/ObjectStream/ObjectStreamTextOut.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/ObjectStream/ObjectStreamTextOut.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/ObjectStream/SerializableObject.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/ObjectStream/SerializableObject.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/ObjectStream/TypeDeclarations.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/ObjectStream/TypeDeclarations.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Body/Body.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Body/Body.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Body/BodyCreationSettings.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Body/BodyCreationSettings.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Body/BodyInterface.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Body/BodyInterface.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Body/BodyManager.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Body/BodyManager.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Body/MassProperties.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Body/MassProperties.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Body/MotionProperties.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Body/MotionProperties.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Character/Character.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Character/Character.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Character/CharacterBase.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Character/CharacterBase.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Character/CharacterVirtual.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Character/CharacterVirtual.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/BroadPhase/BroadPhase.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/BroadPhase/BroadPhase.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/BroadPhase/BroadPhaseBruteForce.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/BroadPhase/BroadPhaseBruteForce.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/BroadPhase/BroadPhaseQuadTree.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/BroadPhase/BroadPhaseQuadTree.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/BroadPhase/QuadTree.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/BroadPhase/QuadTree.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/CastConvexVsTriangles.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/CastConvexVsTriangles.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/CastSphereVsTriangles.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/CastSphereVsTriangles.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/CollideConvexVsTriangles.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/CollideConvexVsTriangles.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/CollideSphereVsTriangles.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/CollideSphereVsTriangles.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/CollisionDispatch.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/CollisionDispatch.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/CollisionGroup.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/CollisionGroup.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/EstimateCollisionResponse.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/EstimateCollisionResponse.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/GroupFilter.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/GroupFilter.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/GroupFilterTable.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/GroupFilterTable.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/ManifoldBetweenTwoFaces.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/ManifoldBetweenTwoFaces.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/NarrowPhaseQuery.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/NarrowPhaseQuery.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/NarrowPhaseStats.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/NarrowPhaseStats.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/PhysicsMaterial.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/PhysicsMaterial.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/PhysicsMaterialSimple.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/PhysicsMaterialSimple.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/BoxShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/BoxShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/CapsuleShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/CapsuleShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/CompoundShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/CompoundShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/ConvexHullShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/ConvexHullShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/ConvexShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/ConvexShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/CylinderShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/CylinderShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/DecoratedShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/DecoratedShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/EmptyShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/EmptyShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/HeightFieldShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/HeightFieldShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/MeshShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/MeshShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/MutableCompoundShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/MutableCompoundShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/OffsetCenterOfMassShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/OffsetCenterOfMassShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/PlaneShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/PlaneShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/RotatedTranslatedShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/RotatedTranslatedShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/ScaledShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/ScaledShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/Shape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/Shape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/SphereShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/SphereShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/StaticCompoundShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/StaticCompoundShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/TaperedCapsuleShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/TaperedCapsuleShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/TaperedCylinderShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/TaperedCylinderShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/TriangleShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/Shape/TriangleShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/TransformedShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Collision/TransformedShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/ConeConstraint.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/ConeConstraint.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/Constraint.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/Constraint.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/ConstraintManager.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/ConstraintManager.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/ContactConstraintManager.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/ContactConstraintManager.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/DistanceConstraint.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/DistanceConstraint.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/FixedConstraint.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/FixedConstraint.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/GearConstraint.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/GearConstraint.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/HingeConstraint.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/HingeConstraint.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/MotorSettings.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/MotorSettings.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/PathConstraint.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/PathConstraint.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/PathConstraintPath.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/PathConstraintPath.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/PathConstraintPathHermite.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/PathConstraintPathHermite.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/PointConstraint.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/PointConstraint.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/PulleyConstraint.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/PulleyConstraint.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/RackAndPinionConstraint.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/RackAndPinionConstraint.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/SixDOFConstraint.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/SixDOFConstraint.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/SliderConstraint.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/SliderConstraint.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/SpringSettings.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/SpringSettings.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/SwingTwistConstraint.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/SwingTwistConstraint.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/TwoBodyConstraint.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Constraints/TwoBodyConstraint.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/DeterminismLog.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/DeterminismLog.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Hair/Hair.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Hair/Hair.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Hair/HairSettings.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Hair/HairSettings.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Hair/HairShaders.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Hair/HairShaders.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/IslandBuilder.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/IslandBuilder.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/LargeIslandSplitter.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/LargeIslandSplitter.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/PhysicsScene.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/PhysicsScene.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/PhysicsSystem.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/PhysicsSystem.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/PhysicsUpdateContext.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/PhysicsUpdateContext.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Ragdoll/Ragdoll.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Ragdoll/Ragdoll.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/SoftBody/SoftBodyCreationSettings.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/SoftBody/SoftBodyCreationSettings.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/SoftBody/SoftBodyMotionProperties.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/SoftBody/SoftBodyMotionProperties.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/SoftBody/SoftBodyShape.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/SoftBody/SoftBodyShape.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/SoftBody/SoftBodySharedSettings.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/SoftBody/SoftBodySharedSettings.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/StateRecorderImpl.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/StateRecorderImpl.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/MotorcycleController.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/MotorcycleController.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/TrackedVehicleController.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/TrackedVehicleController.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/VehicleAntiRollBar.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/VehicleAntiRollBar.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/VehicleCollisionTester.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/VehicleCollisionTester.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/VehicleConstraint.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/VehicleConstraint.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/VehicleController.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/VehicleController.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/VehicleDifferential.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/VehicleDifferential.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/VehicleEngine.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/VehicleEngine.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/VehicleTrack.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/VehicleTrack.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/VehicleTransmission.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/VehicleTransmission.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/Wheel.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/Wheel.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/WheeledVehicleController.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Physics/Vehicle/WheeledVehicleController.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/RegisterTypes.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/RegisterTypes.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Renderer/DebugRenderer.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Renderer/DebugRenderer.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Renderer/DebugRendererPlayback.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Renderer/DebugRendererPlayback.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Renderer/DebugRendererRecorder.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Renderer/DebugRendererRecorder.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Renderer/DebugRendererSimple.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Renderer/DebugRendererSimple.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Shaders/HairWrapper.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Shaders/HairWrapper.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Shaders/TestComputeWrapper.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Shaders/TestComputeWrapper.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Skeleton/SkeletalAnimation.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Skeleton/SkeletalAnimation.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Skeleton/Skeleton.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Skeleton/Skeleton.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Skeleton/SkeletonMapper.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Skeleton/SkeletonMapper.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Skeleton/SkeletonPose.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/Skeleton/SkeletonPose.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/TriangleSplitter/TriangleSplitter.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/TriangleSplitter/TriangleSplitter.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/TriangleSplitter/TriangleSplitterBinning.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/TriangleSplitter/TriangleSplitterBinning.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/TriangleSplitter/TriangleSplitterMean.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/Jolt.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/Jolt/TriangleSplitter/TriangleSplitterMean.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/JoltViewer.dir/build.make,
+				Libs/Jolt/Build/build/CMakeFiles/JoltViewer.dir/cmake_clean.cmake,
+				Libs/Jolt/Build/build/CMakeFiles/JoltViewer.dir/cmake_pch.hxx.cxx,
+				Libs/Jolt/Build/build/CMakeFiles/JoltViewer.dir/cmake_pch.hxx.pch.d,
+				Libs/Jolt/Build/build/CMakeFiles/JoltViewer.dir/compiler_depend.make,
+				Libs/Jolt/Build/build/CMakeFiles/JoltViewer.dir/depend.make,
+				Libs/Jolt/Build/build/CMakeFiles/JoltViewer.dir/DependInfo.cmake,
+				Libs/Jolt/Build/build/CMakeFiles/JoltViewer.dir/flags.make,
+				Libs/Jolt/Build/build/CMakeFiles/JoltViewer.dir/link.txt,
+				Libs/Jolt/Build/build/CMakeFiles/JoltViewer.dir/progress.make,
+				Libs/Jolt/Build/build/CMakeFiles/JoltViewer.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/JoltViewer/JoltViewer.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/JoltViewer.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/JoltViewer/JoltViewer.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/Makefile.cmake,
+				Libs/Jolt/Build/build/CMakeFiles/Makefile2,
+				Libs/Jolt/Build/build/CMakeFiles/progress.marks,
+				Libs/Jolt/Build/build/CMakeFiles/TargetDirectories.txt,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/build.make,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/cmake_clean_target.cmake,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/cmake_clean.cmake,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/cmake_pch.hxx.cxx,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/cmake_pch.hxx.pch.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/compiler_depend.make,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/depend.make,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/DependInfo.cmake,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/flags.make,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/link.txt,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/progress.make,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Application/Application.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Application/Application.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Application/DebugUI.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Application/DebugUI.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/External/Perlin.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/External/Perlin.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Image/BlitSurface.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Image/BlitSurface.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Image/LoadBMP.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Image/LoadBMP.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Image/LoadTGA.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Image/LoadTGA.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Image/Surface.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Image/Surface.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Image/ZoomImage.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Image/ZoomImage.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Input/MacOS/KeyboardMacOS.mm.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Input/MacOS/KeyboardMacOS.mm.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Input/MacOS/MouseMacOS.mm.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Input/MacOS/MouseMacOS.mm.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/DebugRendererImp.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/DebugRendererImp.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/Font.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/Font.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/MTL/FatalErrorIfFailedMTL.mm.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/MTL/FatalErrorIfFailedMTL.mm.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/MTL/PipelineStateMTL.mm.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/MTL/PipelineStateMTL.mm.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/MTL/RendererMTL.mm.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/MTL/RendererMTL.mm.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/MTL/RenderInstancesMTL.mm.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/MTL/RenderInstancesMTL.mm.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/MTL/RenderPrimitiveMTL.mm.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/MTL/RenderPrimitiveMTL.mm.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/MTL/TextureMTL.mm.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/MTL/TextureMTL.mm.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/Renderer.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/Renderer.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/RenderPrimitive.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/RenderPrimitive.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/VK/FatalErrorIfFailedVK.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/VK/FatalErrorIfFailedVK.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/VK/PipelineStateVK.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/VK/PipelineStateVK.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/VK/RendererVK.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/VK/RendererVK.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/VK/RenderInstancesVK.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/VK/RenderInstancesVK.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/VK/RenderPrimitiveVK.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/VK/RenderPrimitiveVK.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/VK/TextureVK.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Renderer/VK/TextureVK.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIAnimation.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIAnimation.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIAnimationSlide.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIAnimationSlide.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIButton.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIButton.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UICheckBox.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UICheckBox.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIComboBox.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIComboBox.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIElement.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIElement.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIHorizontalStack.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIHorizontalStack.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIImage.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIImage.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIManager.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIManager.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UISlider.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UISlider.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIStaticText.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIStaticText.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UITextButton.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UITextButton.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIVerticalStack.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/UI/UIVerticalStack.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Utils/AssetStream.mm.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Utils/AssetStream.mm.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Utils/CustomMemoryHook.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Utils/CustomMemoryHook.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Utils/Log.mm.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Utils/Log.mm.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Utils/ReadData.cpp.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Utils/ReadData.cpp.o.d,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Window/ApplicationWindowMacOS.mm.o,
+				Libs/Jolt/Build/build/CMakeFiles/TestFramework.dir/Users/sk1bid/Documents/Paloma_Engine/Paloma_Engine/Libs/Jolt/TestFramework/Window/ApplicationWindowMacOS.mm.o.d,
+				Libs/Jolt/Build/build/FontShader.metal.air,
+				Libs/Jolt/Build/build/HairApplyDeltaTransform.air,
+				Libs/Jolt/Build/build/HairApplyDeltaTransform.metal,
+				Libs/Jolt/Build/build/HairApplyDeltaTransform.spv,
+				Libs/Jolt/Build/build/HairApplyGlobalPose.air,
+				Libs/Jolt/Build/build/HairApplyGlobalPose.metal,
+				Libs/Jolt/Build/build/HairApplyGlobalPose.spv,
+				Libs/Jolt/Build/build/HairCalculateCollisionPlanes.air,
+				Libs/Jolt/Build/build/HairCalculateCollisionPlanes.metal,
+				Libs/Jolt/Build/build/HairCalculateCollisionPlanes.spv,
+				Libs/Jolt/Build/build/HairCalculateRenderPositions.air,
+				Libs/Jolt/Build/build/HairCalculateRenderPositions.metal,
+				Libs/Jolt/Build/build/HairCalculateRenderPositions.spv,
+				Libs/Jolt/Build/build/HairGridAccumulate.air,
+				Libs/Jolt/Build/build/HairGridAccumulate.metal,
+				Libs/Jolt/Build/build/HairGridAccumulate.spv,
+				Libs/Jolt/Build/build/HairGridClear.air,
+				Libs/Jolt/Build/build/HairGridClear.metal,
+				Libs/Jolt/Build/build/HairGridClear.spv,
+				Libs/Jolt/Build/build/HairGridNormalize.air,
+				Libs/Jolt/Build/build/HairGridNormalize.metal,
+				Libs/Jolt/Build/build/HairGridNormalize.spv,
+				Libs/Jolt/Build/build/HairIntegrate.air,
+				Libs/Jolt/Build/build/HairIntegrate.metal,
+				Libs/Jolt/Build/build/HairIntegrate.spv,
+				Libs/Jolt/Build/build/HairSkinRoots.air,
+				Libs/Jolt/Build/build/HairSkinRoots.metal,
+				Libs/Jolt/Build/build/HairSkinRoots.spv,
+				Libs/Jolt/Build/build/HairSkinVertices.air,
+				Libs/Jolt/Build/build/HairSkinVertices.metal,
+				Libs/Jolt/Build/build/HairSkinVertices.spv,
+				Libs/Jolt/Build/build/HairTeleport.air,
+				Libs/Jolt/Build/build/HairTeleport.metal,
+				Libs/Jolt/Build/build/HairTeleport.spv,
+				Libs/Jolt/Build/build/HairUpdateRoots.air,
+				Libs/Jolt/Build/build/HairUpdateRoots.metal,
+				Libs/Jolt/Build/build/HairUpdateRoots.spv,
+				Libs/Jolt/Build/build/HairUpdateStrands.air,
+				Libs/Jolt/Build/build/HairUpdateStrands.metal,
+				Libs/Jolt/Build/build/HairUpdateStrands.spv,
+				Libs/Jolt/Build/build/HairUpdateVelocity.air,
+				Libs/Jolt/Build/build/HairUpdateVelocity.metal,
+				Libs/Jolt/Build/build/HairUpdateVelocity.spv,
+				Libs/Jolt/Build/build/HairUpdateVelocityIntegrate.air,
+				Libs/Jolt/Build/build/HairUpdateVelocityIntegrate.metal,
+				Libs/Jolt/Build/build/HairUpdateVelocityIntegrate.spv,
+				Libs/Jolt/Build/build/JoltConfig.cmake,
+				Libs/Jolt/Build/build/JoltViewer.app,
+				Libs/Jolt/Build/build/libJolt.a,
+				Libs/Jolt/Build/build/libTestFramework.a,
+				Libs/Jolt/Build/build/LineShader.metal.air,
+				Libs/Jolt/Build/build/Makefile,
+				Libs/Jolt/Build/build/TestCompute.air,
+				Libs/Jolt/Build/build/TestCompute.metal,
+				Libs/Jolt/Build/build/TestCompute.spv,
+				Libs/Jolt/Build/build/TestCompute2.air,
+				Libs/Jolt/Build/build/TestCompute2.metal,
+				Libs/Jolt/Build/build/TestCompute2.spv,
+				Libs/Jolt/Build/build/TriangleShader.metal.air,
+				Libs/Jolt/Build/build/UIShader.metal.air,
+				Libs/Jolt/Build/cmake_linux_clang_gcc.sh,
+				Libs/Jolt/Build/cmake_linux_emscripten.sh,
+				Libs/Jolt/Build/cmake_linux_mingw.sh,
+				Libs/Jolt/Build/cmake_vs2022_cl_32bit.bat,
+				Libs/Jolt/Build/cmake_vs2022_cl_arm_32bit.bat,
+				Libs/Jolt/Build/cmake_vs2022_cl_arm_ec.bat,
+				Libs/Jolt/Build/cmake_vs2022_cl_arm.bat,
+				Libs/Jolt/Build/cmake_vs2022_cl_cross_platform_deterministic.bat,
+				Libs/Jolt/Build/cmake_vs2022_cl_double.bat,
+				Libs/Jolt/Build/cmake_vs2022_cl_no_object_stream.bat,
+				Libs/Jolt/Build/cmake_vs2022_cl.bat,
+				Libs/Jolt/Build/cmake_vs2022_clang_cross_platform_deterministic.bat,
+				Libs/Jolt/Build/cmake_vs2022_clang_double.bat,
+				Libs/Jolt/Build/cmake_vs2022_clang.bat,
+				Libs/Jolt/Build/cmake_vs2022_uwp_arm.bat,
+				Libs/Jolt/Build/cmake_vs2022_uwp.bat,
+				Libs/Jolt/Build/cmake_vs2026_cl_cross_platform_deterministic.bat,
+				Libs/Jolt/Build/cmake_vs2026_cl_double.bat,
+				Libs/Jolt/Build/cmake_vs2026_cl.bat,
+				Libs/Jolt/Build/cmake_vs2026_clang_cross_platform_deterministic.bat,
+				Libs/Jolt/Build/cmake_vs2026_clang_double.bat,
+				Libs/Jolt/Build/cmake_vs2026_clang.bat,
+				Libs/Jolt/Build/cmake_windows_mingw.sh,
+				Libs/Jolt/Build/cmake_xcode_ios.sh,
+				Libs/Jolt/Build/cmake_xcode_macos.sh,
+				Libs/Jolt/Build/CMakeLists.txt,
+				Libs/Jolt/Build/iOS/JoltViewerInfo.plist,
+				Libs/Jolt/Build/iOS/SamplesInfo.plist,
+				Libs/Jolt/Build/iOS/UnitTestsInfo.plist,
+				Libs/Jolt/Build/macos_install_vulkan_sdk.sh,
+				Libs/Jolt/Build/macOS/icon.icns,
+				"Libs/Jolt/Build/mingw-w64-x86_64.cmake",
+				Libs/Jolt/Build/README.md,
+				Libs/Jolt/Build/ubuntu24_install_vulkan_sdk.sh,
+				Libs/Jolt/ContributorAgreement.md,
+				Libs/Jolt/Docs/APIChanges.md,
+				Libs/Jolt/Docs/Architecture.md,
+				Libs/Jolt/Docs/Images/ActiveEdge.jpg,
+				Libs/Jolt/Docs/Images/ActiveVsInactiveContactNormal.jpg,
+				Libs/Jolt/Docs/Images/CollisionFlow.jpg,
+				Libs/Jolt/Docs/Images/ConvexRadius.jpg,
+				Libs/Jolt/Docs/Images/EllipsoidAABB.png,
+				Libs/Jolt/Docs/Images/GhostCollision.jpg,
+				Libs/Jolt/Docs/Images/LongAndThin.jpg,
+				Libs/Jolt/Docs/Images/MotionQuality.jpg,
+				Libs/Jolt/Docs/Images/MotorDamping.jpg,
+				Libs/Jolt/Docs/Images/MotorFrequency.jpg,
+				Libs/Jolt/Docs/Images/QuadTreeExample.png,
+				Libs/Jolt/Docs/Images/ShapeCenterOfMass.jpg,
+				Libs/Jolt/Docs/Images/SimulationIsland.jpg,
+				Libs/Jolt/Docs/Images/SoftBodySkinnedConstraint.jpg,
+				Libs/Jolt/Docs/Logo.png,
+				Libs/Jolt/Docs/LogoDark.png,
+				Libs/Jolt/Docs/LogoSmall.png,
+				Libs/Jolt/Docs/PerformanceTest.md,
+				Libs/Jolt/Docs/PhysicsSystemUpdate.drawio,
+				Libs/Jolt/Docs/PhysicsSystemUpdate.svg,
+				Libs/Jolt/Docs/ProjectsUsingJolt.md,
+				Libs/Jolt/Docs/ReleaseNotes.md,
+				Libs/Jolt/Docs/Samples.md,
+				Libs/Jolt/Docs/SwingTwistConstraint.png,
+				Libs/Jolt/Doxyfile,
+				Libs/Jolt/HelloWorld/HelloWorld.cmake,
+				Libs/Jolt/HelloWorld/HelloWorld.cpp,
+				Libs/Jolt/Jolt/AABBTree/AABBTreeBuilder.cpp,
+				Libs/Jolt/Jolt/Compute/ComputeSystem.cpp,
+				Libs/Jolt/Jolt/Compute/CPU/ComputeBufferCPU.cpp,
+				Libs/Jolt/Jolt/Compute/CPU/ComputeQueueCPU.cpp,
+				Libs/Jolt/Jolt/Compute/CPU/ComputeSystemCPU.cpp,
+				Libs/Jolt/Jolt/Compute/DX12/ComputeBufferDX12.cpp,
+				Libs/Jolt/Jolt/Compute/DX12/ComputeQueueDX12.cpp,
+				Libs/Jolt/Jolt/Compute/DX12/ComputeSystemDX12.cpp,
+				Libs/Jolt/Jolt/Compute/DX12/ComputeSystemDX12Impl.cpp,
+				Libs/Jolt/Jolt/Compute/MTL/ComputeBufferMTL.mm,
+				Libs/Jolt/Jolt/Compute/MTL/ComputeQueueMTL.mm,
+				Libs/Jolt/Jolt/Compute/MTL/ComputeShaderMTL.mm,
+				Libs/Jolt/Jolt/Compute/MTL/ComputeSystemMTL.mm,
+				Libs/Jolt/Jolt/Compute/MTL/ComputeSystemMTLImpl.mm,
+				Libs/Jolt/Jolt/Compute/VK/ComputeBufferVK.cpp,
+				Libs/Jolt/Jolt/Compute/VK/ComputeQueueVK.cpp,
+				Libs/Jolt/Jolt/Compute/VK/ComputeShaderVK.cpp,
+				Libs/Jolt/Jolt/Compute/VK/ComputeSystemVK.cpp,
+				Libs/Jolt/Jolt/Compute/VK/ComputeSystemVKImpl.cpp,
+				Libs/Jolt/Jolt/Compute/VK/ComputeSystemVKWithAllocator.cpp,
+				Libs/Jolt/Jolt/Core/Color.cpp,
+				Libs/Jolt/Jolt/Core/Factory.cpp,
+				Libs/Jolt/Jolt/Core/FixedSizeFreeList.inl,
+				Libs/Jolt/Jolt/Core/IssueReporting.cpp,
+				Libs/Jolt/Jolt/Core/JobSystem.inl,
+				Libs/Jolt/Jolt/Core/JobSystemSingleThreaded.cpp,
+				Libs/Jolt/Jolt/Core/JobSystemThreadPool.cpp,
+				Libs/Jolt/Jolt/Core/JobSystemWithBarrier.cpp,
+				Libs/Jolt/Jolt/Core/LinearCurve.cpp,
+				Libs/Jolt/Jolt/Core/LockFreeHashMap.inl,
+				Libs/Jolt/Jolt/Core/Memory.cpp,
+				Libs/Jolt/Jolt/Core/Profiler.cpp,
+				Libs/Jolt/Jolt/Core/Profiler.inl,
+				Libs/Jolt/Jolt/Core/RTTI.cpp,
+				Libs/Jolt/Jolt/Core/Semaphore.cpp,
+				Libs/Jolt/Jolt/Core/StringTools.cpp,
+				Libs/Jolt/Jolt/Core/TickCounter.cpp,
+				Libs/Jolt/Jolt/Geometry/ConvexHullBuilder.cpp,
+				Libs/Jolt/Jolt/Geometry/ConvexHullBuilder2D.cpp,
+				Libs/Jolt/Jolt/Geometry/Indexify.cpp,
+				Libs/Jolt/Jolt/Geometry/OrientedBox.cpp,
+				Libs/Jolt/Jolt/Jolt.cmake,
+				Libs/Jolt/Jolt/Jolt.natvis,
+				Libs/Jolt/Jolt/Math/BVec16.inl,
+				Libs/Jolt/Jolt/Math/DMat44.inl,
+				Libs/Jolt/Jolt/Math/DVec3.inl,
+				Libs/Jolt/Jolt/Math/Mat44.inl,
+				Libs/Jolt/Jolt/Math/Quat.inl,
+				Libs/Jolt/Jolt/Math/UVec4.inl,
+				Libs/Jolt/Jolt/Math/Vec3.cpp,
+				Libs/Jolt/Jolt/Math/Vec3.inl,
+				Libs/Jolt/Jolt/Math/Vec4.inl,
+				Libs/Jolt/Jolt/ObjectStream/ObjectStream.cpp,
+				Libs/Jolt/Jolt/ObjectStream/ObjectStreamBinaryIn.cpp,
+				Libs/Jolt/Jolt/ObjectStream/ObjectStreamBinaryOut.cpp,
+				Libs/Jolt/Jolt/ObjectStream/ObjectStreamIn.cpp,
+				Libs/Jolt/Jolt/ObjectStream/ObjectStreamOut.cpp,
+				Libs/Jolt/Jolt/ObjectStream/ObjectStreamTextIn.cpp,
+				Libs/Jolt/Jolt/ObjectStream/ObjectStreamTextOut.cpp,
+				Libs/Jolt/Jolt/ObjectStream/SerializableObject.cpp,
+				Libs/Jolt/Jolt/ObjectStream/TypeDeclarations.cpp,
+				Libs/Jolt/Jolt/Physics/Body/Body.cpp,
+				Libs/Jolt/Jolt/Physics/Body/Body.inl,
+				Libs/Jolt/Jolt/Physics/Body/BodyCreationSettings.cpp,
+				Libs/Jolt/Jolt/Physics/Body/BodyInterface.cpp,
+				Libs/Jolt/Jolt/Physics/Body/MassProperties.cpp,
+				Libs/Jolt/Jolt/Physics/Body/MotionProperties.cpp,
+				Libs/Jolt/Jolt/Physics/Body/MotionProperties.inl,
+				Libs/Jolt/Jolt/Physics/Character/Character.cpp,
+				Libs/Jolt/Jolt/Physics/Character/CharacterBase.cpp,
+				Libs/Jolt/Jolt/Physics/Character/CharacterVirtual.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/BroadPhase/BroadPhase.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/BroadPhase/BroadPhaseBruteForce.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/BroadPhase/BroadPhaseQuadTree.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/BroadPhase/QuadTree.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/CastConvexVsTriangles.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/CastSphereVsTriangles.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/CollideConvexVsTriangles.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/CollideSphereVsTriangles.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/CollisionDispatch.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/CollisionGroup.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/EstimateCollisionResponse.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/GroupFilter.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/GroupFilterTable.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/ManifoldBetweenTwoFaces.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/NarrowPhaseQuery.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/NarrowPhaseStats.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/PhysicsMaterial.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/PhysicsMaterialSimple.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/BoxShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/CapsuleShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/CompoundShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/ConvexHullShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/ConvexShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/CylinderShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/DecoratedShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/EmptyShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/HeightFieldShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/MeshShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/MutableCompoundShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/OffsetCenterOfMassShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/PlaneShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/RotatedTranslatedShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/ScaledShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/Shape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/SphereShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/StaticCompoundShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/TaperedCapsuleShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/TaperedCapsuleShape.gliffy,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/TaperedCylinderShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/Shape/TriangleShape.cpp,
+				Libs/Jolt/Jolt/Physics/Collision/TransformedShape.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/ConeConstraint.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/Constraint.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/ConstraintManager.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/ContactConstraintManager.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/DistanceConstraint.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/FixedConstraint.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/GearConstraint.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/HingeConstraint.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/MotorSettings.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/PathConstraint.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/PathConstraintPath.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/PathConstraintPathHermite.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/PointConstraint.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/PulleyConstraint.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/RackAndPinionConstraint.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/SixDOFConstraint.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/SliderConstraint.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/SpringSettings.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/SwingTwistConstraint.cpp,
+				Libs/Jolt/Jolt/Physics/Constraints/TwoBodyConstraint.cpp,
+				Libs/Jolt/Jolt/Physics/DeterminismLog.cpp,
+				Libs/Jolt/Jolt/Physics/Hair/Hair.cpp,
+				Libs/Jolt/Jolt/Physics/Hair/HairSettings.cpp,
+				Libs/Jolt/Jolt/Physics/Hair/HairShaders.cpp,
+				Libs/Jolt/Jolt/Physics/IslandBuilder.cpp,
+				Libs/Jolt/Jolt/Physics/LargeIslandSplitter.cpp,
+				Libs/Jolt/Jolt/Physics/PhysicsScene.cpp,
+				Libs/Jolt/Jolt/Physics/PhysicsSystem.cpp,
+				Libs/Jolt/Jolt/Physics/PhysicsUpdateContext.cpp,
+				Libs/Jolt/Jolt/Physics/Ragdoll/Ragdoll.cpp,
+				Libs/Jolt/Jolt/Physics/SoftBody/SoftBodyCreationSettings.cpp,
+				Libs/Jolt/Jolt/Physics/SoftBody/SoftBodyMotionProperties.cpp,
+				Libs/Jolt/Jolt/Physics/SoftBody/SoftBodyShape.cpp,
+				Libs/Jolt/Jolt/Physics/SoftBody/SoftBodySharedSettings.cpp,
+				Libs/Jolt/Jolt/Physics/StateRecorderImpl.cpp,
+				Libs/Jolt/Jolt/Physics/Vehicle/MotorcycleController.cpp,
+				Libs/Jolt/Jolt/Physics/Vehicle/TrackedVehicleController.cpp,
+				Libs/Jolt/Jolt/Physics/Vehicle/VehicleAntiRollBar.cpp,
+				Libs/Jolt/Jolt/Physics/Vehicle/VehicleCollisionTester.cpp,
+				Libs/Jolt/Jolt/Physics/Vehicle/VehicleConstraint.cpp,
+				Libs/Jolt/Jolt/Physics/Vehicle/VehicleController.cpp,
+				Libs/Jolt/Jolt/Physics/Vehicle/VehicleDifferential.cpp,
+				Libs/Jolt/Jolt/Physics/Vehicle/VehicleEngine.cpp,
+				Libs/Jolt/Jolt/Physics/Vehicle/VehicleTrack.cpp,
+				Libs/Jolt/Jolt/Physics/Vehicle/VehicleTransmission.cpp,
+				Libs/Jolt/Jolt/Physics/Vehicle/Wheel.cpp,
+				Libs/Jolt/Jolt/Physics/Vehicle/WheeledVehicleController.cpp,
+				Libs/Jolt/Jolt/RegisterTypes.cpp,
+				Libs/Jolt/Jolt/Renderer/DebugRendererPlayback.cpp,
+				Libs/Jolt/Jolt/Renderer/DebugRendererRecorder.cpp,
+				Libs/Jolt/Jolt/Shaders/HairApplyDeltaTransform.hlsl,
+				Libs/Jolt/Jolt/Shaders/HairApplyDeltaTransform.spv,
+				Libs/Jolt/Jolt/Shaders/HairApplyGlobalPose.hlsl,
+				Libs/Jolt/Jolt/Shaders/HairApplyGlobalPose.spv,
+				Libs/Jolt/Jolt/Shaders/HairCalculateCollisionPlanes.hlsl,
+				Libs/Jolt/Jolt/Shaders/HairCalculateCollisionPlanes.spv,
+				Libs/Jolt/Jolt/Shaders/HairCalculateRenderPositions.hlsl,
+				Libs/Jolt/Jolt/Shaders/HairCalculateRenderPositions.spv,
+				Libs/Jolt/Jolt/Shaders/HairGridAccumulate.hlsl,
+				Libs/Jolt/Jolt/Shaders/HairGridAccumulate.spv,
+				Libs/Jolt/Jolt/Shaders/HairGridClear.hlsl,
+				Libs/Jolt/Jolt/Shaders/HairGridClear.spv,
+				Libs/Jolt/Jolt/Shaders/HairGridNormalize.hlsl,
+				Libs/Jolt/Jolt/Shaders/HairGridNormalize.spv,
+				Libs/Jolt/Jolt/Shaders/HairIntegrate.hlsl,
+				Libs/Jolt/Jolt/Shaders/HairIntegrate.spv,
+				Libs/Jolt/Jolt/Shaders/HairSkinRoots.hlsl,
+				Libs/Jolt/Jolt/Shaders/HairSkinRoots.spv,
+				Libs/Jolt/Jolt/Shaders/HairSkinVertices.hlsl,
+				Libs/Jolt/Jolt/Shaders/HairSkinVertices.spv,
+				Libs/Jolt/Jolt/Shaders/HairTeleport.hlsl,
+				Libs/Jolt/Jolt/Shaders/HairTeleport.spv,
+				Libs/Jolt/Jolt/Shaders/HairUpdateRoots.hlsl,
+				Libs/Jolt/Jolt/Shaders/HairUpdateRoots.spv,
+				Libs/Jolt/Jolt/Shaders/HairUpdateStrands.hlsl,
+				Libs/Jolt/Jolt/Shaders/HairUpdateStrands.spv,
+				Libs/Jolt/Jolt/Shaders/HairUpdateVelocity.hlsl,
+				Libs/Jolt/Jolt/Shaders/HairUpdateVelocity.spv,
+				Libs/Jolt/Jolt/Shaders/HairUpdateVelocityIntegrate.hlsl,
+				Libs/Jolt/Jolt/Shaders/HairUpdateVelocityIntegrate.spv,
+				Libs/Jolt/Jolt/Shaders/HairWrapper.cpp,
+				Libs/Jolt/Jolt/Shaders/Jolt.metallib,
+				Libs/Jolt/Jolt/Shaders/TestCompute.hlsl,
+				Libs/Jolt/Jolt/Shaders/TestCompute.spv,
+				Libs/Jolt/Jolt/Shaders/TestCompute2.hlsl,
+				Libs/Jolt/Jolt/Shaders/TestCompute2.spv,
+				Libs/Jolt/Jolt/Shaders/TestComputeWrapper.cpp,
+				Libs/Jolt/Jolt/Skeleton/SkeletalAnimation.cpp,
+				Libs/Jolt/Jolt/Skeleton/Skeleton.cpp,
+				Libs/Jolt/Jolt/Skeleton/SkeletonMapper.cpp,
+				Libs/Jolt/Jolt/Skeleton/SkeletonPose.cpp,
+				Libs/Jolt/Jolt/TriangleSplitter/TriangleSplitter.cpp,
+				Libs/Jolt/Jolt/TriangleSplitter/TriangleSplitterBinning.cpp,
+				Libs/Jolt/Jolt/TriangleSplitter/TriangleSplitterMean.cpp,
+				Libs/Jolt/JoltViewer/JoltViewer.cmake,
+				Libs/Jolt/JoltViewer/JoltViewer.cpp,
+				Libs/Jolt/LICENSE,
+				Libs/Jolt/PerformanceTest/PerformanceTest.cmake,
+				Libs/Jolt/PerformanceTest/PerformanceTest.cpp,
+				Libs/Jolt/README.md,
+				Libs/Jolt/run_doxygen.bat,
+				Libs/Jolt/Samples/Samples.cmake,
+				Libs/Jolt/Samples/SamplesApp.cpp,
+				Libs/Jolt/Samples/Tests/BroadPhase/BroadPhaseCastRayTest.cpp,
+				Libs/Jolt/Samples/Tests/BroadPhase/BroadPhaseInsertionTest.cpp,
+				Libs/Jolt/Samples/Tests/BroadPhase/BroadPhaseTest.cpp,
+				Libs/Jolt/Samples/Tests/Character/CharacterBaseTest.cpp,
+				Libs/Jolt/Samples/Tests/Character/CharacterPlanetTest.cpp,
+				Libs/Jolt/Samples/Tests/Character/CharacterSpaceShipTest.cpp,
+				Libs/Jolt/Samples/Tests/Character/CharacterTest.cpp,
+				Libs/Jolt/Samples/Tests/Character/CharacterVirtualTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/ConeConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/ConstraintPriorityTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/ConstraintSingularityTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/ConstraintVsCOMChangeTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/DistanceConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/FixedConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/GearConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/HingeConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/PathConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/PointConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/PoweredHingeConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/PoweredSliderConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/PoweredSwingTwistConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/PulleyConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/RackAndPinionConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/SixDOFConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/SliderConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/SpringTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/SwingTwistConstraintFrictionTest.cpp,
+				Libs/Jolt/Samples/Tests/Constraints/SwingTwistConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/ConvexCollision/CapsuleVsBoxTest.cpp,
+				Libs/Jolt/Samples/Tests/ConvexCollision/ClosestPointTest.cpp,
+				Libs/Jolt/Samples/Tests/ConvexCollision/ConvexHullShrinkTest.cpp,
+				Libs/Jolt/Samples/Tests/ConvexCollision/ConvexHullTest.cpp,
+				Libs/Jolt/Samples/Tests/ConvexCollision/EPATest.cpp,
+				Libs/Jolt/Samples/Tests/ConvexCollision/InteractivePairsTest.cpp,
+				Libs/Jolt/Samples/Tests/ConvexCollision/RandomRayTest.cpp,
+				Libs/Jolt/Samples/Tests/General/ActivateDuringUpdateTest.cpp,
+				Libs/Jolt/Samples/Tests/General/ActiveEdgesTest.cpp,
+				Libs/Jolt/Samples/Tests/General/AllowedDOFsTest.cpp,
+				Libs/Jolt/Samples/Tests/General/BigVsSmallTest.cpp,
+				Libs/Jolt/Samples/Tests/General/CenterOfMassTest.cpp,
+				Libs/Jolt/Samples/Tests/General/ChangeMotionQualityTest.cpp,
+				Libs/Jolt/Samples/Tests/General/ChangeMotionTypeTest.cpp,
+				Libs/Jolt/Samples/Tests/General/ChangeObjectLayerTest.cpp,
+				Libs/Jolt/Samples/Tests/General/ChangeShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/General/ContactListenerTest.cpp,
+				Libs/Jolt/Samples/Tests/General/ContactManifoldTest.cpp,
+				Libs/Jolt/Samples/Tests/General/ConveyorBeltTest.cpp,
+				Libs/Jolt/Samples/Tests/General/DampingTest.cpp,
+				Libs/Jolt/Samples/Tests/General/DynamicMeshTest.cpp,
+				Libs/Jolt/Samples/Tests/General/EnhancedInternalEdgeRemovalTest.cpp,
+				Libs/Jolt/Samples/Tests/General/FrictionPerTriangleTest.cpp,
+				Libs/Jolt/Samples/Tests/General/FrictionTest.cpp,
+				Libs/Jolt/Samples/Tests/General/FunnelTest.cpp,
+				Libs/Jolt/Samples/Tests/General/GravityFactorTest.cpp,
+				Libs/Jolt/Samples/Tests/General/GyroscopicForceTest.cpp,
+				Libs/Jolt/Samples/Tests/General/HeavyOnLightTest.cpp,
+				Libs/Jolt/Samples/Tests/General/HighSpeedTest.cpp,
+				Libs/Jolt/Samples/Tests/General/IslandTest.cpp,
+				Libs/Jolt/Samples/Tests/General/KinematicTest.cpp,
+				Libs/Jolt/Samples/Tests/General/LoadSaveBinaryTest.cpp,
+				Libs/Jolt/Samples/Tests/General/LoadSaveSceneTest.cpp,
+				Libs/Jolt/Samples/Tests/General/ManifoldReductionTest.cpp,
+				Libs/Jolt/Samples/Tests/General/ModifyMassTest.cpp,
+				Libs/Jolt/Samples/Tests/General/MultithreadedTest.cpp,
+				Libs/Jolt/Samples/Tests/General/PyramidTest.cpp,
+				Libs/Jolt/Samples/Tests/General/RestitutionTest.cpp,
+				Libs/Jolt/Samples/Tests/General/SensorTest.cpp,
+				Libs/Jolt/Samples/Tests/General/ShapeFilterTest.cpp,
+				Libs/Jolt/Samples/Tests/General/SimCollideBodyVsBodyTest.cpp,
+				Libs/Jolt/Samples/Tests/General/SimpleTest.cpp,
+				Libs/Jolt/Samples/Tests/General/SimShapeFilterTest.cpp,
+				Libs/Jolt/Samples/Tests/General/StackTest.cpp,
+				Libs/Jolt/Samples/Tests/General/TwoDFunnelTest.cpp,
+				Libs/Jolt/Samples/Tests/General/WallTest.cpp,
+				Libs/Jolt/Samples/Tests/Hair/HairCollisionTest.cpp,
+				Libs/Jolt/Samples/Tests/Hair/HairGravityPreloadTest.cpp,
+				Libs/Jolt/Samples/Tests/Hair/HairTest.cpp,
+				Libs/Jolt/Samples/Tests/Rig/BigWorldTest.cpp,
+				Libs/Jolt/Samples/Tests/Rig/CreateRigTest.cpp,
+				Libs/Jolt/Samples/Tests/Rig/KinematicRigTest.cpp,
+				Libs/Jolt/Samples/Tests/Rig/LoadRigTest.cpp,
+				Libs/Jolt/Samples/Tests/Rig/LoadSaveBinaryRigTest.cpp,
+				Libs/Jolt/Samples/Tests/Rig/LoadSaveRigTest.cpp,
+				Libs/Jolt/Samples/Tests/Rig/PoweredRigTest.cpp,
+				Libs/Jolt/Samples/Tests/Rig/RigPileTest.cpp,
+				Libs/Jolt/Samples/Tests/Rig/SkeletonMapperTest.cpp,
+				Libs/Jolt/Samples/Tests/Rig/SoftKeyframedRigTest.cpp,
+				Libs/Jolt/Samples/Tests/ScaledShapes/DynamicScaledShape.cpp,
+				Libs/Jolt/Samples/Tests/ScaledShapes/ScaledBoxShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/ScaledShapes/ScaledCapsuleShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/ScaledShapes/ScaledConvexHullShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/ScaledShapes/ScaledCylinderShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/ScaledShapes/ScaledHeightFieldShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/ScaledShapes/ScaledMeshShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/ScaledShapes/ScaledMutableCompoundShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/ScaledShapes/ScaledOffsetCenterOfMassShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/ScaledShapes/ScaledPlaneShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/ScaledShapes/ScaledSphereShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/ScaledShapes/ScaledStaticCompoundShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/ScaledShapes/ScaledTaperedCapsuleShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/ScaledShapes/ScaledTaperedCylinderShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/ScaledShapes/ScaledTriangleShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/Shapes/BoxShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/Shapes/CapsuleShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/Shapes/ConvexHullShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/Shapes/CylinderShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/Shapes/DeformedHeightFieldShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/Shapes/EmptyShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/Shapes/HeightFieldShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/Shapes/MeshShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/Shapes/MeshShapeUserDataTest.cpp,
+				Libs/Jolt/Samples/Tests/Shapes/MutableCompoundShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/Shapes/OffsetCenterOfMassShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/Shapes/PlaneShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/Shapes/RotatedTranslatedShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/Shapes/SphereShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/Shapes/StaticCompoundShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/Shapes/TaperedCapsuleShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/Shapes/TaperedCylinderShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/Shapes/TriangleShapeTest.cpp,
+				Libs/Jolt/Samples/Tests/SoftBody/SoftBodyBendConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/SoftBody/SoftBodyContactListenerTest.cpp,
+				Libs/Jolt/Samples/Tests/SoftBody/SoftBodyCosseratRodConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/SoftBody/SoftBodyCustomUpdateTest.cpp,
+				Libs/Jolt/Samples/Tests/SoftBody/SoftBodyForceTest.cpp,
+				Libs/Jolt/Samples/Tests/SoftBody/SoftBodyFrictionTest.cpp,
+				Libs/Jolt/Samples/Tests/SoftBody/SoftBodyGravityFactorTest.cpp,
+				Libs/Jolt/Samples/Tests/SoftBody/SoftBodyKinematicTest.cpp,
+				Libs/Jolt/Samples/Tests/SoftBody/SoftBodyLRAConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/SoftBody/SoftBodyPressureTest.cpp,
+				Libs/Jolt/Samples/Tests/SoftBody/SoftBodyRestitutionTest.cpp,
+				Libs/Jolt/Samples/Tests/SoftBody/SoftBodySensorTest.cpp,
+				Libs/Jolt/Samples/Tests/SoftBody/SoftBodyShapesTest.cpp,
+				Libs/Jolt/Samples/Tests/SoftBody/SoftBodySkinnedConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/SoftBody/SoftBodyStressTest.cpp,
+				Libs/Jolt/Samples/Tests/SoftBody/SoftBodyUpdatePositionTest.cpp,
+				Libs/Jolt/Samples/Tests/SoftBody/SoftBodyVertexRadiusTest.cpp,
+				Libs/Jolt/Samples/Tests/SoftBody/SoftBodyVsFastMovingTest.cpp,
+				Libs/Jolt/Samples/Tests/Test.cpp,
+				Libs/Jolt/Samples/Tests/Tools/LoadSnapshotTest.cpp,
+				Libs/Jolt/Samples/Tests/Vehicle/MotorcycleTest.cpp,
+				Libs/Jolt/Samples/Tests/Vehicle/TankTest.cpp,
+				Libs/Jolt/Samples/Tests/Vehicle/VehicleConstraintTest.cpp,
+				Libs/Jolt/Samples/Tests/Vehicle/VehicleSixDOFTest.cpp,
+				Libs/Jolt/Samples/Tests/Vehicle/VehicleStressTest.cpp,
+				Libs/Jolt/Samples/Tests/Vehicle/VehicleTest.cpp,
+				Libs/Jolt/Samples/Tests/Water/BoatTest.cpp,
+				Libs/Jolt/Samples/Tests/Water/WaterShapeTest.cpp,
+				Libs/Jolt/Samples/Utils/ContactListenerImpl.cpp,
+				Libs/Jolt/Samples/Utils/RagdollLoader.cpp,
+				Libs/Jolt/Samples/Utils/ShapeCreator.cpp,
+				Libs/Jolt/Samples/Utils/SoftBodyCreator.cpp,
+				"Libs/Jolt/sonar-project.properties",
+				Libs/Jolt/TestFramework/Application/Application.cpp,
+				Libs/Jolt/TestFramework/Application/DebugUI.cpp,
+				Libs/Jolt/TestFramework/External/Perlin.cpp,
+				Libs/Jolt/TestFramework/Image/BlitSurface.cpp,
+				Libs/Jolt/TestFramework/Image/LoadBMP.cpp,
+				Libs/Jolt/TestFramework/Image/LoadTGA.cpp,
+				Libs/Jolt/TestFramework/Image/Surface.cpp,
+				Libs/Jolt/TestFramework/Image/ZoomImage.cpp,
+				Libs/Jolt/TestFramework/Input/Linux/KeyboardLinux.cpp,
+				Libs/Jolt/TestFramework/Input/Linux/MouseLinux.cpp,
+				Libs/Jolt/TestFramework/Input/MacOS/KeyboardMacOS.mm,
+				Libs/Jolt/TestFramework/Input/MacOS/MouseMacOS.mm,
+				Libs/Jolt/TestFramework/Input/Win/KeyboardWin.cpp,
+				Libs/Jolt/TestFramework/Input/Win/MouseWin.cpp,
+				Libs/Jolt/TestFramework/Renderer/DebugRendererImp.cpp,
+				Libs/Jolt/TestFramework/Renderer/DX12/FatalErrorIfFailedDX12.cpp,
+				Libs/Jolt/TestFramework/Renderer/DX12/PipelineStateDX12.cpp,
+				Libs/Jolt/TestFramework/Renderer/DX12/RendererDX12.cpp,
+				Libs/Jolt/TestFramework/Renderer/DX12/RenderInstancesDX12.cpp,
+				Libs/Jolt/TestFramework/Renderer/DX12/RenderPrimitiveDX12.cpp,
+				Libs/Jolt/TestFramework/Renderer/DX12/TextureDX12.cpp,
+				Libs/Jolt/TestFramework/Renderer/Font.cpp,
+				Libs/Jolt/TestFramework/Renderer/MTL/FatalErrorIfFailedMTL.mm,
+				Libs/Jolt/TestFramework/Renderer/MTL/PipelineStateMTL.mm,
+				Libs/Jolt/TestFramework/Renderer/MTL/RendererMTL.mm,
+				Libs/Jolt/TestFramework/Renderer/MTL/RenderInstancesMTL.mm,
+				Libs/Jolt/TestFramework/Renderer/MTL/RenderPrimitiveMTL.mm,
+				Libs/Jolt/TestFramework/Renderer/MTL/TextureMTL.mm,
+				Libs/Jolt/TestFramework/Renderer/Renderer.cpp,
+				Libs/Jolt/TestFramework/Renderer/RenderPrimitive.cpp,
+				Libs/Jolt/TestFramework/Renderer/VK/FatalErrorIfFailedVK.cpp,
+				Libs/Jolt/TestFramework/Renderer/VK/PipelineStateVK.cpp,
+				Libs/Jolt/TestFramework/Renderer/VK/RendererVK.cpp,
+				Libs/Jolt/TestFramework/Renderer/VK/RenderInstancesVK.cpp,
+				Libs/Jolt/TestFramework/Renderer/VK/RenderPrimitiveVK.cpp,
+				Libs/Jolt/TestFramework/Renderer/VK/TextureVK.cpp,
+				Libs/Jolt/TestFramework/TestFramework.cmake,
+				Libs/Jolt/TestFramework/UI/UIAnimation.cpp,
+				Libs/Jolt/TestFramework/UI/UIAnimationSlide.cpp,
+				Libs/Jolt/TestFramework/UI/UIButton.cpp,
+				Libs/Jolt/TestFramework/UI/UICheckBox.cpp,
+				Libs/Jolt/TestFramework/UI/UIComboBox.cpp,
+				Libs/Jolt/TestFramework/UI/UIElement.cpp,
+				Libs/Jolt/TestFramework/UI/UIHorizontalStack.cpp,
+				Libs/Jolt/TestFramework/UI/UIImage.cpp,
+				Libs/Jolt/TestFramework/UI/UIManager.cpp,
+				Libs/Jolt/TestFramework/UI/UISlider.cpp,
+				Libs/Jolt/TestFramework/UI/UIStaticText.cpp,
+				Libs/Jolt/TestFramework/UI/UITextButton.cpp,
+				Libs/Jolt/TestFramework/UI/UIVerticalStack.cpp,
+				Libs/Jolt/TestFramework/Utils/AssetStream.cpp,
+				Libs/Jolt/TestFramework/Utils/AssetStream.mm,
+				Libs/Jolt/TestFramework/Utils/CustomMemoryHook.cpp,
+				Libs/Jolt/TestFramework/Utils/Log.cpp,
+				Libs/Jolt/TestFramework/Utils/Log.mm,
+				Libs/Jolt/TestFramework/Utils/ReadData.cpp,
+				Libs/Jolt/TestFramework/Window/ApplicationWindowLinux.cpp,
+				Libs/Jolt/TestFramework/Window/ApplicationWindowMacOS.mm,
+				Libs/Jolt/TestFramework/Window/ApplicationWindowWin.cpp,
+				Libs/Jolt/UnitTests/Compute/ComputeTests.cpp,
+				Libs/Jolt/UnitTests/Core/ArrayTest.cpp,
+				Libs/Jolt/UnitTests/Core/BinaryHeapTest.cpp,
+				Libs/Jolt/UnitTests/Core/FPFlushDenormalsTest.cpp,
+				Libs/Jolt/UnitTests/Core/HashCombineTest.cpp,
+				Libs/Jolt/UnitTests/Core/InsertionSortTest.cpp,
+				Libs/Jolt/UnitTests/Core/JobSystemTest.cpp,
+				Libs/Jolt/UnitTests/Core/LinearCurveTest.cpp,
+				Libs/Jolt/UnitTests/Core/PreciseMathTest.cpp,
+				Libs/Jolt/UnitTests/Core/QuickSortTest.cpp,
+				Libs/Jolt/UnitTests/Core/ScopeExitTest.cpp,
+				Libs/Jolt/UnitTests/Core/STLLocalAllocatorTest.cpp,
+				Libs/Jolt/UnitTests/Core/StringToolsTest.cpp,
+				Libs/Jolt/UnitTests/Core/UnorderedMapTest.cpp,
+				Libs/Jolt/UnitTests/Core/UnorderedSetTest.cpp,
+				Libs/Jolt/UnitTests/Geometry/ClosestPointTests.cpp,
+				Libs/Jolt/UnitTests/Geometry/ConvexHullBuilderTest.cpp,
+				Libs/Jolt/UnitTests/Geometry/EllipseTest.cpp,
+				Libs/Jolt/UnitTests/Geometry/EPATests.cpp,
+				Libs/Jolt/UnitTests/Geometry/GJKTests.cpp,
+				Libs/Jolt/UnitTests/Geometry/PlaneTests.cpp,
+				Libs/Jolt/UnitTests/Geometry/RayAABoxTests.cpp,
+				Libs/Jolt/UnitTests/Math/BVec16Tests.cpp,
+				Libs/Jolt/UnitTests/Math/DMat44Tests.cpp,
+				Libs/Jolt/UnitTests/Math/DVec3Tests.cpp,
+				Libs/Jolt/UnitTests/Math/EigenValueSymmetricTests.cpp,
+				Libs/Jolt/UnitTests/Math/HalfFloatTests.cpp,
+				Libs/Jolt/UnitTests/Math/Mat44Tests.cpp,
+				Libs/Jolt/UnitTests/Math/MathTests.cpp,
+				Libs/Jolt/UnitTests/Math/MatrixTests.cpp,
+				Libs/Jolt/UnitTests/Math/QuatTests.cpp,
+				Libs/Jolt/UnitTests/Math/TrigonometryTests.cpp,
+				Libs/Jolt/UnitTests/Math/UVec4Tests.cpp,
+				Libs/Jolt/UnitTests/Math/Vec3Tests.cpp,
+				Libs/Jolt/UnitTests/Math/Vec4Tests.cpp,
+				Libs/Jolt/UnitTests/Math/VectorTests.cpp,
+				Libs/Jolt/UnitTests/ObjectStream/ObjectStreamTest.cpp,
+				Libs/Jolt/UnitTests/Physics/ActiveEdgesTests.cpp,
+				Libs/Jolt/UnitTests/Physics/BroadPhaseTests.cpp,
+				Libs/Jolt/UnitTests/Physics/CastShapeTests.cpp,
+				Libs/Jolt/UnitTests/Physics/CharacterVirtualTests.cpp,
+				Libs/Jolt/UnitTests/Physics/CollidePointTests.cpp,
+				Libs/Jolt/UnitTests/Physics/CollideShapeTests.cpp,
+				Libs/Jolt/UnitTests/Physics/CollisionGroupTests.cpp,
+				Libs/Jolt/UnitTests/Physics/ContactListenerTests.cpp,
+				Libs/Jolt/UnitTests/Physics/ConvexVsTrianglesTest.cpp,
+				Libs/Jolt/UnitTests/Physics/DistanceConstraintTests.cpp,
+				Libs/Jolt/UnitTests/Physics/EstimateCollisionResponseTest.cpp,
+				Libs/Jolt/UnitTests/Physics/HeightFieldShapeTests.cpp,
+				Libs/Jolt/UnitTests/Physics/HingeConstraintTests.cpp,
+				Libs/Jolt/UnitTests/Physics/MotionQualityLinearCastTests.cpp,
+				Libs/Jolt/UnitTests/Physics/MutableCompoundShapeTests.cpp,
+				Libs/Jolt/UnitTests/Physics/ObjectLayerPairFilterMaskTests.cpp,
+				Libs/Jolt/UnitTests/Physics/ObjectLayerPairFilterTableTests.cpp,
+				Libs/Jolt/UnitTests/Physics/OffsetCenterOfMassShapeTests.cpp,
+				Libs/Jolt/UnitTests/Physics/PathConstraintTests.cpp,
+				Libs/Jolt/UnitTests/Physics/PhysicsDeterminismTests.cpp,
+				Libs/Jolt/UnitTests/Physics/PhysicsStepListenerTests.cpp,
+				Libs/Jolt/UnitTests/Physics/PhysicsTests.cpp,
+				Libs/Jolt/UnitTests/Physics/RayShapeTests.cpp,
+				Libs/Jolt/UnitTests/Physics/SensorTests.cpp,
+				Libs/Jolt/UnitTests/Physics/ShapeFilterTests.cpp,
+				Libs/Jolt/UnitTests/Physics/ShapeTests.cpp,
+				Libs/Jolt/UnitTests/Physics/SixDOFConstraintTests.cpp,
+				Libs/Jolt/UnitTests/Physics/SliderConstraintTests.cpp,
+				Libs/Jolt/UnitTests/Physics/SoftBodyTests.cpp,
+				Libs/Jolt/UnitTests/Physics/SubShapeIDTest.cpp,
+				Libs/Jolt/UnitTests/Physics/TaperedCylinderShapeTests.cpp,
+				Libs/Jolt/UnitTests/Physics/TransformedShapeTests.cpp,
+				Libs/Jolt/UnitTests/Physics/WheeledVehicleTests.cpp,
+				Libs/Jolt/UnitTests/PhysicsTestContext.cpp,
+				Libs/Jolt/UnitTests/UnitTestFramework.cpp,
+				Libs/Jolt/UnitTests/UnitTests.cmake,
 			);
 			target = 39298E7E2F0D1992003F4BD1 /* Paloma Engine */;
 		};
@@ -2162,9 +3465,6 @@
 			exceptions = (
 				391BAB572F5DA54500B4E4F8 /* Exceptions for "Paloma Engine" folder in "Paloma Engine" target */,
 				398008262F1D2098006F9DBC /* Exceptions for "Paloma Engine" folder in "Compile Sources" phase from "Paloma Engine" target */,
-			);
-			explicitFolders = (
-				Libs/Jolt,
 			);
 			path = "Paloma Engine";
 			sourceTree = "<group>";
@@ -6328,6 +7628,776 @@
 			sourceTree = "<group>";
 		};
 		392D99642F1F47620079018B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315B882F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315B8A2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315B8C2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315B8E2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315B902F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315B922F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315B942F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315B962F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315B982F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315B9A2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315B9C2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315B9E2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BA02F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BA22F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BA42F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BA62F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BA82F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BAA2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BAC2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BAE2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BB02F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BB22F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BB42F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BB62F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BB82F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BBA2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BBC2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BBE2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BC02F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BC22F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BC42F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BC62F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BC82F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BCA2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BCC2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BCE2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BD02F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BD22F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BD42F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BD62F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BD82F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BDA2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BDC2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BDE2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BE02F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BE22F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BE42F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BE62F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BE82F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BEA2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BEC2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BEE2F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39315BF02F68D46C00381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39319A752F68D46800381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		39319A772F68D46800381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC0D2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC0F2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC112F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC132F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC152F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC172F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC192F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC1B2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC1D2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC1F2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC212F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC232F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC252F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC272F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC292F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC2B2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC2D2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC2F2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC312F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC332F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC352F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC372F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC392F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC3B2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC3D2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC3F2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC412F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC432F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC452F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC472F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC492F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC4B2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC4D2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC4F2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC512F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC532F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC552F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC572F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC592F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC5B2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC5D2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC5F2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC612F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC632F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC652F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC672F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC692F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC6B2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC6D2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC6F2F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC712F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC732F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931BC752F68E70700381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931FAF82F68E70600381B28 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3931FAFA2F68E70600381B28 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 			);
@@ -15431,6 +17501,10 @@
 					ProjectRef = 398066872F1D0E46006F9DBC /* ___PROJECTNAME___.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315BEA2F68D46C00381B28 /* Products */;
+					ProjectRef = 39314E8D2F68D46C00381B28 /* ___PROJECTNAME___.xcodeproj */;
+				},
+				{
 					ProductGroup = 390694F12F362D3C006C6F26 /* Products */;
 					ProjectRef = 390687922F362D3C006C6F26 /* ___PROJECTNAME___.xcodeproj */;
 				},
@@ -15559,6 +17633,10 @@
 					ProjectRef = 394B3D522F5EC5FD00FF9B33 /* ___PROJECTNAME___.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC252F68E70700381B28 /* Products */;
+					ProjectRef = 3931AF122F68E70700381B28 /* ___PROJECTNAME___.xcodeproj */;
+				},
+				{
 					ProductGroup = 39A70CE62F205249001AC7E0 /* Products */;
 					ProjectRef = 39A7FFD22F205249001AC7E0 /* ___PROJECTNAME___.xcodeproj */;
 				},
@@ -15611,12 +17689,20 @@
 					ProjectRef = 39AC1B122F2A373500B7BCBC /* ArgumentBufferArraysWithHeaps.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC572F68E70700381B28 /* Products */;
+					ProjectRef = 3931FDE02F68E70700381B28 /* ArgumentBufferArraysWithHeaps.xcodeproj */;
+				},
+				{
 					ProductGroup = 3991455E2F2A327700158671 /* Products */;
 					ProjectRef = 399186EA2F2A327700158671 /* ArgumentBufferArraysWithHeaps.xcodeproj */;
 				},
 				{
 					ProductGroup = 3906EEB12F36BBD9006C6F26 /* Products */;
 					ProjectRef = 390630642F36BBD9006C6F26 /* ArgumentBufferArraysWithHeaps.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315B9A2F68D46C00381B28 /* Products */;
+					ProjectRef = 39319D5B2F68D46C00381B28 /* ArgumentBufferArraysWithHeaps.xcodeproj */;
 				},
 				{
 					ProductGroup = 3929D9062F1F82FB006DB197 /* Products */;
@@ -15811,6 +17897,10 @@
 					ProjectRef = 39A26B022F5EF17B0092FD99 /* backend-test.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315BC82F68D46C00381B28 /* Products */;
+					ProjectRef = 3931AD182F68D46C00381B28 /* backend-test.xcodeproj */;
+				},
+				{
 					ProductGroup = 3929D9042F1F82FB006DB197 /* Products */;
 					ProjectRef = 39292A532F1F82FB006DB197 /* backend-test.xcodeproj */;
 				},
@@ -15833,6 +17923,10 @@
 				{
 					ProductGroup = 3903A48E2F6512C8001ACB0C /* Products */;
 					ProjectRef = 3903F5EC2F6512C8001ACB0C /* backend-test.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC212F68E70700381B28 /* Products */;
+					ProjectRef = 39310D9D2F68E70700381B28 /* backend-test.xcodeproj */;
 				},
 				{
 					ProductGroup = 396709302F1F4BEB007EBB04 /* Products */;
@@ -15869,6 +17963,10 @@
 				{
 					ProductGroup = 39340E1C2F174BCC00005B7A /* Products */;
 					ProjectRef = 393407632F174BCC00005B7A /* BasicArgumentBuffers.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC3F2F68E70700381B28 /* Products */;
+					ProjectRef = 3931FD6F2F68E70700381B28 /* BasicArgumentBuffers.xcodeproj */;
 				},
 				{
 					ProductGroup = 394E12C42F5EAC640067CE9A /* Products */;
@@ -15979,6 +18077,10 @@
 					ProjectRef = 399D0ACF2F3831830040E0E9 /* BasicArgumentBuffers.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315BE62F68D46C00381B28 /* Products */;
+					ProjectRef = 39319CEA2F68D46C00381B28 /* BasicArgumentBuffers.xcodeproj */;
+				},
+				{
 					ProductGroup = 3939315E2F1EFFAE0008B23D /* Products */;
 					ProjectRef = 393972A12F1EFFAE0008B23D /* BasicArgumentBuffers.xcodeproj */;
 				},
@@ -16045,6 +18147,10 @@
 				{
 					ProductGroup = 392930482F1FAD4F006DB197 /* Products */;
 					ProjectRef = 392971212F1FAD4F006DB197 /* BasicTexturing.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BBE2F68D46C00381B28 /* Products */;
+					ProjectRef = 39319C7E2F68D46C00381B28 /* BasicTexturing.xcodeproj */;
 				},
 				{
 					ProductGroup = 394EE0C62F5DA8970067CE9A /* Products */;
@@ -16121,6 +18227,10 @@
 				{
 					ProductGroup = 3939315A2F1EFFAE0008B23D /* Products */;
 					ProjectRef = 393972352F1EFFAE0008B23D /* BasicTexturing.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC692F68E70700381B28 /* Products */;
+					ProjectRef = 3931FD032F68E70700381B28 /* BasicTexturing.xcodeproj */;
 				},
 				{
 					ProductGroup = 390FFA5E2F1D0D8F0083430C /* Products */;
@@ -16211,6 +18321,10 @@
 					ProjectRef = 3929766E2F1FAD4F006DB197 /* Capture Manager.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC132F68E70700381B28 /* Products */;
+					ProjectRef = 393102502F68E70700381B28 /* Capture Manager.xcodeproj */;
+				},
+				{
 					ProductGroup = 3935FC772F38ACD100286479 /* Products */;
 					ProjectRef = 393542782F38ACD100286479 /* Capture Manager.xcodeproj */;
 				},
@@ -16229,6 +18343,10 @@
 				{
 					ProductGroup = 394E12FE2F5EAC640067CE9A /* Products */;
 					ProjectRef = 394E58DD2F5EAC640067CE9A /* Capture Manager.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BC42F68D46C00381B28 /* Products */;
+					ProjectRef = 3931A1CB2F68D46C00381B28 /* Capture Manager.xcodeproj */;
 				},
 				{
 					ProductGroup = 39919E822F2A351400158671 /* Products */;
@@ -16371,12 +18489,20 @@
 					ProjectRef = 394E212F2F5DA8970067CE9A /* CustomMetalView.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315BCA2F68D46C00381B28 /* Products */;
+					ProjectRef = 39319C2D2F68D46C00381B28 /* CustomMetalView.xcodeproj */;
+				},
+				{
 					ProductGroup = 3935FC532F38ACD100286479 /* Products */;
 					ProjectRef = 39353CDA2F38ACD100286479 /* CustomMetalView.xcodeproj */;
 				},
 				{
 					ProductGroup = 394B4A952F5EC5FD00FF9B33 /* Products */;
 					ProjectRef = 394B8AF22F5EC5FD00FF9B33 /* CustomMetalView.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC2D2F68E70700381B28 /* Products */;
+					ProjectRef = 3931FCB22F68E70700381B28 /* CustomMetalView.xcodeproj */;
 				},
 				{
 					ProductGroup = 391BAECA2F5D10DD00B4E4F8 /* Products */;
@@ -16421,6 +18547,10 @@
 				{
 					ProductGroup = 39C0C7622F3742170088F2E6 /* Products */;
 					ProjectRef = 39C00A462F3742170088F2E6 /* Deferred Lighting (C++).xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC652F68E70700381B28 /* Products */;
+					ProjectRef = 3931FEFF2F68E70700381B28 /* Deferred Lighting (C++).xcodeproj */;
 				},
 				{
 					ProductGroup = 3935FC7B2F38ACD100286479 /* Products */;
@@ -16481,6 +18611,10 @@
 				{
 					ProductGroup = 39118C5D2F1CFA4000DEA7B1 /* Products */;
 					ProjectRef = 3911CEF12F1CFA4000DEA7B1 /* Deferred Lighting (C++).xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BD42F68D46C00381B28 /* Products */;
+					ProjectRef = 39319E7A2F68D46C00381B28 /* Deferred Lighting (C++).xcodeproj */;
 				},
 				{
 					ProductGroup = 390694F52F362D3C006C6F26 /* Products */;
@@ -16559,12 +18693,12 @@
 					ProjectRef = 393504512F397C6C00286479 /* Deferred Lighting (ObjC).xcodeproj */;
 				},
 				{
-					ProductGroup = 39A219942F5EF17B0092FD99 /* Products */;
-					ProjectRef = 39A25CA32F5EF17B0092FD99 /* Deferred Lighting (ObjC).xcodeproj */;
-				},
-				{
 					ProductGroup = 39CDD7522F667B660029A85A /* Products */;
 					ProjectRef = 39CD1A752F667B660029A85A /* Deferred Lighting (ObjC).xcodeproj */;
+				},
+				{
+					ProductGroup = 39A219942F5EF17B0092FD99 /* Products */;
+					ProjectRef = 39A25CA32F5EF17B0092FD99 /* Deferred Lighting (ObjC).xcodeproj */;
 				},
 				{
 					ProductGroup = 39A27A682F5F96110092FD99 /* Products */;
@@ -16623,6 +18757,10 @@
 					ProjectRef = 3911CF302F1CFA4000DEA7B1 /* Deferred Lighting (ObjC).xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC392F68E70700381B28 /* Products */;
+					ProjectRef = 3931FF3E2F68E70700381B28 /* Deferred Lighting (ObjC).xcodeproj */;
+				},
+				{
 					ProductGroup = 39351C9D2F3986FB00286479 /* Products */;
 					ProjectRef = 39355FC62F3986FB00286479 /* Deferred Lighting (ObjC).xcodeproj */;
 				},
@@ -16641,6 +18779,10 @@
 				{
 					ProductGroup = 3935FC432F38ACD100286479 /* Products */;
 					ProjectRef = 39353F662F38ACD100286479 /* Deferred Lighting (ObjC).xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BA82F68D46C00381B28 /* Products */;
+					ProjectRef = 39319EB92F68D46C00381B28 /* Deferred Lighting (ObjC).xcodeproj */;
 				},
 				{
 					ProductGroup = 393931902F1EFFAE0008B23D /* Products */;
@@ -16743,6 +18885,10 @@
 					ProjectRef = 3935F5742F38C70A00286479 /* Deferred Lighting (Swift).xcodeproj */;
 				},
 				{
+					ProductGroup = 39315BA22F68D46C00381B28 /* Products */;
+					ProjectRef = 39319F0C2F68D46C00381B28 /* Deferred Lighting (Swift).xcodeproj */;
+				},
+				{
 					ProductGroup = 394EE08C2F5DA8970067CE9A /* Products */;
 					ProjectRef = 394E240E2F5DA8970067CE9A /* Deferred Lighting (Swift).xcodeproj */;
 				},
@@ -16769,6 +18915,10 @@
 				{
 					ProductGroup = 394E12A22F5EAC640067CE9A /* Products */;
 					ProjectRef = 394E561E2F5EAC640067CE9A /* Deferred Lighting (Swift).xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC452F68E70700381B28 /* Products */;
+					ProjectRef = 3931FF912F68E70700381B28 /* Deferred Lighting (Swift).xcodeproj */;
 				},
 				{
 					ProductGroup = 39A219D82F5EF17B0092FD99 /* Products */;
@@ -16923,6 +19073,10 @@
 					ProjectRef = 3929CBBE2F1F82FB006DB197 /* Demos.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC2F2F68E70700381B28 /* Products */;
+					ProjectRef = 3931AF082F68E70700381B28 /* Demos.xcodeproj */;
+				},
+				{
 					ProductGroup = 39A27AB62F5F96110092FD99 /* Products */;
 					ProjectRef = 39A26D552F5F96110092FD99 /* Demos.xcodeproj */;
 				},
@@ -16937,6 +19091,10 @@
 				{
 					ProductGroup = 394EE0EA2F5DA8970067CE9A /* Products */;
 					ProjectRef = 394ED3852F5DA8970067CE9A /* Demos.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BB62F68D46C00381B28 /* Products */;
+					ProjectRef = 39314E832F68D46C00381B28 /* Demos.xcodeproj */;
 				},
 				{
 					ProductGroup = 3935FC632F38ACD100286479 /* Products */;
@@ -17043,6 +19201,10 @@
 					ProjectRef = 3991862D2F2A327700158671 /* DepthTesting.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC4B2F68E70700381B28 /* Products */;
+					ProjectRef = 3931FD232F68E70700381B28 /* DepthTesting.xcodeproj */;
+				},
+				{
 					ProductGroup = 39350D362F396B8C00286479 /* Products */;
 					ProjectRef = 39354E0E2F396B8C00286479 /* DepthTesting.xcodeproj */;
 				},
@@ -17077,6 +19239,10 @@
 				{
 					ProductGroup = 394EE0E82F5DA8970067CE9A /* Products */;
 					ProjectRef = 394E21A02F5DA8970067CE9A /* DepthTesting.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BCE2F68D46C00381B28 /* Products */;
+					ProjectRef = 39319C9E2F68D46C00381B28 /* DepthTesting.xcodeproj */;
 				},
 				{
 					ProductGroup = 39CDD7622F667B660029A85A /* Products */;
@@ -17131,6 +19297,10 @@
 					ProjectRef = 394E26EC2F5DA8970067CE9A /* DeviceFallbackForCompute.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315BEE2F68D46C00381B28 /* Products */;
+					ProjectRef = 3931A1EA2F68D46C00381B28 /* DeviceFallbackForCompute.xcodeproj */;
+				},
+				{
 					ProductGroup = 3929D9262F1F82FB006DB197 /* Products */;
 					ProjectRef = 39291F312F1F82FB006DB197 /* DeviceFallbackForCompute.xcodeproj */;
 				},
@@ -17169,6 +19339,10 @@
 				{
 					ProductGroup = 391B14B22F5D9A2B00B4E4F8 /* Products */;
 					ProjectRef = 391B5B0A2F5D9A2B00B4E4F8 /* DeviceFallbackForCompute.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC632F68E70700381B28 /* Products */;
+					ProjectRef = 3931026F2F68E70700381B28 /* DeviceFallbackForCompute.xcodeproj */;
 				},
 				{
 					ProductGroup = 392D99402F1F47620079018B /* Products */;
@@ -17241,6 +19415,14 @@
 				{
 					ProductGroup = 39351CD12F3986FB00286479 /* Products */;
 					ProjectRef = 393562F72F3986FB00286479 /* DeviceFallbackForCompute.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BD22F68D46C00381B28 /* Products */;
+					ProjectRef = 39319DBB2F68D46C00381B28 /* DynamicTerrainWithArgumentBuffers.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC672F68E70700381B28 /* Products */;
+					ProjectRef = 3931FE402F68E70700381B28 /* DynamicTerrainWithArgumentBuffers.xcodeproj */;
 				},
 				{
 					ProductGroup = 392981FD2F1F80C3006DB197 /* Products */;
@@ -17459,6 +19641,14 @@
 					ProjectRef = 39CD13262F667B640029A85A /* example_apple_metal.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC0F2F68E70700381B28 /* Products */;
+					ProjectRef = 3931A0292F68E70700381B28 /* example_apple_metal.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931FAFA2F68E70600381B28 /* Products */;
+					ProjectRef = 3931F7DA2F68E70600381B28 /* example_apple_metal.xcodeproj */;
+				},
+				{
 					ProductGroup = 39350D122F396B8C00286479 /* Products */;
 					ProjectRef = 3935F1142F396B8C00286479 /* example_apple_metal.xcodeproj */;
 				},
@@ -17469,6 +19659,10 @@
 				{
 					ProductGroup = 3906EEC12F36BBD9006C6F26 /* Products */;
 					ProjectRef = 3906D2A12F36BBD9006C6F26 /* example_apple_metal.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315B8E2F68D46C00381B28 /* Products */;
+					ProjectRef = 39313FA42F68D46C00381B28 /* example_apple_metal.xcodeproj */;
 				},
 				{
 					ProductGroup = 399DC9772F3831830040E0E9 /* Products */;
@@ -17519,6 +19713,10 @@
 					ProjectRef = 39341B8C2F1882B900005B7A /* example_apple_metal.xcodeproj */;
 				},
 				{
+					ProductGroup = 39319A752F68D46800381B28 /* Products */;
+					ProjectRef = 3931975B2F68D46800381B28 /* example_apple_metal.xcodeproj */;
+				},
+				{
 					ProductGroup = 3939318C2F1EFFAE0008B23D /* Products */;
 					ProjectRef = 3939154F2F1EFFAE0008B23D /* example_apple_metal.xcodeproj */;
 				},
@@ -17563,6 +19761,10 @@
 					ProjectRef = 390678AE2F362D3C006C6F26 /* example_apple_opengl2.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC752F68E70700381B28 /* Products */;
+					ProjectRef = 3931A02E2F68E70700381B28 /* example_apple_opengl2.xcodeproj */;
+				},
+				{
 					ProductGroup = 39919EC42F2A351400158671 /* Products */;
 					ProjectRef = 399182832F2A351400158671 /* example_apple_opengl2.xcodeproj */;
 				},
@@ -17581,6 +19783,10 @@
 				{
 					ProductGroup = 3903E3532F6512C5001ACB0C /* Products */;
 					ProjectRef = 3903E04D2F6512C5001ACB0C /* example_apple_opengl2.xcodeproj */;
+				},
+				{
+					ProductGroup = 39319A772F68D46800381B28 /* Products */;
+					ProjectRef = 393197602F68D46800381B28 /* example_apple_opengl2.xcodeproj */;
 				},
 				{
 					ProductGroup = 39342AA72F1882B900005B7A /* Products */;
@@ -17655,6 +19861,10 @@
 					ProjectRef = 393596112F38C70A00286479 /* example_apple_opengl2.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931FAF82F68E70600381B28 /* Products */;
+					ProjectRef = 3931F7DF2F68E70600381B28 /* example_apple_opengl2.xcodeproj */;
+				},
+				{
 					ProductGroup = 3967093E2F1F4BEB007EBB04 /* Products */;
 					ProjectRef = 3967ECF72F1F4BEB007EBB04 /* example_apple_opengl2.xcodeproj */;
 				},
@@ -17669,6 +19879,10 @@
 				{
 					ProductGroup = 39350D062F396B8C00286479 /* Products */;
 					ProjectRef = 3935F1192F396B8C00286479 /* example_apple_opengl2.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BA42F68D46C00381B28 /* Products */;
+					ProjectRef = 39313FA92F68D46C00381B28 /* example_apple_opengl2.xcodeproj */;
 				},
 				{
 					ProductGroup = 3935C15E2F397C6C00286479 /* Products */;
@@ -17755,6 +19969,10 @@
 					ProjectRef = 39A2BBEB2F5F96110092FD99 /* Fence-based Image Filter.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC0D2F68E70700381B28 /* Products */;
+					ProjectRef = 3931FD9E2F68E70700381B28 /* Fence-based Image Filter.xcodeproj */;
+				},
+				{
 					ProductGroup = 393931702F1EFFAE0008B23D /* Products */;
 					ProjectRef = 393972D02F1EFFAE0008B23D /* Fence-based Image Filter.xcodeproj */;
 				},
@@ -17773,6 +19991,10 @@
 				{
 					ProductGroup = 399145622F2A327700158671 /* Products */;
 					ProjectRef = 399186A82F2A327700158671 /* Fence-based Image Filter.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BE02F68D46C00381B28 /* Products */;
+					ProjectRef = 39319D192F68D46C00381B28 /* Fence-based Image Filter.xcodeproj */;
 				},
 				{
 					ProductGroup = 39350D382F396B8C00286479 /* Products */;
@@ -17939,6 +20161,10 @@
 					ProjectRef = 39AC1CE82F2A373500B7BCBC /* ForwardPlusLightingWithTileShading.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315BB82F68D46C00381B28 /* Products */;
+					ProjectRef = 39319F312F68D46C00381B28 /* ForwardPlusLightingWithTileShading.xcodeproj */;
+				},
+				{
 					ProductGroup = 396709222F1F4BEB007EBB04 /* Products */;
 					ProjectRef = 39674C8B2F1F4BEB007EBB04 /* ForwardPlusLightingWithTileShading.xcodeproj */;
 				},
@@ -17969,6 +20195,10 @@
 				{
 					ProductGroup = 392930822F1FAD4F006DB197 /* Products */;
 					ProjectRef = 392973D42F1FAD4F006DB197 /* ForwardPlusLightingWithTileShading.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC5F2F68E70700381B28 /* Products */;
+					ProjectRef = 3931FFB62F68E70700381B28 /* ForwardPlusLightingWithTileShading.xcodeproj */;
 				},
 				{
 					ProductGroup = 3935C17E2F397C6C00286479 /* Products */;
@@ -18119,8 +20349,16 @@
 					ProjectRef = 3929C77E2F1F80C3006DB197 /* FramePacing.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC432F68E70700381B28 /* Products */;
+					ProjectRef = 393101E72F68E70700381B28 /* FramePacing.xcodeproj */;
+				},
+				{
 					ProductGroup = 3903A4842F6512C8001ACB0C /* Products */;
 					ProjectRef = 3903EA362F6512C8001ACB0C /* FramePacing.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BCC2F68D46C00381B28 /* Products */;
+					ProjectRef = 3931A1622F68D46C00381B28 /* FramePacing.xcodeproj */;
 				},
 				{
 					ProductGroup = 39A219B62F5EF17B0092FD99 /* Products */;
@@ -18191,6 +20429,10 @@
 					ProjectRef = 39292A682F1F82FB006DB197 /* gltf-viewer.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315BA62F68D46C00381B28 /* Products */;
+					ProjectRef = 3931AD2D2F68D46C00381B28 /* gltf-viewer.xcodeproj */;
+				},
+				{
 					ProductGroup = 391BAEEE2F5D10DD00B4E4F8 /* Products */;
 					ProjectRef = 391B005B2F5D10DD00B4E4F8 /* gltf-viewer.xcodeproj */;
 				},
@@ -18257,6 +20499,10 @@
 				{
 					ProductGroup = 390694D32F362D3C006C6F26 /* Products */;
 					ProjectRef = 3906E6322F362D3C006C6F26 /* gltf-viewer.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC292F68E70700381B28 /* Products */;
+					ProjectRef = 39310DB22F68E70700381B28 /* gltf-viewer.xcodeproj */;
 				},
 				{
 					ProductGroup = 39D5D7282F5C5C8B00C9FD6A /* Products */;
@@ -18343,6 +20589,10 @@
 					ProjectRef = 391B966F2F5D10DD00B4E4F8 /* gtest.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC1F2F68E70700381B28 /* Products */;
+					ProjectRef = 3931A3C62F68E70700381B28 /* gtest.xcodeproj */;
+				},
+				{
 					ProductGroup = 3939317C2F1EFFAE0008B23D /* Products */;
 					ProjectRef = 393918EC2F1EFFAE0008B23D /* gtest.xcodeproj */;
 				},
@@ -18357,6 +20607,10 @@
 				{
 					ProductGroup = 39A70CF82F205249001AC7E0 /* Products */;
 					ProjectRef = 39A7F4862F205249001AC7E0 /* gtest.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BDC2F68D46C00381B28 /* Products */;
+					ProjectRef = 393143412F68D46C00381B28 /* gtest.xcodeproj */;
 				},
 				{
 					ProductGroup = 3935C1662F397C6C00286479 /* Products */;
@@ -18463,8 +20717,16 @@
 					ProjectRef = 39A7F4532F1FD06C001AC7E0 /* Hello Triangle.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315B9E2F68D46C00381B28 /* Products */;
+					ProjectRef = 39319BE82F68D46C00381B28 /* Hello Triangle.xcodeproj */;
+				},
+				{
 					ProductGroup = 39D5D73E2F5C5C8B00C9FD6A /* Products */;
 					ProjectRef = 39D5175C2F5C5C8B00C9FD6A /* Hello Triangle.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC612F68E70700381B28 /* Products */;
+					ProjectRef = 3931FC6D2F68E70700381B28 /* Hello Triangle.xcodeproj */;
 				},
 				{
 					ProductGroup = 39A219982F5EF17B0092FD99 /* Products */;
@@ -18591,6 +20853,10 @@
 					ProjectRef = 39E804642F1DF6F7007A6CC4 /* hello-ar.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315B922F68D46C00381B28 /* Products */;
+					ProjectRef = 3931AD4C2F68D46C00381B28 /* hello-ar.xcodeproj */;
+				},
+				{
 					ProductGroup = 39A27A962F5F96110092FD99 /* Products */;
 					ProjectRef = 39A2CC1E2F5F96110092FD99 /* hello-ar.xcodeproj */;
 				},
@@ -18617,6 +20883,10 @@
 				{
 					ProductGroup = 391B14A82F5D9A2B00B4E4F8 /* Products */;
 					ProjectRef = 391B666C2F5D9A2B00B4E4F8 /* hello-ar.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC552F68E70700381B28 /* Products */;
+					ProjectRef = 39310DD12F68E70700381B28 /* hello-ar.xcodeproj */;
 				},
 				{
 					ProductGroup = 39ACD94D2F2A373500B7BCBC /* Products */;
@@ -18693,6 +20963,10 @@
 				{
 					ProductGroup = 3929D8D42F1F82FB006DB197 /* Products */;
 					ProjectRef = 39292AA22F1F82FB006DB197 /* hello-gltf.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315B882F68D46C00381B28 /* Products */;
+					ProjectRef = 3931AD672F68D46C00381B28 /* hello-gltf.xcodeproj */;
 				},
 				{
 					ProductGroup = 3935B2122F38C70A00286479 /* Products */;
@@ -18811,6 +21085,10 @@
 					ProjectRef = 3911DDD22F1CFA4000DEA7B1 /* hello-gltf.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC192F68E70700381B28 /* Products */;
+					ProjectRef = 39310DEC2F68E70700381B28 /* hello-gltf.xcodeproj */;
+				},
+				{
 					ProductGroup = 3935FC692F38ACD100286479 /* Products */;
 					ProjectRef = 39354E142F38ACD100286479 /* hello-gltf.xcodeproj */;
 				},
@@ -18853,6 +21131,10 @@
 				{
 					ProductGroup = 3935B2062F38C70A00286479 /* Products */;
 					ProjectRef = 393503E92F38C70A00286479 /* hello-pbr.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC2B2F68E70700381B28 /* Products */;
+					ProjectRef = 39310E062F68E70700381B28 /* hello-pbr.xcodeproj */;
 				},
 				{
 					ProductGroup = 394E12A82F5EAC640067CE9A /* Products */;
@@ -18923,6 +21205,10 @@
 					ProjectRef = 394E32832F5DA8970067CE9A /* hello-pbr.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315B962F68D46C00381B28 /* Products */;
+					ProjectRef = 3931AD812F68D46C00381B28 /* hello-pbr.xcodeproj */;
+				},
+				{
 					ProductGroup = 39350D5E2F396B8C00286479 /* Products */;
 					ProjectRef = 39355EF12F396B8C00286479 /* hello-pbr.xcodeproj */;
 				},
@@ -18965,6 +21251,10 @@
 				{
 					ProductGroup = 39A219A82F5EF17B0092FD99 /* Products */;
 					ProjectRef = 39A26B802F5EF17B0092FD99 /* hello-triangle.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BBA2F68D46C00381B28 /* Products */;
+					ProjectRef = 3931AD962F68D46C00381B28 /* hello-triangle.xcodeproj */;
 				},
 				{
 					ProductGroup = 3935C1422F397C6C00286479 /* Products */;
@@ -19075,6 +21365,10 @@
 					ProjectRef = 39CD29522F667B660029A85A /* hello-triangle.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC6D2F68E70700381B28 /* Products */;
+					ProjectRef = 39310E1B2F68E70700381B28 /* hello-triangle.xcodeproj */;
+				},
+				{
 					ProductGroup = 396709122F1F4BEB007EBB04 /* Products */;
 					ProjectRef = 39675AE42F1F4BEB007EBB04 /* hello-triangle.xcodeproj */;
 				},
@@ -19117,6 +21411,10 @@
 				{
 					ProductGroup = 3967094E2F1F4BEB007EBB04 /* Products */;
 					ProjectRef = 39675AF62F1F4BEB007EBB04 /* HelloCocoaPods.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC312F68E70700381B28 /* Products */;
+					ProjectRef = 39310E2D2F68E70700381B28 /* HelloCocoaPods.xcodeproj */;
 				},
 				{
 					ProductGroup = 399DC9852F3831830040E0E9 /* Products */;
@@ -19205,6 +21503,10 @@
 				{
 					ProductGroup = 3935FC5B2F38ACD100286479 /* Products */;
 					ProjectRef = 39354E552F38ACD100286479 /* HelloCocoaPods.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315B8C2F68D46C00381B28 /* Products */;
+					ProjectRef = 3931ADA82F68D46C00381B28 /* HelloCocoaPods.xcodeproj */;
 				},
 				{
 					ProductGroup = 393931982F1EFFAE0008B23D /* Products */;
@@ -19335,6 +21637,10 @@
 					ProjectRef = 39A7F88D2F1FD06C001AC7E0 /* HybridRendering.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315BC22F68D46C00381B28 /* Products */;
+					ProjectRef = 3931A0222F68D46C00381B28 /* HybridRendering.xcodeproj */;
+				},
+				{
 					ProductGroup = 394B4A612F5EC5FD00FF9B33 /* Products */;
 					ProjectRef = 394B8EE72F5EC5FD00FF9B33 /* HybridRendering.xcodeproj */;
 				},
@@ -19373,6 +21679,10 @@
 				{
 					ProductGroup = 392D99482F1F47620079018B /* Products */;
 					ProjectRef = 392DDD822F1F47620079018B /* HybridRendering.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC712F68E70700381B28 /* Products */;
+					ProjectRef = 393100A72F68E70700381B28 /* HybridRendering.xcodeproj */;
 				},
 				{
 					ProductGroup = 3929306A2F1FAD4F006DB197 /* Products */;
@@ -19433,6 +21743,10 @@
 				{
 					ProductGroup = 391BAEFE2F5D10DD00B4E4F8 /* Products */;
 					ProjectRef = 391BF0662F5D10DD00B4E4F8 /* Indirect Command Buffers on GPU.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BAC2F68D46C00381B28 /* Products */;
+					ProjectRef = 39319D382F68D46C00381B28 /* Indirect Command Buffers on GPU.xcodeproj */;
 				},
 				{
 					ProductGroup = 39A219A22F5EF17B0092FD99 /* Products */;
@@ -19499,6 +21813,10 @@
 					ProjectRef = 39CD18F42F667B660029A85A /* Indirect Command Buffers on GPU.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC472F68E70700381B28 /* Products */;
+					ProjectRef = 3931FDBD2F68E70700381B28 /* Indirect Command Buffers on GPU.xcodeproj */;
+				},
+				{
 					ProductGroup = 393931942F1EFFAE0008B23D /* Products */;
 					ProjectRef = 393972EF2F1EFFAE0008B23D /* Indirect Command Buffers on GPU.xcodeproj */;
 				},
@@ -19541,6 +21859,10 @@
 				{
 					ProductGroup = 3939315C2F1EFFAE0008B23D /* Products */;
 					ProjectRef = 393977462F1EFFAE0008B23D /* LODwithFunctionSpecialization.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC512F68E70700381B28 /* Products */;
+					ProjectRef = 393102142F68E70700381B28 /* LODwithFunctionSpecialization.xcodeproj */;
 				},
 				{
 					ProductGroup = 391BAF182F5D10DD00B4E4F8 /* Products */;
@@ -19631,6 +21953,10 @@
 					ProjectRef = 399D0F742F3831830040E0E9 /* LODwithFunctionSpecialization.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315BD82F68D46C00381B28 /* Products */;
+					ProjectRef = 3931A18F2F68D46C00381B28 /* LODwithFunctionSpecialization.xcodeproj */;
+				},
+				{
 					ProductGroup = 39A27A822F5F96110092FD99 /* Products */;
 					ProjectRef = 39A2C0612F5F96110092FD99 /* LODwithFunctionSpecialization.xcodeproj */;
 				},
@@ -19707,6 +22033,10 @@
 					ProjectRef = 3903E9A52F6512C8001ACB0C /* MeshShadersMetalCPP.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315BF02F68D46C00381B28 /* Products */;
+					ProjectRef = 3931A0D12F68D46C00381B28 /* MeshShadersMetalCPP.xcodeproj */;
+				},
+				{
 					ProductGroup = 390694B12F362D3C006C6F26 /* Products */;
 					ProjectRef = 3906D9E22F362D3C006C6F26 /* MeshShadersMetalCPP.xcodeproj */;
 				},
@@ -19721,6 +22051,10 @@
 				{
 					ProductGroup = 39C0C79E2F3742170088F2E6 /* Products */;
 					ProjectRef = 39C00C9D2F3742170088F2E6 /* MeshShadersMetalCPP.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC1D2F68E70700381B28 /* Products */;
+					ProjectRef = 393101562F68E70700381B28 /* MeshShadersMetalCPP.xcodeproj */;
 				},
 				{
 					ProductGroup = 3939314A2F1EFFAE0008B23D /* Products */;
@@ -19855,6 +22189,10 @@
 					ProjectRef = 39340DB02F174BCC00005B7A /* Metal4Basics.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC3B2F68E70700381B28 /* Products */;
+					ProjectRef = 3931BBFE2F68E70700381B28 /* Metal4Basics.xcodeproj */;
+				},
+				{
 					ProductGroup = 3935B23E2F38C70A00286479 /* Products */;
 					ProjectRef = 3935B1E12F38C70A00286479 /* Metal4Basics.xcodeproj */;
 				},
@@ -19943,6 +22281,10 @@
 					ProjectRef = 394E128B2F5EAC640067CE9A /* Metal4Basics.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315BD62F68D46C00381B28 /* Products */;
+					ProjectRef = 39315B792F68D46C00381B28 /* Metal4Basics.xcodeproj */;
+				},
+				{
 					ProductGroup = 39A7B3E82F1FD06C001AC7E0 /* Products */;
 					ProjectRef = 39A7B3D82F1FD06C001AC7E0 /* Metal4Basics.xcodeproj */;
 				},
@@ -19969,6 +22311,10 @@
 				{
 					ProductGroup = 392D99062F1F47620079018B /* Products */;
 					ProjectRef = 392D98EE2F1F47620079018B /* Metal4Basics.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC272F68E70700381B28 /* Products */;
+					ProjectRef = 3931023A2F68E70700381B28 /* MetalDynamicLibraries.xcodeproj */;
 				},
 				{
 					ProductGroup = 39A70D1C2F205249001AC7E0 /* Products */;
@@ -20069,6 +22415,10 @@
 				{
 					ProductGroup = 390694ED2F362D3C006C6F26 /* Products */;
 					ProjectRef = 3906DAC62F362D3C006C6F26 /* MetalDynamicLibraries.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BC62F68D46C00381B28 /* Products */;
+					ProjectRef = 3931A1B52F68D46C00381B28 /* MetalDynamicLibraries.xcodeproj */;
 				},
 				{
 					ProductGroup = 3935B24C2F38C70A00286479 /* Products */;
@@ -20191,8 +22541,16 @@
 					ProjectRef = 3911D1AD2F1CFA4000DEA7B1 /* MetalFastResourceLoading.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC5B2F68E70700381B28 /* Products */;
+					ProjectRef = 393101BB2F68E70700381B28 /* MetalFastResourceLoading.xcodeproj */;
+				},
+				{
 					ProductGroup = 392981D12F1F80C3006DB197 /* Products */;
 					ProjectRef = 3929C7522F1F80C3006DB197 /* MetalFastResourceLoading.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BE42F68D46C00381B28 /* Products */;
+					ProjectRef = 3931A1362F68D46C00381B28 /* MetalFastResourceLoading.xcodeproj */;
 				},
 				{
 					ProductGroup = 390FF9FE2F1D0D8F0083430C /* Products */;
@@ -20319,12 +22677,20 @@
 					ProjectRef = 39674D9D2F1F4BEB007EBB04 /* MetalFXUpscaling.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315BB02F68D46C00381B28 /* Products */;
+					ProjectRef = 3931A0432F68D46C00381B28 /* MetalFXUpscaling.xcodeproj */;
+				},
+				{
 					ProductGroup = 39ACD9352F2A373500B7BCBC /* Products */;
 					ProjectRef = 39AC1DFA2F2A373500B7BCBC /* MetalFXUpscaling.xcodeproj */;
 				},
 				{
 					ProductGroup = 3935B22E2F38C70A00286479 /* Products */;
 					ProjectRef = 3935F6AB2F38C70A00286479 /* MetalFXUpscaling.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC352F68E70700381B28 /* Products */;
+					ProjectRef = 393100C82F68E70700381B28 /* MetalFXUpscaling.xcodeproj */;
 				},
 				{
 					ProductGroup = 39340DE62F174BCC00005B7A /* Products */;
@@ -20487,6 +22853,10 @@
 					ProjectRef = 392DD9672F1F47620079018B /* MetalKitAndRenderingSetup.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC372F68E70700381B28 /* Products */;
+					ProjectRef = 3931FC8C2F68E70700381B28 /* MetalKitAndRenderingSetup.xcodeproj */;
+				},
+				{
 					ProductGroup = 39D5D7262F5C5C8B00C9FD6A /* Products */;
 					ProjectRef = 39D5177B2F5C5C8B00C9FD6A /* MetalKitAndRenderingSetup.xcodeproj */;
 				},
@@ -20531,8 +22901,16 @@
 					ProjectRef = 39A7F4722F1FD06C001AC7E0 /* MetalKitAndRenderingSetup.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315BB22F68D46C00381B28 /* Products */;
+					ProjectRef = 39319C072F68D46C00381B28 /* MetalKitAndRenderingSetup.xcodeproj */;
+				},
+				{
 					ProductGroup = 39350D522F396B8C00286479 /* Products */;
 					ProjectRef = 393551282F396B8C00286479 /* ModernRenderer.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BB42F68D46C00381B28 /* Products */;
+					ProjectRef = 39319FB82F68D46C00381B28 /* ModernRenderer.xcodeproj */;
 				},
 				{
 					ProductGroup = 394EE0E42F5DA8970067CE9A /* Products */;
@@ -20585,6 +22963,10 @@
 				{
 					ProductGroup = 391BAF0C2F5D10DD00B4E4F8 /* Products */;
 					ProjectRef = 391BF2E62F5D10DD00B4E4F8 /* ModernRenderer.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC172F68E70700381B28 /* Products */;
+					ProjectRef = 3931003D2F68E70700381B28 /* ModernRenderer.xcodeproj */;
 				},
 				{
 					ProductGroup = 39A7B3FE2F1FD06C001AC7E0 /* Products */;
@@ -20703,6 +23085,10 @@
 					ProjectRef = 39674A212F1F4BEB007EBB04 /* MultisampleAntialiasing.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC232F68E70700381B28 /* Products */;
+					ProjectRef = 3931FD4C2F68E70700381B28 /* MultisampleAntialiasing.xcodeproj */;
+				},
+				{
 					ProductGroup = 391BAEC02F5D10DD00B4E4F8 /* Products */;
 					ProjectRef = 391BEFF52F5D10DD00B4E4F8 /* MultisampleAntialiasing.xcodeproj */;
 				},
@@ -20721,6 +23107,10 @@
 				{
 					ProductGroup = 3929303E2F1FAD4F006DB197 /* Products */;
 					ProjectRef = 3929716A2F1FAD4F006DB197 /* MultisampleAntialiasing.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315B8A2F68D46C00381B28 /* Products */;
+					ProjectRef = 39319CC72F68D46C00381B28 /* MultisampleAntialiasing.xcodeproj */;
 				},
 				{
 					ProductGroup = 3935FC6F2F38ACD100286479 /* Products */;
@@ -20887,6 +23277,10 @@
 					ProjectRef = 39A260082F5EF17B0092FD99 /* OpenGL and Metal Interoperability.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315BAE2F68D46C00381B28 /* Products */;
+					ProjectRef = 3931A21E2F68D46C00381B28 /* OpenGL and Metal Interoperability.xcodeproj */;
+				},
+				{
 					ProductGroup = 399DC9932F3831830040E0E9 /* Products */;
 					ProjectRef = 399D10032F3831830040E0E9 /* OpenGL and Metal Interoperability.xcodeproj */;
 				},
@@ -20901,6 +23295,10 @@
 				{
 					ProductGroup = 390694F32F362D3C006C6F26 /* Products */;
 					ProjectRef = 3906DB2F2F362D3C006C6F26 /* OpenGL and Metal Interoperability.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC4F2F68E70700381B28 /* Products */;
+					ProjectRef = 393102A32F68E70700381B28 /* OpenGL and Metal Interoperability.xcodeproj */;
 				},
 				{
 					ProductGroup = 394B4A912F5EC5FD00FF9B33 /* Products */;
@@ -21039,6 +23437,14 @@
 					ProjectRef = 39918C9B2F2A327700158671 /* Post Processor.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315BE22F68D46C00381B28 /* Products */;
+					ProjectRef = 3931A30C2F68D46C00381B28 /* Post Processor.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC492F68E70700381B28 /* Products */;
+					ProjectRef = 393103912F68E70700381B28 /* Post Processor.xcodeproj */;
+				},
+				{
 					ProductGroup = 390694952F362D3C006C6F26 /* Products */;
 					ProjectRef = 3906DC1D2F362D3C006C6F26 /* Post Processor.xcodeproj */;
 				},
@@ -21135,6 +23541,10 @@
 					ProjectRef = 3906D90C2F362D3C006C6F26 /* RaytracingWithMotion.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC412F68E70700381B28 /* Products */;
+					ProjectRef = 393100802F68E70700381B28 /* RaytracingWithMotion.xcodeproj */;
+				},
+				{
 					ProductGroup = 39CDD77E2F667B660029A85A /* Products */;
 					ProjectRef = 39CD1BB72F667B660029A85A /* RaytracingWithMotion.xcodeproj */;
 				},
@@ -21209,6 +23619,10 @@
 				{
 					ProductGroup = 3935C15C2F397C6C00286479 /* Products */;
 					ProjectRef = 393505932F397C6C00286479 /* RaytracingWithMotion.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BDE2F68D46C00381B28 /* Products */;
+					ProjectRef = 39319FFB2F68D46C00381B28 /* RaytracingWithMotion.xcodeproj */;
 				},
 				{
 					ProductGroup = 394E12B82F5EAC640067CE9A /* Products */;
@@ -21311,6 +23725,10 @@
 					ProjectRef = 393975142F1EFFAE0008B23D /* ReflectionsWithLayerSelection.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC5D2F68E70700381B28 /* Products */;
+					ProjectRef = 3931FFE22F68E70700381B28 /* ReflectionsWithLayerSelection.xcodeproj */;
+				},
+				{
 					ProductGroup = 39CDD74C2F667B660029A85A /* Products */;
 					ProjectRef = 39CD1B192F667B660029A85A /* ReflectionsWithLayerSelection.xcodeproj */;
 				},
@@ -21357,6 +23775,10 @@
 				{
 					ProductGroup = 392981B52F1F80C3006DB197 /* Products */;
 					ProjectRef = 3929C5792F1F80C3006DB197 /* ReflectionsWithLayerSelection.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BD02F68D46C00381B28 /* Products */;
+					ProjectRef = 39319F5D2F68D46C00381B28 /* ReflectionsWithLayerSelection.xcodeproj */;
 				},
 				{
 					ProductGroup = 391B14D62F5D9A2B00B4E4F8 /* Products */;
@@ -21459,6 +23881,10 @@
 					ProjectRef = 39A26D352F5F96110092FD99 /* SDL.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC332F68E70700381B28 /* Products */;
+					ProjectRef = 3931AEE82F68E70700381B28 /* SDL.xcodeproj */;
+				},
+				{
 					ProductGroup = 3906EE912F36BBD9006C6F26 /* Products */;
 					ProjectRef = 3906E1862F36BBD9006C6F26 /* SDL.xcodeproj */;
 				},
@@ -21481,6 +23907,10 @@
 				{
 					ProductGroup = 39A219722F5EF17B0092FD99 /* Products */;
 					ProjectRef = 39A20C732F5EF17B0092FD99 /* SDL.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315B902F68D46C00381B28 /* Products */;
+					ProjectRef = 39314E632F68D46C00381B28 /* SDL.xcodeproj */;
 				},
 				{
 					ProductGroup = 39E8B2CD2F1DF6F7007A6CC4 /* Products */;
@@ -21583,6 +24013,10 @@
 					ProjectRef = 398066832F1D0E46006F9DBC /* SDL.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315BE82F68D46C00381B28 /* Products */;
+					ProjectRef = 39314E892F68D46C00381B28 /* SDL.xcodeproj */;
+				},
+				{
 					ProductGroup = 39919E642F2A351400158671 /* Products */;
 					ProjectRef = 399191632F2A351400158671 /* SDL.xcodeproj */;
 				},
@@ -21625,6 +24059,10 @@
 				{
 					ProductGroup = 39351CF92F3986FB00286479 /* Products */;
 					ProjectRef = 39350F702F3986FB00286479 /* SDL.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC6F2F68E70700381B28 /* Products */;
+					ProjectRef = 3931AF0E2F68E70700381B28 /* SDL.xcodeproj */;
 				},
 				{
 					ProductGroup = 3935B2562F38C70A00286479 /* Products */;
@@ -21723,8 +24161,16 @@
 					ProjectRef = 3929749B2F1F80C3006DB197 /* SDL2test.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC1B2F68E70700381B28 /* Products */;
+					ProjectRef = 3931AF102F68E70700381B28 /* SDL2test.xcodeproj */;
+				},
+				{
 					ProductGroup = 394E129A2F5EAC640067CE9A /* Products */;
 					ProjectRef = 394E059D2F5EAC640067CE9A /* SDL2test.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315B982F68D46C00381B28 /* Products */;
+					ProjectRef = 39314E8B2F68D46C00381B28 /* SDL2test.xcodeproj */;
 				},
 				{
 					ProductGroup = 394EE0A82F5DA8970067CE9A /* Products */;
@@ -21847,6 +24293,10 @@
 					ProjectRef = 399137E82F2A327700158671 /* SDLTest.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC592F68E70700381B28 /* Products */;
+					ProjectRef = 3931AEEA2F68E70700381B28 /* SDLTest.xcodeproj */;
+				},
+				{
 					ProductGroup = 39919EC62F2A351400158671 /* Products */;
 					ProjectRef = 3991913F2F2A351400158671 /* SDLTest.xcodeproj */;
 				},
@@ -21865,6 +24315,10 @@
 				{
 					ProductGroup = 392D99442F1F47620079018B /* Products */;
 					ProjectRef = 392D8BB92F1F47620079018B /* SDLTest.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315B942F68D46C00381B28 /* Products */;
+					ProjectRef = 39314E652F68D46C00381B28 /* SDLTest.xcodeproj */;
 				},
 				{
 					ProductGroup = 39351CA12F3986FB00286479 /* Products */;
@@ -22003,6 +24457,10 @@
 					ProjectRef = 3929C5F62F1F80C3006DB197 /* SimplePathTracer.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315BAA2F68D46C00381B28 /* Products */;
+					ProjectRef = 39319FDA2F68D46C00381B28 /* SimplePathTracer.xcodeproj */;
+				},
+				{
 					ProductGroup = 39E8B30B2F1DF6F7007A6CC4 /* Products */;
 					ProjectRef = 39E8F6FE2F1DF6F7007A6CC4 /* SimplePathTracer.xcodeproj */;
 				},
@@ -22029,6 +24487,10 @@
 				{
 					ProductGroup = 390694BF2F362D3C006C6F26 /* Products */;
 					ProjectRef = 3906D8EB2F362D3C006C6F26 /* SimplePathTracer.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC152F68E70700381B28 /* Products */;
+					ProjectRef = 3931005F2F68E70700381B28 /* SimplePathTracer.xcodeproj */;
 				},
 				{
 					ProductGroup = 3906EEAB2F36BBD9006C6F26 /* Products */;
@@ -22127,6 +24589,10 @@
 					ProjectRef = 390634102F36BBD9006C6F26 /* SparseTextures.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC532F68E70700381B28 /* Products */;
+					ProjectRef = 3931018C2F68E70700381B28 /* SparseTextures.xcodeproj */;
+				},
+				{
 					ProductGroup = 39118C412F1CFA4000DEA7B1 /* Products */;
 					ProjectRef = 3911D17E2F1CFA4000DEA7B1 /* SparseTextures.xcodeproj */;
 				},
@@ -22145,6 +24611,10 @@
 				{
 					ProductGroup = 39A27ABA2F5F96110092FD99 /* Products */;
 					ProjectRef = 39A2BFD92F5F96110092FD99 /* SparseTextures.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BBC2F68D46C00381B28 /* Products */;
+					ProjectRef = 3931A1072F68D46C00381B28 /* SparseTextures.xcodeproj */;
 				},
 				{
 					ProductGroup = 390FFA4E2F1D0D8F0083430C /* Products */;
@@ -22275,6 +24745,10 @@
 					ProjectRef = 391BA1C52F5D10DD00B4E4F8 /* TestiPhoneOS.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC732F68E70700381B28 /* Products */;
+					ProjectRef = 3931AF1C2F68E70700381B28 /* TestiPhoneOS.xcodeproj */;
+				},
+				{
 					ProductGroup = 390694B32F362D3C006C6F26 /* Products */;
 					ProjectRef = 3906879C2F362D3C006C6F26 /* TestiPhoneOS.xcodeproj */;
 				},
@@ -22339,6 +24813,10 @@
 					ProjectRef = 3929232E2F1FAD4F006DB197 /* TestiPhoneOS.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315BC02F68D46C00381B28 /* Products */;
+					ProjectRef = 39314E972F68D46C00381B28 /* TestiPhoneOS.xcodeproj */;
+				},
+				{
 					ProductGroup = 392981EB2F1F80C3006DB197 /* Products */;
 					ProjectRef = 392974A72F1F80C3006DB197 /* TestiPhoneOS.xcodeproj */;
 				},
@@ -22399,6 +24877,10 @@
 					ProjectRef = 39062F632F36BBD9006C6F26 /* Texture Compute.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC4D2F68E70700381B28 /* Products */;
+					ProjectRef = 3931FCDF2F68E70700381B28 /* Texture Compute.xcodeproj */;
+				},
+				{
 					ProductGroup = 39A7B3F02F1FD06C001AC7E0 /* Products */;
 					ProjectRef = 39A7F4C52F1FD06C001AC7E0 /* Texture Compute.xcodeproj */;
 				},
@@ -22421,6 +24903,10 @@
 				{
 					ProductGroup = 39A219C42F5EF17B0092FD99 /* Products */;
 					ProjectRef = 39A25A442F5EF17B0092FD99 /* Texture Compute.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BDA2F68D46C00381B28 /* Products */;
+					ProjectRef = 39319C5A2F68D46C00381B28 /* Texture Compute.xcodeproj */;
 				},
 				{
 					ProductGroup = 399145462F2A327700158671 /* Products */;
@@ -22511,6 +24997,10 @@
 					ProjectRef = 390F4C152F1D0D8F0083430C /* transparent-rendering.xcodeproj */;
 				},
 				{
+					ProductGroup = 3931BC3D2F68E70700381B28 /* Products */;
+					ProjectRef = 39310E432F68E70700381B28 /* transparent-rendering.xcodeproj */;
+				},
+				{
 					ProductGroup = 39919EBA2F2A351400158671 /* Products */;
 					ProjectRef = 3991F0982F2A351400158671 /* transparent-rendering.xcodeproj */;
 				},
@@ -22577,6 +25067,10 @@
 				{
 					ProductGroup = 394B4A992F5EC5FD00FF9B33 /* Products */;
 					ProjectRef = 394B9C832F5EC5FD00FF9B33 /* transparent-rendering.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BA02F68D46C00381B28 /* Products */;
+					ProjectRef = 3931ADBE2F68D46C00381B28 /* transparent-rendering.xcodeproj */;
 				},
 				{
 					ProductGroup = 39A7B4302F1FD06C001AC7E0 /* Products */;
@@ -22649,6 +25143,10 @@
 				{
 					ProductGroup = 394B4AAD2F5EC5FD00FF9B33 /* Products */;
 					ProjectRef = 394B8CA72F5EC5FD00FF9B33 /* VisibilityResultBuffer.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC112F68E70700381B28 /* Products */;
+					ProjectRef = 3931FE672F68E70700381B28 /* VisibilityResultBuffer.xcodeproj */;
 				},
 				{
 					ProductGroup = 3929D9202F1F82FB006DB197 /* Products */;
@@ -22735,6 +25233,10 @@
 					ProjectRef = 391BF1102F5D10DD00B4E4F8 /* VisibilityResultBuffer.xcodeproj */;
 				},
 				{
+					ProductGroup = 39315B9C2F68D46C00381B28 /* Products */;
+					ProjectRef = 39319DE22F68D46C00381B28 /* VisibilityResultBuffer.xcodeproj */;
+				},
+				{
 					ProductGroup = 39A219B22F5EF17B0092FD99 /* Products */;
 					ProjectRef = 39A25BCC2F5EF17B0092FD99 /* VisibilityResultBuffer.xcodeproj */;
 				},
@@ -22789,6 +25291,10 @@
 				{
 					ProductGroup = 394E12D82F5EAC640067CE9A /* Products */;
 					ProjectRef = 394EFA4D2F5EAC640067CE9A /* WidgetFramework.xcodeproj */;
+				},
+				{
+					ProductGroup = 3931BC6B2F68E70700381B28 /* Products */;
+					ProjectRef = 3931A3C02F68E70700381B28 /* WidgetFramework.xcodeproj */;
 				},
 				{
 					ProductGroup = 39350D502F396B8C00286479 /* Products */;
@@ -22869,6 +25375,10 @@
 				{
 					ProductGroup = 39118C532F1CFA4000DEA7B1 /* Products */;
 					ProjectRef = 391173A62F1CFA4000DEA7B1 /* WidgetFramework.xcodeproj */;
+				},
+				{
+					ProductGroup = 39315BEC2F68D46C00381B28 /* Products */;
+					ProjectRef = 3931433B2F68D46C00381B28 /* WidgetFramework.xcodeproj */;
 				},
 				{
 					ProductGroup = 390FFA5A2F1D0D8F0083430C /* Products */;
@@ -22974,6 +25484,9 @@
 					"DEBUG=1",
 					"$(inherited)",
 					JPH_DEBUG,
+					"JPH_DEBUG_RENDERER=1",
+					"JPH_OBJECT_STREAM=1",
+					"JPH_PROFILE_ENABLED=1",
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Paloma Engine/Paloma-Engine-Info.plist";
@@ -22997,6 +25510,10 @@
 					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/Jolt/Build/build",
 					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/Jolt/Build/build",
 					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/Jolt/Build/build",
+					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-32",
+					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-64",
+					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-32",
+					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-64",
 					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-32",
 					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-64",
 					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-32",
@@ -23076,6 +25593,10 @@
 					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/Jolt/Build/build",
 					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/Jolt/Build/build",
 					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/Jolt/Build/build",
+					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-32",
+					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-64",
+					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-32",
+					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-64",
 					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-32",
 					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-64",
 					"$(PROJECT_DIR)/Paloma\\ Engine/Libs/imgui/examples/libs/glfw/lib-vc2010-32",

@@ -43,6 +43,10 @@ struct TransformComponent {
     bool isDirty = true;
 };
 
+#ifndef JPH_DEBUG_RENDERER
+#define JPH_DEBUG_RENDERER
+#endif
+
 #include <Jolt/Jolt.h>
 #include <Jolt/Physics/Body/BodyID.h>
 #include <Jolt/Physics/Body/MotionType.h>

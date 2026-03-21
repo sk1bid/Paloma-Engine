@@ -83,6 +83,9 @@ public:
     void SetWireframe(bool enabled) { _wireframeEnabled = enabled; }
     bool IsWireframeEnabled() const { return _wireframeEnabled; }
 
+    void SetPhysicsDebug(bool enabled) { _physicsDebugEnabled = enabled; }
+    bool IsPhysicsDebugEnabled() const { return _physicsDebugEnabled; }
+
     // --- Системные методы ---
     
     void Update(float deltaTime);
@@ -109,6 +112,7 @@ private:
     bool _useManualCamera = false;
     entt::entity _activeCameraEntity = entt::null;
     bool _wireframeEnabled = false;
+    bool _physicsDebugEnabled = false;
     
     std::atomic<bool> _isDestroying{false};
     std::unique_ptr<PhysicsSystem> _pPhysicsSystem;

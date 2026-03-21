@@ -267,6 +267,10 @@ void World::Update(float deltaTime) {
     // 1. Обновляем физику (если она инициализирована)
     if (_pPhysicsSystem) {
         _pPhysicsSystem->Update(deltaTime, _registry);
+        
+        if (_physicsDebugEnabled) {
+            _pPhysicsSystem->DrawDebug();
+        }
     }
 
     // 2. Запускаем все системы анимации движка по порядку

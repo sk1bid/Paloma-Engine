@@ -115,10 +115,10 @@ Metal4Renderer::Metal4Renderer(MTL::Device *pDevice)
   }
 
   for (int i = 0; i < kMaxFramesInFlight; i++) {
-    _pConstantBuffers[i] = new RingBuffer(64 * 1024, _pDevice.get());
+    _pConstantBuffers[i] = new RingBuffer(2048 * 1024, _pDevice.get());
   }
 
-  _pMaterialsBuffer = new RingBuffer(64 * 1024, _pDevice.get());
+  _pMaterialsBuffer = new RingBuffer(1024 * 1024, _pDevice.get());
 
   // -- Register basic resources in residency set immediately --
   {
@@ -718,16 +718,35 @@ void Metal4Renderer::drawInMTKView(MTK::View *pView) {
   // --- Debug Lines Rendering ---
   const auto& debugLines = _currentDrawList.GetDebugLines();
   if (!debugLines.empty() && _pDebugPSO) {
+      size_t totalCapacity = constantsBuffer->getBuffer()->length();
+      size_t requiredSize = debugLines.size() * sizeof(DebugVertex);
+      
+      if (requiredSize > totalCapacity) {
+          std::cerr << "[Renderer] Warning: Debug lines exceed RingBuffer capacity! Truncating." << std::endl;
+      }
+
       commandEncoder->pushDebugGroup(NS::String::string("Debug Lines", NS::UTF8StringEncoding));
       commandEncoder->setRenderPipelineState(_pDebugPSO.get());
       
       // Отключаем тест глубины, чтобы линии рисовались поверх всего
       commandEncoder->setDepthStencilState(_pDepthStencilStates[3].get());
 
-      auto debugView = constantsBuffer->copy(debugLines);
-      _pVertexArgumentTable->setAddress(debugView.gpuAddress(), 0);
-
-      commandEncoder->drawPrimitives(MTL::PrimitiveTypeLine, (NS::UInteger)0, (NS::UInteger)debugLines.size());
+      // Определяем, сколько вершин мы можем безопасно скопировать
+      size_t countToDraw = std::min(debugLines.size(), totalCapacity / sizeof(DebugVertex));
+      
+      if (countToDraw > 0) {
+          size_t copySize = countToDraw * sizeof(DebugVertex);
+          // Выделяем память в кольцевом буфере
+          BufferView view = constantsBuffer->allocate(copySize, alignof(DebugVertex));
+          
+          // Копируем данные напрямую в буфер
+          uint8_t* pContents = (uint8_t*)constantsBuffer->getBuffer()->contents();
+          memcpy(pContents + view.offset, debugLines.data(), copySize);
+          
+          _pVertexArgumentTable->setAddress(view.gpuAddress(), 0);
+          commandEncoder->drawPrimitives(MTL::PrimitiveTypeLine, (NS::UInteger)0, (NS::UInteger)countToDraw);
+      }
+      
       commandEncoder->popDebugGroup();
   }
 

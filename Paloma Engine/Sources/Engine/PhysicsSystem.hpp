@@ -1,15 +1,22 @@
 #pragma once
 
-// 1. Обязательные макросы Jolt
+// 1. Обязательные макросы Jolt (Синхронизация с libJolt.a)
+#ifndef JPH_DEBUG_RENDERER
+#define JPH_DEBUG_RENDERER
+#endif
+
+#ifndef JPH_PROFILE_ENABLED
+#define JPH_PROFILE_ENABLED
+#endif
+
+#ifndef JPH_OBJECT_STREAM
+#define JPH_OBJECT_STREAM
+#endif
+
 #ifndef JPH_DEBUG
 #if defined(DEBUG) || defined(_DEBUG)
 #define JPH_DEBUG
 #endif
-#endif
-
-// Соответствие libJolt.a
-#ifndef JPH_OBJECT_STREAM
-#define JPH_OBJECT_STREAM
 #endif
 
 #include <sys/types.h>
@@ -41,6 +48,7 @@ typedef uint64_t uint64;
 #include <vector>
 
 namespace Paloma {
+    class JoltDebugRendererImpl;
 
 namespace Layers {
     static constexpr JPH::ObjectLayer NON_MOVING = 0;
@@ -112,6 +120,9 @@ public:
 
     void Init();
     void Update(float deltaTime, entt::registry& registry);
+    void DrawDebug();
+
+    bool IsInitialized() const { return mIsInitialized; }
 
     JPH::BodyInterface& GetBodyInterface() { return mPhysicsSystem->GetBodyInterface(); }
     
@@ -128,6 +139,9 @@ private:
     BPLayerInterfaceImpl mBroadPhaseLayerInterface;
     ObjectVsBroadPhaseLayerFilterImpl mObjectVsBroadPhaseLayerFilter;
     ObjectLayerPairFilterImpl mObjectVsObjectLayerFilter;
+
+    JoltDebugRendererImpl* mDebugRenderer = nullptr;
+    bool mIsInitialized = false;
 };
 
 } // namespace Paloma
