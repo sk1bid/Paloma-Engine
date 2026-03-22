@@ -118,10 +118,16 @@ extern "C" void setupInputHandlers() {
                                           else if (event.type == NSEventTypeRightMouseDown) { button = 1; down = true; }
                                           else if (event.type == NSEventTypeRightMouseUp) { button = 1; down = false; }
                                           
-                                          if (button != -1) io.AddMouseButtonEvent(button, down);
+                                          if (button != -1) {
+                                              io.AddMouseButtonEvent(button, down);
+                                              if (down) {
+                                                  InputManager::shared().onMouseDown(button);
+                                              } else {
+                                                  InputManager::shared().onMouseUp(button);
+                                              }
+                                          }
                                           
                                           if (!g_mouseCaptured && io.WantCaptureMouse) return nil;
-                                          if (!g_mouseCaptured && event.type == NSEventTypeLeftMouseDown && !io.WantCaptureMouse) setMouseCaptured(true);
                                           return event;
                                         }];
 

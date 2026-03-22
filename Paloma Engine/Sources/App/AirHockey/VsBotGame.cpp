@@ -1,4 +1,4 @@
-#include "AirHockeyState.hpp"
+#include "VsBotGame.hpp"
 #include "World.hpp"
 #include "ResourceManager.hpp"
 #include "Application.hpp"
@@ -19,7 +19,7 @@ struct Timer {
 
 namespace Paloma {
 
-void AirHockeyState::OnEnter() {
+void VsBotGame::OnEnter() {
     auto* pRenderer = Application::Get().GetRenderer();
     auto* pBundle = NS::Bundle::mainBundle();
 
@@ -33,6 +33,10 @@ void AirHockeyState::OnEnter() {
                                                 NS::String::string(ext, NS::UTF8StringEncoding));
         return pathNS ? pathNS->utf8String() : "";
     };
+
+    // Включаем экран загрузки
+    pRenderer->setResourcesReady(false);
+    pRenderer->setLoadingProgress(0.0f);
 
     World::Get().SetEnvironment(getPath("kloppenheim_06_4k", "hdr"), 1.0f, [this, pRenderer]() {
         _hasPreparedResources = true;
@@ -55,7 +59,7 @@ void AirHockeyState::OnEnter() {
     _cameraTarget = {0, 0, 0};
 }
 
-void AirHockeyState::buildArena() {
+void VsBotGame::buildArena() {
     auto tableMat = ResourceManager::Get().CreateMaterialPBR({0.9f, 0.9f, 0.9f}, 0.1f, 0.1f, "Table");
     auto borderMat = ResourceManager::Get().CreateMaterialPBR({0.2f, 0.2f, 0.8f}, 0.5f, 0.0f, "Border");
     auto puckMat = ResourceManager::Get().CreateMaterialPBR({0.1f, 0.1f, 0.1f}, 0.3f, 0.0f, "Puck");
@@ -105,28 +109,34 @@ void AirHockeyState::buildArena() {
         .SetMotionQuality(true); // ВКЛЮЧАЕМ CCD для биты бота
 }
 
-void AirHockeyState::resetPuck(bool playerScored) {
+void VsBotGame::resetPuck(bool playerScored) {
     _isPuckInPlay = true;
     _puckTimer = 0.0f;
+    _stuckTimer = 0.0f;
     
     // Останавливаем биты
     _paddle.SetLinearVelocity({0, 0, 0});
     _opponentPaddle.SetLinearVelocity({0, 0, 0});
 
-    // Спавн шайбы (чуть дальше от бит, чтобы не было коллизии в первом кадре)
-    simd_float3 spawnPos = {0, 0.1f, playerScored ? -4.0f : 4.0f};
+    // Спавн шайбы (внутри разрешенной зоны бота, то есть Z < -6.6 или Z > 6.6)
+    simd_float3 spawnPos = {0, 0.1f, playerScored ? -7.0f : 7.0f};
     _puck.SetPosition(spawnPos);
     
     if (_puck.Has<RigidBodyComponent>()) {
         auto& rb = _puck.Get<RigidBodyComponent>();
         auto& bi = World::Get().GetPhysics().GetBodyInterface();
-        bi.SetLinearAndAngularVelocity(rb.bodyID, JPH::Vec3::sZero(), JPH::Vec3::sZero());
+        
+        // Даем шайбе легкий случайный пинок при старте, чтобы она не стояла идеально на месте
+        float randomX = ((float)rand() / RAND_MAX - 0.5f) * 2.0f;
+        float randomZ = playerScored ? 3.0f : -3.0f; // Пинок в сторону центра
+        
+        bi.SetLinearAndAngularVelocity(rb.bodyID, JPH::Vec3(randomX, 0, randomZ), JPH::Vec3::sZero());
         bi.SetPosition(rb.bodyID, JPH::RVec3(spawnPos.x, 0.1f, spawnPos.z), JPH::EActivation::Activate);
         bi.ActivateBody(rb.bodyID); // Принудительная активация
     }
 }
 
-void AirHockeyState::OnUpdate(float deltaTime) {
+void VsBotGame::OnUpdate(float deltaTime) {
     if (!_hasPreparedResources) return;
 
     Timer logicTimer;
@@ -134,15 +144,31 @@ void AirHockeyState::OnUpdate(float deltaTime) {
     if (_isPuckInPlay) {
         simd_float3 puckPos = _puck.GetPosition();
         
-        // ОГРАНИЧЕНИЕ СКОРОСТИ ШАЙБЫ (Реализм + Стабильность физики)
+        // ОГРАНИЧЕНИЕ СКОРОСТИ И ТАЙМЕР ЗАСТОЯ
         if (_puck.Has<RigidBodyComponent>()) {
             auto& rb = _puck.Get<RigidBodyComponent>();
             auto& bi = World::Get().GetPhysics().GetBodyInterface();
             JPH::Vec3 velocity = bi.GetLinearVelocity(rb.bodyID);
-            float maxPuckVel = _maxPuckSpeed; 
+            
             float speedSq = velocity.LengthSq();
+            float maxPuckVel = _maxPuckSpeed; 
+            
             if (speedSq > maxPuckVel * maxPuckVel) {
                 bi.SetLinearVelocity(rb.bodyID, velocity.Normalized() * maxPuckVel);
+            }
+            
+            // Таймер застоя (если шайба еле ползет или стоит по центру)
+            if (speedSq < 2.0f) {
+                _stuckTimer += deltaTime;
+                if (_stuckTimer > 2.0f) { // Стоит больше 2 секунд
+                    _stuckTimer = 0.0f;
+                    // Даем случайный пинок
+                    float randomX = ((float)rand() / RAND_MAX - 0.5f) * 10.0f;
+                    float randomZ = ((float)rand() / RAND_MAX - 0.5f) * 10.0f;
+                    bi.AddImpulse(rb.bodyID, JPH::Vec3(randomX, 0.0f, randomZ));
+                }
+            } else {
+                _stuckTimer = 0.0f;
             }
         }
 
@@ -182,6 +208,11 @@ void AirHockeyState::OnUpdate(float deltaTime) {
 
     if (Input::IsKeyPressed(Key::Escape)) Input::SetMouseCaptured(false);
     
+    // Захватываем мышь, если кликнули по игре и UI не был задет
+    if (Input::IsMouseButtonPressed(0) && !ImGui::GetIO().WantCaptureMouse) {
+        Input::SetMouseCaptured(true);
+    }
+    
     bool isCaptured = Input::IsMouseCaptured();
     CGSize logicalSize = Application::Get().GetRenderer()->getLogicalSize();
     simd_float2 screenSize = {(float)logicalSize.width, (float)logicalSize.height};
@@ -214,100 +245,62 @@ void AirHockeyState::OnUpdate(float deltaTime) {
 
     _wasMouseCaptured = isCaptured;
 
-    // Управление битой (только если мышь захвачена)
-    if (isCaptured) {
-        simd_float2 delta = Input::GetMouseDelta();
-        _virtualMousePos.x += delta.x; 
-        _virtualMousePos.y += delta.y;
-        _virtualMousePos.x = std::clamp(_virtualMousePos.x, 0.0f, screenSize.x);
-        _virtualMousePos.y = std::clamp(_virtualMousePos.y, 0.0f, screenSize.y);
+    if (_isBotVsBot) {
+        updateAI(_paddle, _bottomBotState, _bottomBotParams, deltaTime, false);
+    } else {
+        // Управление битой (только если мышь захвачена)
+        if (isCaptured) {
+            simd_float2 delta = Input::GetMouseDelta();
+            _virtualMousePos.x += delta.x; 
+            _virtualMousePos.y += delta.y;
+            _virtualMousePos.x = std::clamp(_virtualMousePos.x, 0.0f, screenSize.x);
+            _virtualMousePos.y = std::clamp(_virtualMousePos.y, 0.0f, screenSize.y);
 
-        simd_float3 rayOrigin, rayDir;
-        _camera.getScreenToWorldRay(_virtualMousePos, screenSize, rayOrigin, rayDir);
-        
-        if (std::abs(rayDir.y) > 0.0001f) {
-            // Пересечение с плоскостью y = 0.2 (центр биты)
-            float t = (0.2f - rayOrigin.y) / rayDir.y;
-            if (t > 0) {
-                simd_float3 targetPos = rayOrigin + t * rayDir;
-                targetPos.x = std::clamp(targetPos.x, -4.4f, 4.4f);
-                targetPos.z = std::clamp(targetPos.z, 1.0f, 9.4f);
-                targetPos.y = 0.2f;
-                
-                simd_float3 currentPos = _paddle.GetPosition();
-                if (deltaTime > 0.0001f) {
-                    simd_float3 velocity = (targetPos - currentPos) / deltaTime;
+            simd_float3 rayOrigin, rayDir;
+            _camera.getScreenToWorldRay(_virtualMousePos, screenSize, rayOrigin, rayDir);
+            
+            if (std::abs(rayDir.y) > 0.0001f) {
+                float t = (0.2f - rayOrigin.y) / rayDir.y;
+                if (t > 0) {
+                    simd_float3 targetPos = rayOrigin + t * rayDir;
+                    targetPos.x = std::clamp(targetPos.x, -4.4f, 4.4f);
+                    targetPos.z = std::clamp(targetPos.z, 1.0f, 9.4f);
+                    targetPos.y = 0.2f;
                     
-                    float maxVel = 150.0f;
-                    float speedSq = velocity.x * velocity.x + velocity.z * velocity.z;
-                    if (speedSq > maxVel * maxVel) {
-                        velocity = (velocity / std::sqrt(speedSq)) * maxVel;
+                    simd_float3 currentPos = _paddle.GetPosition();
+                    if (deltaTime > 0.0001f) {
+                        simd_float3 velocity = (targetPos - currentPos) / deltaTime;
+                        float maxVel = 150.0f;
+                        float speedSq = velocity.x * velocity.x + velocity.z * velocity.z;
+                        if (speedSq > maxVel * maxVel) {
+                            velocity = (velocity / std::sqrt(speedSq)) * maxVel;
+                        }
+                        _paddle.SetLinearVelocity(velocity);
                     }
-                    _paddle.SetLinearVelocity(velocity);
                 }
             }
-        }
-    } else {
-        // Если захвата нет, гарантируем, что бита стоит
-        _paddle.SetLinearVelocity({0, 0, 0});
-    }
-
-    if (_isPuckInPlay) {
-        auto puckPos = _puck.GetPosition();
-        auto oppPos = _opponentPaddle.GetPosition();
-        
-        auto& pRb = _puck.Get<RigidBodyComponent>();
-        auto& bi = World::Get().GetPhysics().GetBodyInterface();
-        JPH::Vec3 pVel = bi.GetLinearVelocity(pRb.bodyID);
-        
-        bool isPuckOnAiSide = (puckPos.z < 0.0f);
-        bool isPuckApproaching = (pVel.GetZ() < -0.1f);
-        
-        float targetX = 0.0f; 
-        float targetZ = -8.5f; 
-        
-        if (isPuckOnAiSide) {
-            if (isPuckApproaching) {
-                // ПРЕДСКАЗАНИЕ: Где будет шайба?
-                float timeToImpact = std::abs((puckPos.z - oppPos.z) / (pVel.GetZ() - 0.001f));
-                targetX = puckPos.x + pVel.GetX() * std::min(timeToImpact, 0.5f);
-                targetZ = std::clamp((float)puckPos.z - 0.5f, -9.0f, -6.0f);
-            } else {
-                targetX = puckPos.x;
-                if (puckPos.z < -6.0f) targetZ = puckPos.z;
-            }
         } else {
-            targetX = puckPos.x * 0.5f; 
-            targetZ = -8.8f;
+            _paddle.SetLinearVelocity({0, 0, 0});
         }
-
-        float aiSpeed = _aiReactionSpeed * deltaTime;
-        simd_float3 finalTarget = oppPos;
-        finalTarget.x += std::clamp(targetX - (float)oppPos.x, -aiSpeed, aiSpeed);
-        finalTarget.z += std::clamp(targetZ - (float)oppPos.z, -aiSpeed, aiSpeed);
-        
-        finalTarget.x = std::clamp(finalTarget.x, -4.3f, 4.3f);
-        finalTarget.z = std::clamp(finalTarget.z, -9.3f, -0.5f);
-        finalTarget.y = 0.2f;
-
-        if (deltaTime > 0.0001f) {
-            simd_float3 aiVelocity = (finalTarget - oppPos) / deltaTime;
-            float maxAiVel = 120.0f;
-            float aiSpeedSq = aiVelocity.x * aiVelocity.x + aiVelocity.z * aiVelocity.z;
-            if (aiSpeedSq > maxAiVel * maxAiVel) {
-                aiVelocity = (aiVelocity / std::sqrt(aiSpeedSq)) * maxAiVel;
-            }
-            _opponentPaddle.SetLinearVelocity(aiVelocity);
-        }
-    } else {
-        // Если шайба не в игре (гол), останавливаем бота, иначе он улетит по инерции
-        _opponentPaddle.SetLinearVelocity({0, 0, 0});
     }
+
+    updateAI(_opponentPaddle, _botState, _botParams, deltaTime, true);
+
     _logicTime = (float)logicTimer.elapsedMs();
 
     Timer physTimer;
     World::Get().Update(deltaTime);
     _physicsTime = (float)physTimer.elapsedMs();
+
+    if (_isBotVsBot && !_uiVisible) {
+        // Вращаем камеру вокруг стола в меню
+        static float camAngle = 0.0f;
+        camAngle += deltaTime * 0.2f;
+        _camera.position = {sin(camAngle) * 17.5f, 12.4f, cos(camAngle) * 17.5f};
+    } else {
+        // Стандартная позиция камеры для игрока
+        _camera.position = {0, 12.4f, 17.5f};
+    }
 
     Input::ResetMouseDelta();
     _camera.setTransform(simd_inverse(matrix_look_at_right_hand(_camera.position, _cameraTarget, (simd_float3){0,1,0})));
@@ -321,7 +314,120 @@ void AirHockeyState::OnUpdate(float deltaTime) {
     _renderTime = (float)renderTimer.elapsedMs();
 }
 
-void AirHockeyState::OnDrawUI() {
+void VsBotGame::ResetMatch() {
+    _playerScore = 0;
+    _opponentScore = 0;
+    resetPuck(true);
+}
+
+void VsBotGame::updateAI(Paloma::Entity& paddle, AIState& state, const AIParams& params, float deltaTime, bool isTopBot) {
+    if (!_isPuckInPlay) {
+        paddle.SetLinearVelocity({0, 0, 0});
+        return;
+    }
+
+    auto puckPos = _puck.GetPosition();
+    auto myPos = paddle.GetPosition();
+    auto& pRb = _puck.Get<RigidBodyComponent>();
+    auto& bi = World::Get().GetPhysics().GetBodyInterface();
+    JPH::Vec3 pVel = bi.GetLinearVelocity(pRb.bodyID);
+    
+    float sideMultiplier = isTopBot ? -1.0f : 1.0f;
+    
+    // Считаем своей половиной все вплоть до -1.5 метра за экватор (чтобы атаковать центр)
+    bool isPuckOnMySide = (puckPos.z * sideMultiplier > -1.5f);
+    bool isPuckBehindMe = (puckPos.z * sideMultiplier > myPos.z * sideMultiplier);
+    
+    // Анти-застревание: если шайба почти не движется по оси Z
+    bool isPuckStuck = (std::abs(pVel.GetZ()) < 0.5f);
+    
+    // Генерация ошибки (раз в секунду, чтобы плавно к ней ехать)
+    state.timeSinceLastDecision += deltaTime;
+    if (state.timeSinceLastDecision > 1.0f) {
+        state.timeSinceLastDecision = 0.0f;
+        state.currentError = ((float)rand() / RAND_MAX - 0.5f) * params.errorMargin;
+    }
+
+    float targetX = 0.0f;
+    float targetZ = params.defenseZ;
+
+    if (isPuckBehindMe && isPuckOnMySide) {
+        targetZ = isTopBot ? -9.5f : 9.5f; 
+        targetX = puckPos.x > 0.0f ? puckPos.x - 1.5f : puckPos.x + 1.5f; 
+    } 
+    else if (isPuckOnMySide || isPuckStuck) {
+        bool isPuckApproaching = (pVel.GetZ() * sideMultiplier > 0.1f);
+        
+        if (isPuckApproaching && !isPuckStuck) {
+            float timeToImpact = std::abs((puckPos.z - myPos.z) / (pVel.GetZ() + 0.0001f));
+            float predictedX = puckPos.x + pVel.GetX() * timeToImpact;
+            
+            targetX = std::clamp(predictedX + state.currentError, -4.0f, 4.0f);
+            targetZ = params.defenseZ;
+        } else {
+            float distanceToPuckZ = std::abs(puckPos.z - myPos.z);
+            
+            if (distanceToPuckZ > 1.0f && pVel.GetZ() * sideMultiplier < 5.0f) {
+                targetX = puckPos.x;
+                targetZ = puckPos.z - (1.0f * sideMultiplier);
+            } 
+            else if (distanceToPuckZ <= 1.0f && pVel.GetZ() * sideMultiplier < 5.0f) {
+                // Фаза 2: УДАР. Мы близко к шайбе.
+                // Бот бьет "сквозь" шайбу. Чтобы бить не только по центру (что вызывает прямые пасы),
+                // мы добавляем сильное смещение цели по X в момент удара. Это заставит бота ударить по касательной!
+                
+                // Генерируем цель удара (левый угол, центр, правый угол) раз в секунду
+                float hitTargetX = puckPos.x + state.currentError * 2.0f; // Увеличиваем разброс при ударе
+                
+                targetX = hitTargetX;
+                targetZ = params.attackZ;
+            } 
+            else {
+                targetX = puckPos.x * 0.3f; 
+                targetZ = params.defenseZ;
+            }
+        }
+    } else {
+        targetX = puckPos.x * 0.5f; 
+        targetZ = params.defenseZ;
+    }
+
+    // Ограничиваем зону движения биты (30% от своей половины поля)
+    simd_float3 finalTarget = {targetX, 0.2f, targetZ};
+    finalTarget.x = std::clamp(finalTarget.x, -4.3f, 4.3f);
+    
+    if (isTopBot) {
+        // Половина поля: от -9.4 до 0. 30% от 9.4 = ~2.8. Итоговая граница: -6.6
+        finalTarget.z = std::clamp(finalTarget.z, -9.4f, -6.6f);
+    } else {
+        // Половина поля: от 0 до 9.4. Граница: 6.6
+        finalTarget.z = std::clamp(finalTarget.z, 6.6f, 9.4f);
+    }
+
+    // Плавное движение к цели (П-регулятор каждый кадр = нет рывков)
+    if (deltaTime > 0.0001f) {
+        simd_float3 diff = finalTarget - myPos;
+        float distance = simd_length(diff);
+        
+        if (distance > 0.01f) {
+            simd_float3 direction = diff / distance;
+            
+            // Если шайба за спиной, ускоряемся максимально, чтобы спасти ворота
+            float accel = isPuckBehindMe ? params.acceleration * 2.0f : params.acceleration;
+            
+            float desiredSpeed = std::min(distance * accel, params.maxSpeed);
+            simd_float3 velocity = direction * desiredSpeed;
+            
+            paddle.SetLinearVelocity(velocity);
+        } else {
+            paddle.SetLinearVelocity({0, 0, 0});
+        }
+    }
+}
+
+void VsBotGame::OnDrawUI() {
+    if (!_uiVisible) return;
+
     ImGui::SetNextWindowPos({10, 10}, ImGuiCond_Always);
     ImGui::Begin("Score", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoBackground);
     ImGui::SetWindowFontScale(2.5f);
@@ -362,8 +468,8 @@ void AirHockeyState::OnDrawUI() {
     ImGui::End();
 }
 
-void AirHockeyState::OnResize(float width, float height) {}
-void AirHockeyState::OnExit() { 
+void VsBotGame::OnResize(float width, float height) {}
+void VsBotGame::OnExit() { 
     _hasPreparedResources = false; 
     World::Get().GetPhysics().SetContactCallback(nullptr);
 }

@@ -109,20 +109,6 @@ void PhysicsSystem::Update(float deltaTime, entt::registry& registry) {
             auto& rb = dirtyView.get<RigidBodyComponent>(entity);
             
             JPH::RVec3 currentJoltPos = body_interface.GetPosition(rb.bodyID);
-            
-            // Если это кинематическое тело (БИТА), рассчитываем скорость для удара
-            if (rb.motionType == JPH::EMotionType::Kinematic && deltaTime > 0.0f) {
-                JPH::Vec3 newPos(transform.position.x, transform.position.y, transform.position.z);
-                JPH::Vec3 velocity = (newPos - currentJoltPos) / deltaTime;
-                
-                // Ограничиваем безумные скорости при телепортации
-                float maxVel = 100.0f;
-                if (velocity.LengthSq() > maxVel * maxVel) {
-                    velocity = velocity.Normalized() * maxVel;
-                }
-                
-                body_interface.SetLinearVelocity(rb.bodyID, velocity);
-            }
 
             // Проверяем, действительно ли нам нужно телепортировать тело.
             if (std::abs(transform.position.x - currentJoltPos.GetX()) > 0.001f ||
