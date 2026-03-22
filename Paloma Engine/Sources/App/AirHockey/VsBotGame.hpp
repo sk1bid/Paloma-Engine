@@ -26,7 +26,6 @@ public:
 private:
     void buildArena();
     void resetPuck(bool playerScored);
-    void updateAI(Paloma::Entity& paddle, float deltaTime, bool isTopBot);
 
     Entity _paddle;
     Entity _opponentPaddle;

@@ -178,6 +178,7 @@ void VsBotGame::OnUpdate(float deltaTime) {
             _isPuckInPlay = false;
             _puckTimer = 0.0f;
             _lastGoalByPlayer = true;
+            
             // Убираем шайбу "под стол", чтобы она исчезла
             _puck.SetPosition({0, -5.0f, 0});
             if (_puck.Has<RigidBodyComponent>()) {
@@ -191,6 +192,7 @@ void VsBotGame::OnUpdate(float deltaTime) {
             _isPuckInPlay = false;
             _puckTimer = 0.0f;
             _lastGoalByPlayer = false;
+            
             _puck.SetPosition({0, -5.0f, 0});
             if (_puck.Has<RigidBodyComponent>()) {
                 World::Get().GetPhysics().GetBodyInterface().SetPosition(_puck.Get<RigidBodyComponent>().bodyID, JPH::RVec3(0, -5.0f, 0), JPH::EActivation::DontActivate);
