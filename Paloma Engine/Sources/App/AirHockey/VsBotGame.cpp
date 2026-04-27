@@ -74,7 +74,7 @@ void VsBotGame::buildArena() {
     // Стол
     World::Get().SpawnCube({0, -0.5f, 0}, {10, 1, 20}, "Table")
         .SetMaterial(tableMat)
-        .AddPhysicsBox({5.0f, 0.5f, 10.0f}, JPH::EMotionType::Static, 0.1f, _tableFriction);
+        .AddPhysicsBox({5.0f, 0.5f, 10.0f}, JPH::EMotionType::Static, 0.1f, 0.0f);
 
     // Бортики (Возвращаем оригинальные изящные размеры)
     World::Get().SpawnCube({-5.25f, 0.5f, 0}, {0.5f, 1.0f, 20.0f}, "BorderL")
@@ -97,21 +97,21 @@ void VsBotGame::buildArena() {
     _puck = World::Get().SpawnCylinder({0, 0.1f, 0.0f}, 0.4f, 0.4f, 0.2f, 32, "Puck")
         .SetMaterial(puckMat)
         .AddPhysicsCylinder(0.4f, 0.2f, JPH::EMotionType::Dynamic, _puckRestitution, 0.0f)
-        .SetAllowedDOFs(true, false, true, false, false, false) // Только Translation X/Z. НИКАКИХ прыжков и вращений.
-        .SetMotionQuality(true); // ВКЛЮЧАЕМ CCD (Continuous Collision Detection) для предотвращения вылета за границы!
+        .SetAllowedDOFs(true, false, true, false, false, false)
+        .SetMotionQuality(true);
 
     // БИТЫ
     _paddle = World::Get().SpawnCylinder({0, 0.2f, 7.5f}, 0.6f, 0.6f, 0.4f, 32, "Paddle")
         .SetMaterial(paddleMat)
-        .AddPhysicsCylinder(0.6f, 1.0f, JPH::EMotionType::Kinematic, _paddleRestitution, 0.1f) // Высота физики 1.0 вместо 0.4
+        .AddPhysicsCylinder(0.6f, 1.0f, JPH::EMotionType::Kinematic, _paddleRestitution, 0.0f) 
         .SetAllowedDOFs(true, false, true, false, false, false)
-        .SetMotionQuality(true); // ВКЛЮЧАЕМ CCD для биты игрока
+        .SetMotionQuality(true);
 
     _opponentPaddle = World::Get().SpawnCylinder({0, 0.2f, -7.5f}, 0.6f, 0.6f, 0.4f, 32, "OpponentPaddle")
         .SetMaterial(opponentMat)
-        .AddPhysicsCylinder(0.6f, 1.0f, JPH::EMotionType::Kinematic, _paddleRestitution, 0.1f) // Высота физики 1.0 вместо 0.4
+        .AddPhysicsCylinder(0.6f, 1.0f, JPH::EMotionType::Kinematic, _paddleRestitution, 0.0f) 
         .SetAllowedDOFs(true, false, true, false, false, false)
-        .SetMotionQuality(true); // ВКЛЮЧАЕМ CCD для биты бота
+        .SetMotionQuality(true);
 }
 
 void VsBotGame::resetPuck(bool playerScored) {
@@ -297,18 +297,28 @@ void VsBotGame::OnUpdate(float deltaTime) {
                 float t = (0.2f - rayOrigin.y) / rayDir.y;
                 if (t > 0) {
                     simd_float3 targetPos = rayOrigin + t * rayDir;
-                    targetPos.x = std::clamp(targetPos.x, -4.4f, 4.4f);
-                    targetPos.z = std::clamp(targetPos.z, 1.0f, 9.4f);
+                    targetPos.x = std::clamp(targetPos.x, -4.38f, 4.38f);
+                    targetPos.z = std::clamp(targetPos.z, 0.62f, 9.38f);
                     targetPos.y = 0.2f;
                     
                     simd_float3 currentPos = _paddle.GetPosition();
                     if (deltaTime > 0.0001f) {
                         simd_float3 velocity = (targetPos - currentPos) / deltaTime;
-                        float maxVel = 150.0f;
+                        
+                        // ФИЛЬТР "ЛИПКОСТИ": Если мы у края и давим в стену - обнуляем эту часть скорости
+                        if ((currentPos.x >= 4.37f && velocity.x > 0) || (currentPos.x <= -4.37f && velocity.x < 0)) {
+                            velocity.x = 0;
+                        }
+                        if ((currentPos.z >= 9.37f && velocity.z > 0) || (currentPos.z <= 0.63f && velocity.z < 0)) {
+                            velocity.z = 0;
+                        }
+
+                        float maxVel = 120.0f;
                         float speedSq = velocity.x * velocity.x + velocity.z * velocity.z;
                         if (speedSq > maxVel * maxVel) {
                             velocity = (velocity / std::sqrt(speedSq)) * maxVel;
                         }
+                        
                         _paddle.SetLinearVelocity(velocity);
                     }
                 }
@@ -407,13 +417,13 @@ void VsBotGame::updateAI(Paloma::Entity& paddle, AIState& state, const AIParams&
             } 
             else if (distanceToPuckZ <= 1.0f && pVel.GetZ() * sideMultiplier < 5.0f) {
                 // Фаза 2: УДАР. Мы близко к шайбе.
-                // Бот бьет "сквозь" шайбу. Чтобы бить не только по центру (что вызывает прямые пасы),
-                // мы добавляем сильное смещение цели по X в момент удара. Это заставит бота ударить по касательной!
+                // Бот теперь целится в ворота (X = 0).
+                // Считаем смещение: чем дальше шайба от центра, тем сильнее нужно "подрезать"
+                float goalTargetX = 0.0f;
+                float diffX = puckPos.x - goalTargetX;
                 
-                // Генерируем цель удара (левый угол, центр, правый угол) раз в секунду
-                float hitTargetX = puckPos.x + state.currentError * 2.0f; // Увеличиваем разброс при ударе
-                
-                targetX = hitTargetX;
+                // Целимся чуть в сторону от шайбы, чтобы направить её к центру ворот
+                targetX = puckPos.x + (diffX * 0.4f) + state.currentError;
                 targetZ = params.attackZ;
             } 
             else {
