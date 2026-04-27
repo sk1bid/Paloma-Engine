@@ -401,34 +401,26 @@ void VsBotGame::updateAI(Paloma::Entity& paddle, AIState& state, const AIParams&
     } 
     else if (isPuckOnMySide || isPuckStuck) {
         bool isPuckApproaching = (pVel.GetZ() * sideMultiplier > 0.1f);
-        
+
         if (isPuckApproaching && !isPuckStuck) {
             float timeToImpact = std::abs((puckPos.z - myPos.z) / (pVel.GetZ() + 0.0001f));
             float predictedX = puckPos.x + pVel.GetX() * timeToImpact;
-            
+
             targetX = std::clamp(predictedX + state.currentError, -4.0f, 4.0f);
             targetZ = params.defenseZ;
         } else {
             float distanceToPuckZ = std::abs(puckPos.z - myPos.z);
-            
-            if (distanceToPuckZ > 1.0f && pVel.GetZ() * sideMultiplier < 5.0f) {
+
+            if (distanceToPuckZ > 1.5f) {
+                // ФАЗА 1: ПОДГОТОВКА (Едем к шайбе, но не черепахой)
                 targetX = puckPos.x;
                 targetZ = puckPos.z - (1.0f * sideMultiplier);
-            } 
-            else if (distanceToPuckZ <= 1.0f && pVel.GetZ() * sideMultiplier < 5.0f) {
-                // Фаза 2: УДАР. Мы близко к шайбе.
-                // Бот теперь целится в ворота (X = 0).
-                // Считаем смещение: чем дальше шайба от центра, тем сильнее нужно "подрезать"
+            } else {
+                // ФАЗА 2: УДАР (Резкий выпад с прицеливанием)
                 float goalTargetX = 0.0f;
                 float diffX = puckPos.x - goalTargetX;
-                
-                // Целимся чуть в сторону от шайбы, чтобы направить её к центру ворот
                 targetX = puckPos.x + (diffX * 0.4f) + state.currentError;
                 targetZ = params.attackZ;
-            } 
-            else {
-                targetX = puckPos.x * 0.3f; 
-                targetZ = params.defenseZ;
             }
         }
     } else {
@@ -456,10 +448,24 @@ void VsBotGame::updateAI(Paloma::Entity& paddle, AIState& state, const AIParams&
         if (distance > 0.01f) {
             simd_float3 direction = diff / distance;
             
-            // Если шайба за спиной, ускоряемся максимально, чтобы спасти ворота
-            float accel = isPuckBehindMe ? params.acceleration * 2.0f : params.acceleration;
+            // Плавный расчет скорости: используем П-регулятор, но с ограничением
+            float distanceToPuckZ = std::abs(puckPos.z - myPos.z);
+            bool isAttacking = (targetZ == params.attackZ);
             
-            float desiredSpeed = std::min(distance * accel, params.maxSpeed);
+            // Коэффициент усиления (Gain): в атаке он выше
+            float gain = isAttacking ? params.acceleration * 4.0f : params.acceleration;
+            if (isPuckBehindMe) gain *= 2.0f;
+
+            // Расчитываем желаемую скорость на основе дистанции
+            float desiredSpeed = distance * gain;
+            
+            // Ограничиваем физическими пределами бота
+            desiredSpeed = std::min(desiredSpeed, params.maxSpeed);
+            
+            // ЗАЩИТА ОТ ТРЯСКИ: Скорость не должна позволять пролететь цель за один кадр
+            float maxSafeSpeed = distance / (deltaTime + 0.0001f);
+            desiredSpeed = std::min(desiredSpeed, maxSafeSpeed);
+            
             simd_float3 velocity = direction * desiredSpeed;
             
             paddle.SetLinearVelocity(velocity);
