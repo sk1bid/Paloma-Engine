@@ -119,25 +119,52 @@ void VsBotGame::resetPuck(bool playerScored) {
     _puckTimer = 0.0f;
     _stuckTimer = 0.0f;
     
-    // Останавливаем биты
-    _paddle.SetLinearVelocity({0, 0, 0});
-    _opponentPaddle.SetLinearVelocity({0, 0, 0});
+    auto& bi = World::Get().GetPhysics().GetBodyInterface();
 
-    // Спавн шайбы (внутри разрешенной зоны бота, то есть Z < -6.6 или Z > 6.6)
-    simd_float3 spawnPos = {0, 0.1f, playerScored ? -7.0f : 7.0f};
+    // Останавливаем и центрируем биты
+    simd_float3 playerStartPos = {0, 0.2f, 7.5f};
+    simd_float3 opponentStartPos = {0, 0.2f, -7.5f};
+
+    _paddle.SetPosition(playerStartPos);
+    _paddle.SetLinearVelocity({0, 0, 0});
+    if (_paddle.Has<RigidBodyComponent>()) {
+        bi.SetPosition(_paddle.Get<RigidBodyComponent>().bodyID, JPH::RVec3(playerStartPos.x, playerStartPos.y, playerStartPos.z), JPH::EActivation::Activate);
+        bi.SetLinearVelocity(_paddle.Get<RigidBodyComponent>().bodyID, JPH::Vec3::sZero());
+    }
+
+    _opponentPaddle.SetPosition(opponentStartPos);
+    _opponentPaddle.SetLinearVelocity({0, 0, 0});
+    if (_opponentPaddle.Has<RigidBodyComponent>()) {
+        bi.SetPosition(_opponentPaddle.Get<RigidBodyComponent>().bodyID, JPH::RVec3(opponentStartPos.x, opponentStartPos.y, opponentStartPos.z), JPH::EActivation::Activate);
+        bi.SetLinearVelocity(_opponentPaddle.Get<RigidBodyComponent>().bodyID, JPH::Vec3::sZero());
+    }
+
+    // Сброс виртуальной мыши, чтобы бита не прыгнула назад к старому курсору
+    CGSize logicalSize = Application::Get().GetRenderer()->getLogicalSize();
+    simd_float2 screenSize = {(float)logicalSize.width, (float)logicalSize.height};
+    
+    // Проецируем 3D позицию биты обратно на 2D экран для корректного сброса курсора
+    matrix_float4x4 projection = _camera.projectionMatrix(screenSize.x / screenSize.y);
+    matrix_float4x4 view = _camera.viewMatrix();
+    matrix_float4x4 viewProj = matrix_multiply(projection, view);
+    simd_float4 posClip = matrix_multiply(viewProj, (simd_float4){playerStartPos.x, playerStartPos.y, playerStartPos.z, 1.0f});
+    if (std::abs(posClip.w) > 0.0001f) {
+        simd_float2 ndc = {posClip.x / posClip.w, posClip.y / posClip.w};
+        _virtualMousePos.x = (ndc.x * 0.5f + 0.5f) * screenSize.x;
+        _virtualMousePos.y = (1.0f - (ndc.y * 0.5f + 0.5f)) * screenSize.y;
+    }
+
+    // Спавн шайбы (немного дальше от бит, чтобы было место для замаха)
+    simd_float3 spawnPos = {0, 0.1f, playerScored ? -6.0f : 6.0f};
     _puck.SetPosition(spawnPos);
     
     if (_puck.Has<RigidBodyComponent>()) {
         auto& rb = _puck.Get<RigidBodyComponent>();
-        auto& bi = World::Get().GetPhysics().GetBodyInterface();
         
-        // Даем шайбе легкий случайный пинок при старте, чтобы она не стояла идеально на месте
-        float randomX = ((float)rand() / RAND_MAX - 0.5f) * 2.0f;
-        float randomZ = playerScored ? 3.0f : -3.0f; // Пинок в сторону центра
-        
-        bi.SetLinearAndAngularVelocity(rb.bodyID, JPH::Vec3(randomX, 0, randomZ), JPH::Vec3::sZero());
+        // Убираем пинок: шайба теперь стоит неподвижно при спавне
+        bi.SetLinearAndAngularVelocity(rb.bodyID, JPH::Vec3::sZero(), JPH::Vec3::sZero());
         bi.SetPosition(rb.bodyID, JPH::RVec3(spawnPos.x, 0.1f, spawnPos.z), JPH::EActivation::Activate);
-        bi.ActivateBody(rb.bodyID); // Принудительная активация
+        bi.ActivateBody(rb.bodyID);
     }
 }
 
