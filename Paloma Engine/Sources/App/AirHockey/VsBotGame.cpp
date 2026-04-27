@@ -490,31 +490,36 @@ void VsBotGame::OnDrawUI() {
     ImGui::SameLine();
     if (ImGui::Button(Input::IsMouseCaptured() ? "Release Mouse (Esc)" : "Capture Mouse")) Input::SetMouseCaptured(!Input::IsMouseCaptured());
     
-    if (ImGui::CollapsingHeader("Profiling", ImGuiTreeNodeFlags_DefaultOpen)) {
+    if (ImGui::CollapsingHeader("Profiling")) {
         ImGui::Text("Logic:   %.3f ms", _logicTime);
         ImGui::Text("Physics: %.3f ms", _physicsTime);
         ImGui::Text("Render:  %.3f ms", _renderTime);
         ImGui::Text("FPS:     %.1f", ImGui::GetIO().Framerate);
     }
 
-    bool physDebug = World::Get().IsPhysicsDebugEnabled();
-    if (ImGui::Checkbox("Physics Debug", &physDebug)) {
-        World::Get().SetPhysicsDebug(physDebug);
+    if (ImGui::CollapsingHeader("AI & Gameplay", ImGuiTreeNodeFlags_DefaultOpen)) {
+        ImGui::SliderFloat("AI Max Speed", &_botParams.maxSpeed, 5.0f, 50.0f);
+        ImGui::SliderFloat("AI Accel", &_botParams.acceleration, 1.0f, 20.0f);
+        ImGui::SliderFloat("Max Puck Speed", &_maxPuckSpeed, 5.0f, 50.0f);
+        
+        bool physDebug = World::Get().IsPhysicsDebugEnabled();
+        if (ImGui::Checkbox("Physics Debug", &physDebug)) {
+            World::Get().SetPhysicsDebug(physDebug);
+        }
     }
 
-    ImGui::Separator();
-    ImGui::DragFloat3("Camera Pos", (float*)&_camera.position, 0.1f);
-    ImGui::DragFloat3("Camera Target", (float*)&_cameraTarget, 0.1f);
-    
-    ImGui::End();
+    if (ImGui::CollapsingHeader("Physics Materials")) {
+        ImGui::SliderFloat("Puck Bounciness", &_puckRestitution, 0.0f, 2.0f);
+        ImGui::SliderFloat("Paddle Bounciness", &_paddleRestitution, 0.0f, 2.0f);
+        ImGui::SliderFloat("Border Bounciness", &_borderRestitution, 0.0f, 2.0f);
+        ImGui::SliderFloat("Table Friction", &_tableFriction, 0.0f, 0.1f);
+    }
 
-    ImGui::Begin("Physics Settings");
-    ImGui::SliderFloat("Max Puck Speed", &_maxPuckSpeed, 5.0f, 50.0f);
-    ImGui::SliderFloat("Puck Bounciness", &_puckRestitution, 0.0f, 2.0f);
-    ImGui::SliderFloat("Paddle Bounciness", &_paddleRestitution, 0.0f, 2.0f);
-    ImGui::SliderFloat("Border Bounciness", &_borderRestitution, 0.0f, 2.0f);
-    ImGui::SliderFloat("Table Friction", &_tableFriction, 0.0f, 0.1f);
-    ImGui::SliderFloat("AI Speed", &_aiReactionSpeed, 5.0f, 40.0f);
+    if (ImGui::CollapsingHeader("Camera")) {
+        ImGui::DragFloat3("Pos", (float*)&_camera.position, 0.1f);
+        ImGui::DragFloat3("Target", (float*)&_cameraTarget, 0.1f);
+    }
+    
     ImGui::End();
 }
 
