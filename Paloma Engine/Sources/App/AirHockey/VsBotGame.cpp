@@ -47,9 +47,14 @@ void VsBotGame::OnEnter() {
 
     buildArena();
 
-    // Регистрация контактов (можно оставить для звуков в будущем)
+    // Регистрация контактов (для вибрации и звуков)
     World::Get().GetPhysics().SetContactCallback([this](entt::entity e1, entt::entity e2) {
-        // Здесь можно добавить звуки ударов
+        bool isPuck = (e1 == (entt::entity)_puck || e2 == (entt::entity)_puck);
+        bool isPaddle = (e1 == (entt::entity)_paddle || e2 == (entt::entity)_paddle);
+        
+        if (isPuck && isPaddle) {
+            Input::TriggerHapticFeedback();
+        }
     });
 
     _camera.position = {0, 12.4f, 17.5f};

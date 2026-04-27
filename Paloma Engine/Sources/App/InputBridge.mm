@@ -9,6 +9,7 @@
 #include "imgui.h"
 #include <Carbon/Carbon.h>
 #import <Cocoa/Cocoa.h>
+#import <AppKit/NSHapticFeedback.h>
 
 static bool g_mouseCaptured = false;
 
@@ -150,4 +151,10 @@ extern "C" void setupInputHandlers() {
                                           if (!g_mouseCaptured && io.WantCaptureMouse) return nil;
                                           return event;
                                         }];
+}
+
+extern "C" void triggerHapticFeedback() {
+    if (@available(macOS 10.11, *)) {
+        [[NSHapticFeedbackManager defaultPerformer] performFeedbackPattern:NSHapticFeedbackPatternGeneric performanceTime:NSHapticFeedbackPerformanceTimeNow];
+    }
 }

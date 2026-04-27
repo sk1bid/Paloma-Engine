@@ -99,6 +99,11 @@ public:
      * @brief Проверяет, захвачена ли мышь.
      */
     static bool IsMouseCaptured();
+
+    /**
+     * @brief Вызывает тактильную отдачу (вибрацию) на тачпаде.
+     */
+    static void TriggerHapticFeedback();
 };
 
 } // namespace Paloma
