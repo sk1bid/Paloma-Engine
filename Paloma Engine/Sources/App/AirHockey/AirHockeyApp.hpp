@@ -7,6 +7,8 @@
 #include "Paloma.hpp"
 #include "Application.hpp"
 #include "VsBotGame.hpp"
+#include "NetworkGame.hpp"
+#include "NetworkManager.hpp"
 #include "imgui.h"
 
 namespace AirHockey {
@@ -14,12 +16,17 @@ namespace AirHockey {
 enum class AppState {
     MainMenu,
     Playing,
-    Network
+    Network,
+    InNetworkGame
 };
 
 class AirHockeyApp : public Paloma::Game {
     AppState currentState = AppState::MainMenu;
-    Paloma::VsBotGame* gameInstance = nullptr;
+    Paloma::IGameState* gameInstance = nullptr; // Используем базовый интерфейс
+    
+    char _login[32] = "";
+    char _pass[32] = "";
+    char _serverIP[128] = "sk1bid.ru";
 
 public:
     ~AirHockeyApp() {
@@ -34,9 +41,11 @@ public:
 
     void StartPlaying() {
         if (gameInstance) {
-            // Передаем управление игроку
-            gameInstance->SetBotVsBot(false);
-            gameInstance->ResetMatch();
+            // Передаем управление игроку (только для игры против бота)
+            if (auto* botGame = dynamic_cast<Paloma::VsBotGame*>(gameInstance)) {
+                botGame->SetBotVsBot(false);
+                botGame->ResetMatch();
+            }
             currentState = AppState::Playing;
         }
     }
@@ -44,14 +53,31 @@ public:
     void StopPlaying() {
         if (gameInstance) {
             // Возвращаем управление боту
-            gameInstance->SetBotVsBot(true);
-            gameInstance->ResetMatch();
+            if (auto* botGame = dynamic_cast<Paloma::VsBotGame*>(gameInstance)) {
+                botGame->SetBotVsBot(true);
+                botGame->ResetMatch();
+            }
         }
         Paloma::Input::SetMouseCaptured(false);
         currentState = AppState::MainMenu;
     }
 
     void OnUpdate(float deltaTime) override {
+        // Обновляем сетевой менеджер
+        Paloma::NetworkManager::Get().Update();
+
+        // Авто-переход в сетевую игру
+        if (currentState == AppState::Network && Paloma::NetworkManager::Get().GetState() == Paloma::NetworkState::InMatch) {
+            std::cout << "[App] Transitioning to NetworkGame. Clearing world..." << std::endl;
+            if (gameInstance) { gameInstance->OnExit(); delete gameInstance; }
+            
+            Paloma::World::Get().Clear(); // ПОЛНАЯ ОЧИСТКА МИРА
+            
+            gameInstance = new Paloma::NetworkGame();
+            gameInstance->OnEnter();
+            currentState = AppState::InNetworkGame;
+        }
+
         if (gameInstance) {
             gameInstance->OnUpdate(deltaTime);
         }
@@ -78,6 +104,7 @@ public:
             ImGui::SetNextWindowPos({(float)Paloma::Application::Get().GetRenderer()->getLogicalSize().width - 150, 10}, ImGuiCond_Always);
             ImGui::Begin("System", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoBackground);
             if (ImGui::Button("Quit to Menu", {130, 40})) {
+                Paloma::NetworkManager::Get().Shutdown();
                 StopPlaying();
             }
             ImGui::End();
@@ -122,22 +149,39 @@ private:
         ImGui::SetNextWindowPos({(float)Paloma::Application::Get().GetRenderer()->getLogicalSize().width / 2.0f, (float)Paloma::Application::Get().GetRenderer()->getLogicalSize().height / 2.0f}, ImGuiCond_Always, {0.5f, 0.5f});
         ImGui::Begin("Network", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize);
         
-        ImGui::SetWindowFontScale(2.0f);
-        ImGui::Text("Network Game");
+        ImGui::SetWindowFontScale(1.5f);
+        ImGui::Text("MULTIPLAYER");
         ImGui::SetWindowFontScale(1.0f);
-        ImGui::TextColored({1.0f, 0.8f, 0.2f, 1.0f}, "Multiplayer coming soon...");
-        ImGui::Spacing(); ImGui::Spacing();
+        ImGui::Separator();
 
-        if (ImGui::Button("Host Game", {200, 40})) {
-            // TODO: Запуск сервера
-        }
-        if (ImGui::Button("Join Game", {200, 40})) {
-            // TODO: Подключение к серверу
-        }
-        
-        ImGui::Spacing(); ImGui::Separator(); ImGui::Spacing();
+        auto netState = Paloma::NetworkManager::Get().GetState();
+        ImGui::TextColored({0.7f, 0.7f, 0.7f, 1.0f}, "Status: %s", Paloma::NetworkManager::Get().GetStatusMessage().c_str());
 
-        if (ImGui::Button("Back to Menu", {200, 40})) {
+        if (netState == Paloma::NetworkState::Disconnected) {
+            ImGui::InputText("Server IP", _serverIP, sizeof(_serverIP));
+            ImGui::InputText("Username", _login, sizeof(_login));
+            ImGui::InputText("Password", _pass, sizeof(_pass), ImGuiInputTextFlags_Password);
+            
+            if (ImGui::Button("Connect & Login", {300, 40})) {
+                Paloma::NetworkManager::Get().Init(_serverIP, 7777);
+                Paloma::NetworkManager::Get().Login(_login, _pass);
+            }
+        } 
+        else if (netState == Paloma::NetworkState::LoggedIn) {
+            ImGui::Text("Welcome, %s!", _login);
+            ImGui::Text("Rating: %d", Paloma::NetworkManager::Get().GetRating());
+            if (ImGui::Button("Find Match", {300, 60})) {
+                Paloma::NetworkManager::Get().JoinQueue();
+            }
+        }
+        else if (netState == Paloma::NetworkState::InQueue) {
+            ImGui::TextColored({1.0f, 1.0f, 0.2f, 1.0f}, "Searching for opponent...");
+            // Можно добавить анимацию загрузки здесь
+        }
+
+        ImGui::Spacing();
+        if (ImGui::Button("Cancel", {300, 40})) {
+            Paloma::NetworkManager::Get().Shutdown();
             currentState = AppState::MainMenu;
         }
 

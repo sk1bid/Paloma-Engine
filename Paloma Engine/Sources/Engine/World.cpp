@@ -527,6 +527,19 @@ void World::Clear() {
     std::cout << "[World::Clear] Destroying Meshes..." << std::endl;
     _registry.clear<MeshComponent>();
     
+    std::cout << "[World::Clear] Resetting Physics..." << std::endl;
+    if (_pPhysicsSystem) {
+        auto& bi = _pPhysicsSystem->GetBodyInterface();
+        auto view = _registry.view<RigidBodyComponent>();
+        for (auto entity : view) {
+            auto& rb = view.get<RigidBodyComponent>(entity);
+            if (!rb.bodyID.IsInvalid()) {
+                bi.RemoveBody(rb.bodyID);
+                bi.DestroyBody(rb.bodyID);
+            }
+        }
+    }
+    
     std::cout << "[World::Clear] Clearing remaining entities..." << std::endl;
     _registry.clear();
     

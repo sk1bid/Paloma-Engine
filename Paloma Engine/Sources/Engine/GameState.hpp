@@ -45,6 +45,11 @@ public:
      * Здесь происходит выгрузка ресурсов и очистка памяти.
      */
     virtual void OnExit() = 0;
+
+    /**
+     * @brief Управляет видимостью игрового UI (например, счета).
+     */
+    virtual void SetUIVisible(bool visible) {}
 };
 
 } // namespace Paloma

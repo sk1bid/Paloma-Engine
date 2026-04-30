@@ -73,8 +73,8 @@ extern "C" void setupInputHandlers() {
                                      // Всегда передаем нажатия в InputManager, чтобы игра могла их видеть
                                      InputManager::shared().onKeyDown(event.keyCode);
 
-                                     // Если мышь захвачена — поглощаем событие, чтобы macOS не пищала
-                                     if (g_mouseCaptured) return nil;
+                                     // Если мышь захвачена ИЛИ ImGui печатает текст — поглощаем событие, чтобы macOS не пищала
+                                     if (g_mouseCaptured || io.WantCaptureKeyboard) return nil;
                                      return event;
                                    }];
 
@@ -98,7 +98,9 @@ extern "C" void setupInputHandlers() {
                                           NSView* view = event.window.contentView;
                                           if (view) {
                                               NSPoint location = [view convertPoint:event.locationInWindow fromView:nil];
-                                              io.AddMousePosEvent(location.x, view.bounds.size.height - location.y);
+                                              float flippedY = view.bounds.size.height - location.y;
+                                              io.AddMousePosEvent(location.x, flippedY);
+                                              InputManager::shared().onMousePositionChanged(location.x, flippedY);
                                           }
 
                                           if (g_mouseCaptured) {

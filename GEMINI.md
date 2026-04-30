@@ -4,13 +4,15 @@ Paloma Engine is a lightweight, high-performance 3D graphics engine built for ma
 
 ## Latest Achievements & Status
 
-- **Architecture V2 Phase 1 (Completed):** Successfully isolated the Renderer from ECS logic.
-    - **Data Bridge:** Implemented `DrawList` and `RenderCommand` structures.
-    - **Decoupling:** `Metal4Renderer` is now an execution backend, independent of `entt::registry` or `Scene`.
-    - **Modern Metal 4:** Uses `MTL::GPUAddress` for all buffers (vertices, indices, constants) and `MTL::ResourceID` for textures (Bindless).
-- **Ultra-Fast Loading:** Uses **`cgltf`** for ~14ms glTF parsing and **`MTKTextureLoader`** for optimized texture creation.
-- **Advanced Skinning:** Global auto-growing skinning buffer in the Renderer (1024+ joints). Verified with 200-joint skeletons.
-- **Correct Animation:** 100% bone matching using `cgltf` pointer-based hierarchy and **ozz-animation**.
+- **Architecture V2 Phase 2 (Completed):** Fully implemented Handle-based resource management and automated Residency Sets.
+    - **ResourceManager:** Centralized hub for assets, caching, and automatic Metal 4 memory residency.
+    - **Type-safe Handles:** All ECS components now use `TextureHandle`, `MeshHandle`, etc.
+- **Game Engine PoC - Air Hockey:**
+    - **Advanced AI:** Predictive movement, goal-aiming, and smooth P-regulator control.
+    - **macOS Haptics:** Native `NSHapticFeedbackManager` integration for tactile response on collisions.
+    - **Stable Physics:** Bullet-proof collision handling using Jolt with CCD and zero-friction sliding.
+- **Ultra-Fast Loading:** Optimized glTF parsing and texture streaming (~14ms for complex models).
+
 
 ## Core Renderer Features
 
